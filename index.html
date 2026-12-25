@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Juego MSP 2.5</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      touch-action: manipulation;
+    }
+    #puntaje { font-size: 3rem; margin: 0.5rem 0; }
+    #objetivo {
+      width: 140px;
+      height: 140px;
+      border-radius: 999px;
+      border: none;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #objetivo:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+  <h1>Toca el objetivo</h1>
+  <p id="puntaje">0</p>
+  <button id="objetivo" type="button">+1 punto</button>
+
+  <script>
+    let puntos = 0;
+    const puntajeEl = document.getElementById("puntaje");
+    const boton = document.getElementById("objetivo");
+
+    boton.addEventListener("click", () => {
+      puntos += 1;
+      puntajeEl.textContent = puntos;
+    });
+  </script>
+</body>
+</html>

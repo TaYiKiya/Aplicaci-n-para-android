@@ -29,7 +29,7 @@
       background: #132238;
       border: 3px solid #38bdf8;
       padding: 8px 12px;
-      font-size: 14px;
+      font-size: 13px;
     }
     .hud strong { color: #fde047; }
     .stage {
@@ -52,7 +52,7 @@
       width: 100%;
       max-width: 780px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
     }
     button {
@@ -85,7 +85,7 @@
       top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(11, 19, 32, 0.9);
+      background: rgba(11, 19, 32, 0.92);
       border: 2px solid #fde047;
       color: #fde047;
       padding: 4px 10px;
@@ -101,8 +101,8 @@
   <div class="hud">
     <div>MONEDAS: <strong id="coins">0</strong></div>
     <div>PECES: <strong id="caught">0</strong></div>
+    <div>SEDAL: <strong id="lineCap">0/1</strong></div>
     <div>EMBARCACIÓN: <strong id="boatLabel">Bote</strong></div>
-    <div>CONTROLES: A/D o ◄/► mover · Espacio/▼ pescar</div>
   </div>
 
   <div class="stage">
@@ -112,6 +112,7 @@
 
   <div class="shop">
     <button id="upSpeed"></button>
+    <button id="upHook"></button>
     <button id="upDepth"></button>
     <button id="upValue"></button>
     <button id="upBoat"></button>
@@ -136,17 +137,92 @@
       { name: "Barco", color: "#475569", accent: "#facc15", sail: true, price: 220 }
     ];
 
+    // Sprites pixelados (cabeza mirando a la derecha; se voltean si dir === -1)
+    const SPRITES = {
+      sardina: {
+        palette: {
+          ".": null,
+          "b": "#2563eb",
+          "s": "#cbd5e1",
+          "w": "#f8fafc",
+          "e": "#0f172a"
+        },
+        rows: [
+          "..b.....",
+          ".bbbsss.",
+          "bsssswes",
+          ".bbbsss.",
+          "..b....."
+        ]
+      },
+      salmon: {
+        palette: {
+          ".": null,
+          "r": "#e11d48",
+          "p": "#fb7185",
+          "l": "#fecdd3",
+          "e": "#0f172a"
+        },
+        rows: [
+          "...rr.....",
+          "..rrrrp...",
+          ".rpppppl..",
+          "rrpppelppr",
+          ".rpppppl..",
+          "..rrrrp...",
+          "...rr....."
+        ]
+      },
+      atun: {
+        palette: {
+          ".": null,
+          "d": "#1d4ed8",
+          "m": "#38bdf8",
+          "y": "#fde047",
+          "e": "#0f172a"
+        },
+        rows: [
+          "....dd......",
+          "..ddddmm....",
+          ".dmmmmmy....",
+          "ddmmmeemmyyd",
+          ".dmmmmmy....",
+          "..ddddmm....",
+          "....yy......"
+        ]
+      },
+      espada: {
+        palette: {
+          ".": null,
+          "n": "#0284c7",
+          "c": "#7dd3fc",
+          "s": "#e2e8f0",
+          "e": "#0f172a"
+        },
+        rows: [
+          ".....cc.......",
+          "....nnnn......",
+          "...nccccn.....",
+          "..ncccecnnssss",
+          "...nccccn.....",
+          "....nnnn......",
+          ".....cc......."
+        ]
+      }
+    };
+
     const FISH_TYPES = [
-      { name: "Sardina", minY: 72, maxY: 115, value: 8, w: 8, h: 4, color: "#93c5fd", speed: 0.45 },
-      { name: "Pargo", minY: 105, maxY: 155, value: 18, w: 10, h: 5, color: "#fb7185", speed: 0.65 },
-      { name: "Atún", minY: 145, maxY: 188, value: 35, w: 13, h: 6, color: "#38bdf8", speed: 0.85 },
-      { name: "Dorado", minY: 175, maxY: 208, value: 70, w: 12, h: 6, color: "#fde047", speed: 1.05 }
+      { id: "sardina", name: "Sardina", minY: 70, maxY: 112, value: 8, speed: 0.45 },
+      { id: "salmon", name: "Salmón", minY: 102, maxY: 150, value: 18, speed: 0.65 },
+      { id: "atun", name: "Atún", minY: 140, maxY: 185, value: 35, speed: 0.85 },
+      { id: "espada", name: "Pez Espada", minY: 172, maxY: 206, value: 75, speed: 1.08 }
     ];
 
     const state = {
       coins: 0,
       caught: 0,
       speedLvl: 1,
+      hookLvl: 1,
       depthLvl: 1,
       valueLvl: 1,
       boatIdx: 0,
@@ -155,11 +231,16 @@
         state: "idle", // idle | dropping | reeling
         x: 160,
         y: WATER_Y,
-        carrying: null
+        caughtList: []
       },
       keys: {},
       fish: []
     };
+
+    function getSpriteSize(id) {
+      const sp = SPRITES[id];
+      return { w: sp.rows[0].length, h: sp.rows.length };
+    }
 
     function maxDepthY() {
       return Math.min(212, WATER_Y + 38 + (state.depthLvl - 1) * 28);
@@ -167,6 +248,18 @@
 
     function boatSpeed() {
       return 1.1 + (state.speedLvl - 1) * 0.35;
+    }
+
+    function hookDropSpeed() {
+      return 1.55 + (state.hookLvl - 1) * 0.45;
+    }
+
+    function hookReelSpeed() {
+      return 1.35 + (state.hookLvl - 1) * 0.42;
+    }
+
+    function hookCapacity() {
+      return Math.min(4, 1 + Math.floor((state.hookLvl - 1) / 1));
     }
 
     function valueMultiplier() {
@@ -178,16 +271,19 @@
       el.textContent = text;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1400);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1500);
     }
 
     function spawnFish() {
       const type = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
       const dir = Math.random() < 0.5 ? 1 : -1;
+      const size = getSpriteSize(type.id);
       state.fish.push({
         ...type,
+        w: size.w,
+        h: size.h,
         dir,
-        x: dir === 1 ? -16 : canvas.width + 16,
+        x: dir === 1 ? -size.w - 6 : canvas.width + 6,
         y: type.minY + Math.random() * (type.maxY - type.minY),
         phase: Math.random() * Math.PI * 2
       });
@@ -201,6 +297,7 @@
     function startCast() {
       if (state.hook.state === "idle") {
         state.hook.state = "dropping";
+        state.hook.caughtList = [];
         state.hook.x = state.boatX + 14;
         state.hook.y = WATER_Y - 6;
       }
@@ -208,19 +305,25 @@
 
     function updateShopUI() {
       const speedCost = 20 * state.speedLvl;
+      const hookCost = 22 * state.hookLvl;
       const depthCost = 25 * state.depthLvl;
       const valueCost = 30 * state.valueLvl;
 
       const bSpeed = document.getElementById("upSpeed");
-      bSpeed.textContent = `Velocidad Nv.${state.speedLvl} (${speedCost}m)`;
+      bSpeed.textContent = `Bote vel. Nv.${state.speedLvl} (${speedCost}m)`;
       bSpeed.disabled = state.coins < speedCost;
+
+      const bHook = document.getElementById("upHook");
+      const cap = hookCapacity();
+      bHook.textContent = `Sedal/Anzuelo Nv.${state.hookLvl} · máx ${cap} (${hookCost}m)`;
+      bHook.disabled = state.coins < hookCost;
 
       const bDepth = document.getElementById("upDepth");
       bDepth.textContent = `Profundidad Nv.${state.depthLvl} (${depthCost}m)`;
       bDepth.disabled = state.coins < depthCost || state.depthLvl >= 5;
 
       const bValue = document.getElementById("upValue");
-      bValue.textContent = `Valor peces Nv.${state.valueLvl} (${valueCost}m)`;
+      bValue.textContent = `Valor Nv.${state.valueLvl} (${valueCost}m)`;
       bValue.disabled = state.coins < valueCost;
 
       const bBoat = document.getElementById("upBoat");
@@ -235,12 +338,17 @@
 
       document.getElementById("coins").textContent = state.coins;
       document.getElementById("caught").textContent = state.caught;
+      document.getElementById("lineCap").textContent = `${state.hook.caughtList.length}/${cap}`;
       document.getElementById("boatLabel").textContent = BOATS[state.boatIdx].name;
     }
 
     document.getElementById("upSpeed").onclick = () => {
       const cost = 20 * state.speedLvl;
       if (state.coins >= cost) { state.coins -= cost; state.speedLvl++; updateShopUI(); }
+    };
+    document.getElementById("upHook").onclick = () => {
+      const cost = 22 * state.hookLvl;
+      if (state.coins >= cost) { state.coins -= cost; state.hookLvl++; updateShopUI(); }
     };
     document.getElementById("upDepth").onclick = () => {
       const cost = 25 * state.depthLvl;
@@ -286,6 +394,19 @@
       startCast();
     });
 
+    function hitsHook(f, hx, hy) {
+      return hx >= f.x - 1 && hx <= f.x + f.w + 1 && hy >= f.y - 1 && hy <= f.y + f.h + 1;
+    }
+
+    function syncCaughtPositions() {
+      const hx = state.hook.x;
+      const hy = state.hook.y;
+      state.hook.caughtList.forEach((f, idx) => {
+        f.x = hx - f.w / 2;
+        f.y = hy + idx * 6;
+      });
+    }
+
     function update() {
       const moveLeft = state.keys["arrowleft"] || state.keys["a"];
       const moveRight = state.keys["arrowright"] || state.keys["d"];
@@ -297,21 +418,21 @@
       }
 
       const hookAnchorX = state.boatX + 14;
+      const cap = hookCapacity();
+
       if (state.hook.state === "dropping") {
         state.hook.x = hookAnchorX;
-        state.hook.y += 1.7;
-        if (moveLeft) state.hook.x -= 0.5;
-        if (moveRight) state.hook.x += 0.5;
+        state.hook.y += hookDropSpeed();
+        if (moveLeft) state.hook.x -= 0.45;
+        if (moveRight) state.hook.x += 0.45;
 
         for (let i = state.fish.length - 1; i >= 0; i--) {
           const f = state.fish[i];
-          if (
-            state.hook.x >= f.x && state.hook.x <= f.x + f.w &&
-            state.hook.y >= f.y && state.hook.y <= f.y + f.h
-          ) {
-            state.hook.carrying = f;
+          if (hitsHook(f, state.hook.x, state.hook.y)) {
+            state.hook.caughtList.push(f);
             state.fish.splice(i, 1);
             state.hook.state = "reeling";
+            updateShopUI();
             break;
           }
         }
@@ -320,21 +441,39 @@
         }
       } else if (state.hook.state === "reeling") {
         state.hook.x = hookAnchorX;
-        state.hook.y -= 1.5;
-        if (state.hook.carrying) {
-          state.hook.carrying.x = state.hook.x - state.hook.carrying.w / 2;
-          state.hook.carrying.y = state.hook.y;
-        }
-        if (state.hook.y <= WATER_Y - 4) {
-          if (state.hook.carrying) {
-            const gain = Math.round(state.hook.carrying.value * valueMultiplier());
-            state.coins += gain;
-            state.caught += 1;
-            showToast(`+${gain} monedas (${state.hook.carrying.name})`);
-            state.hook.carrying = null;
-            updateShopUI();
+        state.hook.y -= hookReelSpeed();
+
+        // Captura extra en el camino de vuelta si hay espacio en el sedal
+        if (state.hook.caughtList.length < cap) {
+          for (let i = state.fish.length - 1; i >= 0; i--) {
+            const f = state.fish[i];
+            if (hitsHook(f, state.hook.x, state.hook.y)) {
+              state.hook.caughtList.push(f);
+              state.fish.splice(i, 1);
+              updateShopUI();
+              if (state.hook.caughtList.length >= cap) break;
+            }
           }
+        }
+
+        syncCaughtPositions();
+
+        if (state.hook.y <= WATER_Y - 4) {
+          const list = state.hook.caughtList;
+          if (list.length > 0) {
+            let totalGain = 0;
+            const names = [];
+            for (const f of list) {
+              totalGain += Math.round(f.value * valueMultiplier());
+              names.push(f.name);
+            }
+            state.coins += totalGain;
+            state.caught += list.length;
+            showToast(`+${totalGain}m (${names.join(" + ")})`);
+          }
+          state.hook.caughtList = [];
           state.hook.state = "idle";
+          updateShopUI();
         }
       }
 
@@ -342,8 +481,26 @@
         f.x += f.dir * f.speed;
         f.y += Math.sin(performance.now() * 0.004 + f.phase) * 0.12;
       }
-      state.fish = state.fish.filter(f => f.x > -30 && f.x < canvas.width + 30);
+      state.fish = state.fish.filter(f => f.x > -36 && f.x < canvas.width + 36);
       while (state.fish.length < 14) spawnFish();
+    }
+
+    function drawFishSprite(f) {
+      const sp = SPRITES[f.id];
+      const baseX = Math.round(f.x);
+      const baseY = Math.round(f.y);
+      const rows = sp.rows;
+
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = f.dir === 1 ? row[c] : row[row.length - 1 - c];
+          const color = sp.palette[ch];
+          if (!color) continue;
+          ctx.fillStyle = color;
+          ctx.fillRect(baseX + c, baseY + r, 1, 1);
+        }
+      }
     }
 
     function drawBoat() {
@@ -351,21 +508,18 @@
       const x = Math.round(state.boatX);
       const y = WATER_Y - 12;
 
-      // Mástil y vela si aplica
       if (boat.sail) {
         ctx.fillStyle = "#78350f";
         ctx.fillRect(x + 13, y - 16, 2, 16);
         ctx.fillStyle = boat.accent;
         ctx.fillRect(x + 15, y - 15, 9, 11);
       }
-      // Casco pixelado
       ctx.fillStyle = boat.color;
       ctx.fillRect(x + 2, y, 24, 7);
       ctx.fillRect(x + 5, y + 7, 18, 4);
       ctx.fillStyle = boat.accent;
       ctx.fillRect(x + 6, y + 2, 16, 2);
 
-      // Pescador
       ctx.fillStyle = "#fde68a";
       ctx.fillRect(x + 11, y - 6, 4, 4);
       ctx.fillStyle = "#ef4444";
@@ -373,11 +527,9 @@
     }
 
     function draw() {
-      // Cielo
       ctx.fillStyle = "#38bdf8";
       ctx.fillRect(0, 0, canvas.width, WATER_Y);
 
-      // Capas de mar
       ctx.fillStyle = "#0284c7";
       ctx.fillRect(0, WATER_Y, canvas.width, 46);
       ctx.fillStyle = "#0369a1";
@@ -385,23 +537,15 @@
       ctx.fillStyle = "#0c4a6e";
       ctx.fillRect(0, WATER_Y + 101, canvas.width, canvas.height - (WATER_Y + 101));
 
-      // Límite de profundidad actual
       ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
       ctx.fillRect(0, maxDepthY(), canvas.width, 1);
 
-      // Peces
       for (const f of state.fish) {
-        const fx = Math.round(f.x);
-        const fy = Math.round(f.y);
-        ctx.fillStyle = f.color;
-        ctx.fillRect(fx, fy, f.w, f.h);
-        const tailX = f.dir === 1 ? fx - 3 : fx + f.w;
-        ctx.fillRect(tailX, fy + 1, 3, Math.max(2, f.h - 2));
+        drawFishSprite(f);
       }
 
       drawBoat();
 
-      // Sedal y anzuelo
       if (state.hook.state !== "idle") {
         const hx = Math.round(state.hook.x);
         const hy = Math.round(state.hook.y);
@@ -410,10 +554,8 @@
         ctx.fillStyle = "#f8fafc";
         ctx.fillRect(hx - 1, hy, 3, 3);
 
-        if (state.hook.carrying) {
-          const c = state.hook.carrying;
-          ctx.fillStyle = c.color;
-          ctx.fillRect(Math.round(c.x), Math.round(c.y), c.w, c.h);
+        for (const f of state.hook.caughtList) {
+          drawFishSprite(f);
         }
       }
     }

@@ -129,15 +129,113 @@
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
-    const WATER_Y = 58;
+    const WATER_Y = 60;
     const BOATS = [
-      { name: "Bote", color: "#d97706", accent: "#fef3c7", sail: false, price: 0 },
-      { name: "Lancha", color: "#e2e8f0", accent: "#ef4444", sail: false, price: 45 },
-      { name: "Velero", color: "#92400e", accent: "#f8fafc", sail: true, price: 110 },
-      { name: "Barco", color: "#475569", accent: "#facc15", sail: true, price: 220 }
+      { name: "Bote", price: 0 },
+      { name: "Lancha", price: 45 },
+      { name: "Velero", price: 110 },
+      { name: "Barco", price: 220 }
     ];
 
-    // Sprites pixelados (cabeza mirando a la derecha; se voltean si dir === -1)
+    // Sprites detallados de embarcaciones (con pescador incluido)
+    const BOAT_SPRITES = [
+      {
+        palette: {
+          ".": null,
+          "w": "#f8fafc",
+          "g": "#ef4444",
+          "s": "#fde68a",
+          "r": "#b45309",
+          "m": "#d97706",
+          "d": "#78350f",
+          "l": "#fef3c7"
+        },
+        rows: [
+          "........gggg........",
+          "........ssss........",
+          ".......rssssr.......",
+          ".......rrrrrr.......",
+          "......rr....rr......",
+          "..ll............ll..",
+          ".dmmmmmmmmmmmmmmmmd.",
+          "..dmmmmmmmmmmmmmmmd.",
+          "...ddrrrrrrrrrrrddd."
+        ]
+      },
+      {
+        palette: {
+          ".": null,
+          "b": "#0f172a",
+          "w": "#f8fafc",
+          "c": "#7dd3fc",
+          "r": "#ef4444",
+          "s": "#fde68a",
+          "g": "#94a3b8",
+          "k": "#1e293b"
+        },
+        rows: [
+          ".........rr.........",
+          ".........ss.........",
+          "........wwww........",
+          ".....ccccwwwwww.....",
+          "....cwwwwwwwwwww....",
+          "..wwwwrrrrrrrrwwww..",
+          ".bgggggggggggggggggb",
+          "..bbkkkkkkkkkkkkkbb."
+        ]
+      },
+      {
+        palette: {
+          ".": null,
+          "d": "#78350f",
+          "r": "#b45309",
+          "m": "#d97706",
+          "w": "#f8fafc",
+          "l": "#e0f2fe",
+          "s": "#fde68a",
+          "t": "#ef4444"
+        },
+        rows: [
+          "...........dd.......",
+          ".........lldd.......",
+          "........lllddww.....",
+          ".......lllddwwww....",
+          "......lllddwwwwww...",
+          ".....lllddwwwwwwww..",
+          "........tt.ss.......",
+          ".......rrrrrr.......",
+          "..dmmmmmmmmmmmmmmmd.",
+          "...ddrrrrrrrrrrrddd."
+        ]
+      },
+      {
+        palette: {
+          ".": null,
+          "y": "#facc15",
+          "d": "#334155",
+          "m": "#475569",
+          "l": "#94a3b8",
+          "w": "#f8fafc",
+          "s": "#fde68a",
+          "r": "#ef4444",
+          "k": "#0f172a"
+        },
+        rows: [
+          "......yy....yy......",
+          "......mm....mm......",
+          "....wwww..wwww......",
+          "...wwwwww.wwww......",
+          "....wwww....rr......",
+          ".....mm.....ss......",
+          "..llmmmmmmmmmmmmll..",
+          ".kdddddddddddddddddk",
+          ".klyyyyyyyyyyyyyyylk",
+          "..kkkkkkkkkkkkkkkk.."
+        ]
+      }
+    ];
+
+    // Sprites pixelados de peces (cabeza mirando a la derecha; se voltean si dir === -1)
     const SPRITES = {
       sardina: {
         palette: {
@@ -212,10 +310,10 @@
     };
 
     const FISH_TYPES = [
-      { id: "sardina", name: "Sardina", minY: 70, maxY: 112, value: 8, speed: 0.45 },
-      { id: "salmon", name: "Salmón", minY: 102, maxY: 150, value: 18, speed: 0.65 },
-      { id: "atun", name: "Atún", minY: 140, maxY: 185, value: 35, speed: 0.85 },
-      { id: "espada", name: "Pez Espada", minY: 172, maxY: 206, value: 75, speed: 1.08 }
+      { id: "sardina", name: "Sardina", minY: 74, maxY: 114, value: 8, speed: 0.45 },
+      { id: "salmon", name: "Salmón", minY: 106, maxY: 152, value: 18, speed: 0.65 },
+      { id: "atun", name: "Atún", minY: 144, maxY: 186, value: 35, speed: 0.85 },
+      { id: "espada", name: "Pez Espada", minY: 174, maxY: 206, value: 75, speed: 1.08 }
     ];
 
     const state = {
@@ -298,8 +396,8 @@
       if (state.hook.state === "idle") {
         state.hook.state = "dropping";
         state.hook.caughtList = [];
-        state.hook.x = state.boatX + 14;
-        state.hook.y = WATER_Y - 6;
+        state.hook.x = state.boatX + 12;
+        state.hook.y = WATER_Y - 4;
       }
     }
 
@@ -414,10 +512,10 @@
       if (state.hook.state === "idle") {
         if (moveLeft) state.boatX -= boatSpeed();
         if (moveRight) state.boatX += boatSpeed();
-        state.boatX = Math.max(8, Math.min(canvas.width - 36, state.boatX));
+        state.boatX = Math.max(6, Math.min(canvas.width - 28, state.boatX));
       }
 
-      const hookAnchorX = state.boatX + 14;
+      const hookAnchorX = state.boatX + 12;
       const cap = hookCapacity();
 
       if (state.hook.state === "dropping") {
@@ -443,7 +541,6 @@
         state.hook.x = hookAnchorX;
         state.hook.y -= hookReelSpeed();
 
-        // Captura extra en el camino de vuelta si hay espacio en el sedal
         if (state.hook.caughtList.length < cap) {
           for (let i = state.fish.length - 1; i >= 0; i--) {
             const f = state.fish[i];
@@ -485,16 +582,12 @@
       while (state.fish.length < 14) spawnFish();
     }
 
-    function drawFishSprite(f) {
-      const sp = SPRITES[f.id];
-      const baseX = Math.round(f.x);
-      const baseY = Math.round(f.y);
+    function drawSprite(sp, baseX, baseY, flip = false) {
       const rows = sp.rows;
-
       for (let r = 0; r < rows.length; r++) {
         const row = rows[r];
         for (let c = 0; c < row.length; c++) {
-          const ch = f.dir === 1 ? row[c] : row[row.length - 1 - c];
+          const ch = flip ? row[row.length - 1 - c] : row[c];
           const color = sp.palette[ch];
           if (!color) continue;
           ctx.fillStyle = color;
@@ -503,45 +596,72 @@
       }
     }
 
-    function drawBoat() {
-      const boat = BOATS[state.boatIdx];
-      const x = Math.round(state.boatX);
-      const y = WATER_Y - 12;
+    function drawSea(t) {
+      // Cielo celeste suave
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillRect(0, 0, canvas.width, WATER_Y);
 
-      if (boat.sail) {
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(x + 13, y - 16, 2, 16);
-        ctx.fillStyle = boat.accent;
-        ctx.fillRect(x + 15, y - 15, 9, 11);
+      // Nubes pixeladas sutiles
+      ctx.fillStyle = "#f0f9ff";
+      const cloudShift = Math.floor(t * 0.004) % (canvas.width + 40);
+      for (let i = -1; i < 3; i++) {
+        const cx = ((cloudShift + i * 120) % (canvas.width + 60)) - 30;
+        ctx.fillRect(cx, 12 + (i % 2) * 8, 22, 5);
+        ctx.fillRect(cx + 4, 9 + (i % 2) * 8, 14, 3);
       }
-      ctx.fillStyle = boat.color;
-      ctx.fillRect(x + 2, y, 24, 7);
-      ctx.fillRect(x + 5, y + 7, 18, 4);
-      ctx.fillStyle = boat.accent;
-      ctx.fillRect(x + 6, y + 2, 16, 2);
 
-      ctx.fillStyle = "#fde68a";
-      ctx.fillRect(x + 11, y - 6, 4, 4);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(x + 10, y - 2, 6, 3);
+      // Franjas celestes de profundidad (más claras arriba)
+      ctx.fillStyle = "#7dd3fc";
+      ctx.fillRect(0, WATER_Y, canvas.width, 32);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(0, WATER_Y + 32, canvas.width, 42);
+      ctx.fillStyle = "#0ea5e9";
+      ctx.fillRect(0, WATER_Y + 74, canvas.width, 48);
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(0, WATER_Y + 122, canvas.width, canvas.height - (WATER_Y + 122));
+
+      // Olas internas suaves (solo visuales)
+      const wavePhase = t * 0.0022;
+      for (let band = 0; band < 4; band++) {
+        const baseY = WATER_Y + 14 + band * 34;
+        ctx.fillStyle = band === 0 ? "#e0f2fe" : band === 1 ? "#bae6fd" : "#7dd3fc";
+        for (let x = 0; x < canvas.width; x += 4) {
+          const offset = Math.round(Math.sin(x * 0.06 + wavePhase + band * 1.4) * 2);
+          ctx.fillRect(x, baseY + offset, 3, 1);
+        }
+      }
+
+      // Espuma celeste/blanca en la superficie (sin mover el barco)
+      const foamShift = Math.floor(t * 0.012);
+      for (let x = 0; x < canvas.width; x += 2) {
+        const wave = Math.sin((x + foamShift) * 0.14) + Math.cos((x - foamShift * 0.6) * 0.08) * 0.5;
+        const y = WATER_Y + (wave > 0.35 ? -1 : 0);
+        ctx.fillStyle = wave > 0.6 ? "#ffffff" : "#e0f2fe";
+        ctx.fillRect(x, y, 2, 2);
+        if (wave > 0.95 && x % 6 === 0) {
+          ctx.fillStyle = "#f0f9ff";
+          ctx.fillRect(x, WATER_Y + 2, 1, 1);
+        }
+      }
+    }
+
+    function drawBoat() {
+      const sp = BOAT_SPRITES[state.boatIdx];
+      const x = Math.round(state.boatX);
+      const y = WATER_Y - sp.rows.length + 2;
+      drawSprite(sp, x, y, false);
     }
 
     function draw() {
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(0, 0, canvas.width, WATER_Y);
+      const t = performance.now();
+      drawSea(t);
 
-      ctx.fillStyle = "#0284c7";
-      ctx.fillRect(0, WATER_Y, canvas.width, 46);
-      ctx.fillStyle = "#0369a1";
-      ctx.fillRect(0, WATER_Y + 46, canvas.width, 55);
-      ctx.fillStyle = "#0c4a6e";
-      ctx.fillRect(0, WATER_Y + 101, canvas.width, canvas.height - (WATER_Y + 101));
-
-      ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
+      // Límite de profundidad actual
+      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
       ctx.fillRect(0, maxDepthY(), canvas.width, 1);
 
       for (const f of state.fish) {
-        drawFishSprite(f);
+        drawSprite(SPRITES[f.id], Math.round(f.x), Math.round(f.y), f.dir === -1);
       }
 
       drawBoat();
@@ -549,13 +669,13 @@
       if (state.hook.state !== "idle") {
         const hx = Math.round(state.hook.x);
         const hy = Math.round(state.hook.y);
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(hx, WATER_Y - 6, 1, Math.max(1, hy - (WATER_Y - 6)));
         ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(hx, WATER_Y - 4, 1, Math.max(1, hy - (WATER_Y - 4)));
+        ctx.fillStyle = "#ffffff";
         ctx.fillRect(hx - 1, hy, 3, 3);
 
         for (const f of state.hook.caughtList) {
-          drawFishSprite(f);
+          drawSprite(SPRITES[f.id], Math.round(f.x), Math.round(f.y), f.dir === -1);
         }
       }
     }

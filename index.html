@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.5</title>
+  <title>Pesca Pixel - MSP · V.4.6</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -53,7 +53,7 @@
       left: 10px;
       right: 10px;
       z-index: 25;
-      opacity: 0.72;
+      opacity: 0.82;
       transition: opacity 0.25s ease;
     }
     body.afk-mode .hud:hover { opacity: 1; }
@@ -74,6 +74,55 @@
       object-fit: contain;
       aspect-ratio: auto;
     }
+    /* Evitar choque del HUD superior con ⛶, ❚❚, ⚙ y el popover en AFK */
+    body.afk-mode .stage-controls {
+      top: 64px;
+      right: 14px;
+      z-index: 30;
+    }
+    body.afk-mode .settings-popover {
+      top: 108px;
+      right: 14px;
+      z-index: 31;
+    }
+    body.afk-mode .toast {
+      top: 68px;
+    }
+    /* Selector de mapa flotante solo en AFK */
+    .afk-map-bar {
+      display: none;
+    }
+    body.afk-mode .afk-map-bar {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 30;
+      display: inline-flex;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(11, 19, 32, 0.88);
+      border: 2px solid #38bdf8;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      opacity: 0.86;
+      transition: opacity 0.2s ease;
+    }
+    body.afk-mode .afk-map-bar:hover { opacity: 1; }
+    .afk-map-bar button {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 11px;
+      text-align: center;
+      background: #0b1320;
+      border: 1px solid #7dd3fc;
+    }
+    .afk-map-bar button.active-map {
+      background: #0284c7;
+      border-color: #fde047;
+      color: #fef08a;
+      font-weight: 700;
+    }
 
     /* Tablet */
     @media (max-width: 1024px) {
@@ -87,6 +136,8 @@
       .hud { font-size: 11px; padding: 6px 8px; gap: 6px; }
       .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .prestige-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.afk-mode .stage-controls { top: 88px; }
+      body.afk-mode .settings-popover { top: 132px; }
     }
 
     .hud {
@@ -316,7 +367,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.5</span>
+          <span class="ver-badge">V.4.6</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
@@ -359,7 +410,7 @@
               <option value="storm">Forzar visual (sin bonus)</option>
             </select>
           </label>
-          <div class="settings-note">En modo AFK el mapa se extiende a lo ancho y el bote pesca solo sin puntuación, bonos ni ranking.</div>
+          <div class="settings-note">En modo AFK el mapa se extiende a lo ancho y el bote pesca solo peces reales del agua.</div>
           <label>
             Música: <span id="musicVolVal">65%</span>
             <input id="musicVolSlider" type="range" min="0" max="100" value="65" />
@@ -371,6 +422,12 @@
           <button id="resetRunBtn" type="button" style="text-align:center;border-color:#fda4af;color:#fecdd3;">Reiniciar mejoras de sesión</button>
         </div>
         <div id="toast" class="toast"></div>
+      </div>
+
+      <div class="afk-map-bar" role="group" aria-label="Mapa en modo AFK">
+        <button id="afkMapOceanBtn" class="active-map" type="button">Mar Abierto</button>
+        <button id="afkMapArcticBtn" type="button">Antártico</button>
+        <button id="afkMapReefBtn" type="button">Arrecife</button>
       </div>
 
       <div class="toolbar-row">
@@ -412,7 +469,7 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.5";
+    const GAME_VERSION = "V.4.6";
     const BASE_WIDTH = 320;
     const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
@@ -421,8 +478,8 @@
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v45";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v46";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -543,7 +600,7 @@
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
       speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, magnetLvl: 1, lureLvl: 1, boatIdx: 0,
-      boatX: 145, prevBoatX: 145, afkDir: 1, afkCastCooldownMs: 5200,
+      boatX: 145, prevBoatX: 145, afkDir: 1, afkCastCooldownMs: 4200,
       afkHook: { state: "idle", x: 157, y: WATER_Y, targetY: 168, caught: null },
       playerName: OWNER_CANONICAL, dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
       questsByMap: { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() },
@@ -774,7 +831,7 @@
       state.afkHook.state = "idle";
       state.afkHook.y = WATER_Y;
       state.afkHook.caught = null;
-      state.afkCastCooldownMs = 4500;
+      state.afkCastCooldownMs = 3600;
       state.manualPause = false;
       document.getElementById("pauseOverlay").classList.remove("show");
       document.getElementById("pauseBtn").classList.remove("active");
@@ -789,7 +846,7 @@
         state.streak = 1;
         showToast("Contra reloj 45:00 iniciado. ¡A competir!");
       } else if (mode === "afk") {
-        showToast("Modo AFK: mapa extendido y pesca automática visual");
+        showToast("Modo AFK: elige tu mapa abajo y pesca real");
       } else {
         showToast("Modo Normal activado");
       }
@@ -940,6 +997,18 @@
       state.bgShips.push({ x, y: WATER_Y + (kind === "sail" ? 0 : 2), dir, kind, speed: 0.14 + Math.random() * 0.08 });
     }
     function setBaitSkin(skinId) { if (!BAIT_SKINS[skinId]) return; state.baitSkin = skinId; const m = { classic: "skinClassic", cyan: "skinCyan", ruby: "skinRuby", gold: "skinGold" }; for (const [k, id] of Object.entries(m)) document.getElementById(id).classList.toggle("active-skin", k === skinId); saveLocalSave(); showToast(`Skin de cebo: ${BAIT_SKINS[skinId].name}`); }
+    function syncMapButtons(mapId) {
+      for (const [m, ids] of [
+        ["ocean", ["mapOceanBtn", "afkMapOceanBtn"]],
+        ["arctic", ["mapArcticBtn", "afkMapArcticBtn"]],
+        ["reef", ["mapReefBtn", "afkMapReefBtn"]]
+      ]) {
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("active-map", m === mapId);
+        }
+      }
+    }
     function setMap(mapId) {
       if (!FISH_BY_MAP[mapId]) return; state.map = mapId; state.boatIdx = Math.max(0, Math.min(3, Number(state.boatIdx) || 0)); state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y;
       state.afkHook.state = "idle"; state.afkHook.y = WATER_Y; state.afkHook.caught = null;
@@ -947,7 +1016,7 @@
       for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
       const hazTarget = state.gameMode === "afk" ? Math.max(4, Math.round(4 * (canvas.width / BASE_WIDTH))) : 4;
       for (let i = 0; i < hazTarget; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
-      document.getElementById("mapOceanBtn").classList.toggle("active-map", mapId === "ocean"); document.getElementById("mapArcticBtn").classList.toggle("active-map", mapId === "arctic"); document.getElementById("mapReefBtn").classList.toggle("active-map", mapId === "reef");
+      syncMapButtons(mapId);
       arcadeAudio.updateAmbient(state.weatherIntensity, state.map); saveLocalSave(); updateShopUI();
       showToast(`Mapa: ${{ ocean: "Mar Abierto", arctic: "Mar Antártico", reef: "Arrecife" }[mapId]}`);
     }
@@ -975,6 +1044,7 @@
       document.getElementById("modeNormalBtn").classList.toggle("active", state.gameMode === "normal");
       document.getElementById("modeAfkBtn").classList.toggle("active", isAfk);
       document.getElementById("modeTrialBtn").classList.toggle("active", isTrial);
+      syncMapButtons(state.map);
 
       document.getElementById("coinsWrap").style.display = isAfk ? "none" : "inline";
       document.getElementById("bestWrap").style.display = isAfk ? "none" : "inline";
@@ -1060,6 +1130,7 @@
 
     document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle(); document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
     document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("mapReefBtn").onclick = () => setMap("reef");
+    document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapReefBtn").onclick = () => setMap("reef");
     document.getElementById("submitScoreBtn").onclick = submitScore; document.getElementById("refreshBoardBtn").onclick = fetchBoard;
 
     window.addEventListener("resize", syncAfkCanvasSize);
@@ -1152,22 +1223,46 @@
           if (state.boatX >= maxX) { state.boatX = maxX; state.afkDir = -1; }
           state.afkCastCooldownMs -= dtMs;
           if (state.afkCastCooldownMs <= 0) {
-            const pool = FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean;
-            const pick = pool[Math.floor(Math.random() * pool.length)];
+            const anchorX = state.boatX + 12;
+            let bestFish = null, bestDist = Infinity;
+            for (const f of state.fish) {
+              const cx = f.x + f.w * 0.5;
+              const dist = Math.abs(cx - anchorX);
+              if (dist <= 38 && dist < bestDist) { bestDist = dist; bestFish = f; }
+            }
             state.afkHook.state = "dropping";
-            state.afkHook.x = state.boatX + 12;
+            state.afkHook.x = anchorX;
             state.afkHook.y = WATER_Y - 2;
-            state.afkHook.targetY = Math.max(104, Math.min(224, pick.minY + 12));
-            state.afkHook.caught = { id: pick.id, dir: Math.random() < 0.5 ? 1 : -1, scale: 1 };
-            state.afkCastCooldownMs = 8000 + Math.random() * 6000;
+            state.afkHook.targetY = bestFish
+              ? Math.max(WATER_Y + 14, Math.min(canvas.height - 16, bestFish.y + bestFish.h * 0.5))
+              : Math.min(canvas.height - 24, WATER_Y + 95);
+            state.afkHook.caught = null;
+            state.afkCastCooldownMs = 5200 + Math.random() * 4200;
           }
         } else if (state.afkHook.state === "dropping") {
           state.afkHook.x = state.boatX + 12;
-          state.afkHook.y += 1.15;
-          if (state.afkHook.y >= state.afkHook.targetY) state.afkHook.state = "reeling";
+          state.afkHook.y += 1.25;
+          if (!state.afkHook.caught) {
+            for (let i = state.fish.length - 1; i >= 0; i--) {
+              const f = state.fish[i];
+              if (hitsHook(f, state.afkHook.x, state.afkHook.y)) {
+                const [caughtFish] = state.fish.splice(i, 1);
+                state.afkHook.caught = caughtFish;
+                state.afkHook.state = "reeling";
+                break;
+              }
+            }
+          }
+          if (state.afkHook.state === "dropping" && state.afkHook.y >= state.afkHook.targetY) {
+            state.afkHook.state = "reeling";
+          }
         } else if (state.afkHook.state === "reeling") {
           state.afkHook.x = state.boatX + 12;
           state.afkHook.y -= 1.05;
+          if (state.afkHook.caught) {
+            state.afkHook.caught.x = state.afkHook.x - state.afkHook.caught.w * 0.5;
+            state.afkHook.caught.y = state.afkHook.y + 2;
+          }
           if (state.afkHook.y <= WATER_Y - 2) {
             state.afkHook.state = "idle";
             state.afkHook.caught = null;
@@ -1485,8 +1580,8 @@
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.afkHook.x), hy = Math.round(state.afkHook.y);
         ctx.fillStyle = skin.line; ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
         ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 3);
-        if (state.afkHook.state === "reeling" && state.afkHook.caught && SPRITES[state.afkHook.caught.id]) {
-          drawSprite(ctx, SPRITES[state.afkHook.caught.id], hx - 4, hy + 2, state.afkHook.caught.dir === -1, 1);
+        if (state.afkHook.state === "reeling" && state.afkHook.caught) {
+          drawFishWithShiny(state.afkHook.caught);
         }
       } else if (state.gameMode !== "afk" && state.hook.state !== "idle") {
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
@@ -1507,7 +1602,7 @@
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`;
     setBaitSkin(state.baitSkin || "classic");
-    document.getElementById("mapOceanBtn").classList.toggle("active-map", state.map === "ocean"); document.getElementById("mapArcticBtn").classList.toggle("active-map", state.map === "arctic"); document.getElementById("mapReefBtn").classList.toggle("active-map", state.map === "reef");
+    syncMapButtons(state.map);
     for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
     for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
     arcadeAudio.updateLabel(); updateShopUI(); fetchBoard(); requestAnimationFrame(loop);

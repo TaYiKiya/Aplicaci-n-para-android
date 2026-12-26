@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.6</title>
+  <title>Pesca Pixel - MSP · V.4.7</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -263,17 +263,11 @@
       display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 0 #081220;
     }
     .panel-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
-    .owner-badge { background: #fde047; color: #0b1320; font-weight: 700; padding: 2px 6px; font-size: 10px; }
     .pts-badge { background: #a855f7; color: #f8fafc; font-weight: 700; padding: 2px 6px; font-size: 10px; }
-    .audio-row, .map-row, .leaderboard-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .audio-row button, .map-row button, .leaderboard-actions button { flex: 1; text-align: center; min-width: 82px; }
+    .audio-row, .map-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .audio-row button, .map-row button { flex: 1; text-align: center; min-width: 82px; }
     .map-row button.active-map { background: #0284c7; border-color: #fde047; color: #fef08a; }
-    .leaderboard-form { display: flex; flex-direction: column; gap: 6px; }
-    .leaderboard-form input { background: #0b1320; color: #f8fafc; border: 2px solid #7dd3fc; padding: 8px 9px; width: 100%; font-size: 14px; }
     .meta { font-size: 11px; color: #bae6fd; line-height: 1.35; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 5px 6px; border-bottom: 1px solid rgba(125, 211, 252, 0.25); text-align: left; }
-    th { color: #fde047; }
     .dex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 11px; }
     .dex-item { background: #0b1320; border: 1px solid rgba(125, 211, 252, 0.4); padding: 6px 7px; display: flex; flex-direction: column; gap: 2px; }
     .dex-item.found { border-color: #4ade80; }
@@ -319,8 +313,7 @@
 
       <section class="panel">
         <div class="panel-head">
-          <strong>RANKING MUNDIAL</strong>
-          <span class="owner-badge">OWNER</span>
+          <strong>AUDIO Y MAPAS</strong>
         </div>
         <div class="audio-row">
           <button id="musicBtn" type="button">♪ Música: OFF</button>
@@ -331,18 +324,6 @@
           <button id="mapArcticBtn" type="button">Antártico</button>
           <button id="mapReefBtn" type="button">Arrecife</button>
         </div>
-        <div class="leaderboard-form">
-          <input id="playerName" type="text" maxlength="24" placeholder="Tu apodo..." />
-          <div class="leaderboard-actions">
-            <button id="submitScoreBtn" type="button">Guardar score</button>
-            <button id="refreshBoardBtn" type="button">Actualizar</button>
-          </div>
-        </div>
-        <div id="boardStatus" class="meta"></div>
-        <table>
-          <thead><tr><th>#</th><th>Jugador</th><th>Score</th><th>Modo</th></tr></thead>
-          <tbody id="boardBody"></tbody>
-        </table>
       </section>
 
       <section class="panel">
@@ -367,7 +348,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.6</span>
+          <span class="ver-badge">V.4.7</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
@@ -410,7 +391,7 @@
               <option value="storm">Forzar visual (sin bonus)</option>
             </select>
           </label>
-          <div class="settings-note">En modo AFK el mapa se extiende a lo ancho y el bote pesca solo peces reales del agua.</div>
+          <div class="settings-note">En modo AFK el mapa se extiende a lo ancho y el bote pesca peces reales con chance natural.</div>
           <label>
             Música: <span id="musicVolVal">65%</span>
             <input id="musicVolSlider" type="range" min="0" max="100" value="65" />
@@ -469,17 +450,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.6";
+    const GAME_VERSION = "V.4.7";
     const BASE_WIDTH = 320;
-    const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
-    const OWNER_CANONICAL = "TaYiKiYa (Owner)";
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v46";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v47";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -600,9 +579,9 @@
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
       speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, magnetLvl: 1, lureLvl: 1, boatIdx: 0,
-      boatX: 145, prevBoatX: 145, afkDir: 1, afkCastCooldownMs: 4200,
-      afkHook: { state: "idle", x: 157, y: WATER_Y, targetY: 168, caught: null },
-      playerName: OWNER_CANONICAL, dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
+      boatX: 145, prevBoatX: 145, afkDir: 1, afkCastCooldownMs: 3600,
+      afkHook: { state: "idle", x: 157, y: WATER_Y, targetY: 168, caught: null, willCatch: true },
+      dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
       questsByMap: { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() },
       shakeTimerMs: 0, hitFlashMs: 0, catchFlashMs: 0, sonarPulse: 0, sonarScanTimerMs: 0, manualPause: false,
       hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
@@ -621,7 +600,7 @@
       clouds: [{ x: 10, y: 8, w: 62, h: 13, speed: 0.09 }, { x: 96, y: 15, w: 78, h: 14, speed: 0.07 }, { x: 196, y: 7, w: 66, h: 12, speed: 0.10 }, { x: 268, y: 16, w: 56, h: 11, speed: 0.08 }],
       cloudAlpha: 0, weatherIntensity: 0,
       dayPhaseMs: 0, event: { active: false, timerMs: 0, cooldownMs: 38000 }, weather: { active: false, timerMs: 0, cooldownMs: 18000 },
-      schoolCooldownMs: 15000, schoolCounter: 0, lastBoardSyncAt: Date.now(), pausedByTab: false
+      schoolCooldownMs: 15000, schoolCounter: 0, pausedByTab: false
     };
 
     function populateExtendedProps(worldW) {
@@ -777,8 +756,6 @@
       const d = hexToRgb(dayHex), s = hexToRgb(sunsetHex), n = hexToRgb(nightHex);
       return `rgb(${Math.round(d[0] * blend.day + s[0] * blend.sunset + n[0] * blend.night)},${Math.round(d[1] * blend.day + s[1] * blend.sunset + n[1] * blend.night)},${Math.round(d[2] * blend.day + s[2] * blend.sunset + n[2] * blend.night)})`;
     }
-    function normalizePlayerKey(name) { const c = String(name || "").trim().toLowerCase(); return (c.includes("owner") || c.startsWith("tayiki") || c.startsWith("tayii")) ? "owner_tayikiya" : c; }
-    function normalizeDisplayName(name) { const c = String(name || "").trim().slice(0, 24); return normalizePlayerKey(c) === "owner_tayikiya" ? OWNER_CANONICAL : c; }
 
     function loadLocalSave() {
       try {
@@ -796,7 +773,6 @@
           if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
           if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
           if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
-          if (typeof d.playerName === "string" && d.playerName.trim()) state.playerName = normalizeDisplayName(d.playerName);
           if (d.dex && typeof d.dex === "object") state.dex = d.dex;
           if (d.relics && typeof d.relics === "object") for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Number(d.relics[k]) || 0);
           if (d.mapMastery && typeof d.mapMastery === "object") state.mapMastery = { ocean: 0, arctic: 0, reef: 0, ...d.mapMastery };
@@ -816,7 +792,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
-          playerName: state.playerName, map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
+          map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
           musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
         }));
       } catch (_) {}
@@ -831,7 +807,7 @@
       state.afkHook.state = "idle";
       state.afkHook.y = WATER_Y;
       state.afkHook.caught = null;
-      state.afkCastCooldownMs = 3600;
+      state.afkCastCooldownMs = 3000;
       state.manualPause = false;
       document.getElementById("pauseOverlay").classList.remove("show");
       document.getElementById("pauseBtn").classList.remove("active");
@@ -871,17 +847,6 @@
       syncBestScore(); saveLocalSave(); arcadeAudio.sfx(880, 0.14); showToast(`¡Misión cumplida! +${q.reward}m`); updateShopUI();
     }
 
-    function getLocalBoard() { try { const list = JSON.parse(localStorage.getItem(STORAGE_KEY + "_board") || "[]"); return Array.isArray(list) ? list : []; } catch (_) { return []; } }
-    function upsertLocalBoard(entry) {
-      const board = getLocalBoard(), key = normalizePlayerKey(entry.name) + "_" + entry.mode, displayName = normalizeDisplayName(entry.name), idx = board.findIndex(x => (normalizePlayerKey(x.name) + "_" + (x.mode || "normal")) === key);
-      if (idx >= 0) { board[idx].name = displayName; board[idx].score = Math.max(board[idx].score, entry.score); board[idx].caught = Math.max(board[idx].caught, entry.caught); }
-      else board.push({ name: displayName, score: entry.score, caught: entry.caught, mode: entry.mode });
-      board.sort((a, b) => b.score - a.score); const top = board.slice(0, 12); localStorage.setItem(STORAGE_KEY + "_board", JSON.stringify(top)); return top;
-    }
-    function renderBoard(entries) {
-      const tbody = document.getElementById("boardBody");
-      tbody.innerHTML = entries.length ? entries.slice(0, 10).map((e, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(e.name)}</td><td>${e.score}</td><td>${e.mode === "trial45" ? "45m" : "Norm"}</td></tr>`).join("") : '<tr><td colspan="4">Aún no hay puntuaciones guardadas.</td></tr>';
-    }
     function getRelicBonuses() { let valuePct = 0, hookPct = 0, boatPct = 0; for (const r of RELICS) { const cnt = Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0); if (!cnt) continue; if (r.stat === "value") valuePct += cnt * r.pct; if (r.stat === "hookSpeed") hookPct += cnt * r.pct; if (r.stat === "boatSpeed") boatPct += cnt * r.pct; } return { valuePct, hookPct, boatPct }; }
     function getPrestigeRequirement() { const totalFish = [...FISH_BY_MAP.ocean, ...FISH_BY_MAP.arctic, ...FISH_BY_MAP.reef].length; return Math.min(totalFish, 15 + state.prestige * 5); }
 
@@ -897,21 +862,6 @@
       pBtn.textContent = `Expedición / Prestigio ★${state.prestige} (${unlockedAll}/${req} dex)`;
       pBtn.disabled = unlockedAll < req || state.gameMode === "afk";
       renderQuests();
-    }
-
-    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
-    function updateBoardStatus(msg) { const minsLeft = Math.max(1, Math.ceil((BOARD_SYNC_INTERVAL_MS - (Date.now() - state.lastBoardSyncAt)) / 60000)); document.getElementById("boardStatus").textContent = `Modo local. ${msg || ""} Auto-sync 15m (~${minsLeft}m).`.trim(); }
-    async function fetchBoard() { state.lastBoardSyncAt = Date.now(); renderBoard(getLocalBoard()); updateBoardStatus("Guarda con tu botón."); }
-    async function submitScore() {
-      if (state.gameMode === "afk") { showToast("En modo AFK no se guarda score"); return; }
-      const input = document.getElementById("playerName"), raw = (input.value || state.playerName || "").trim();
-      if (!raw) { showToast("Escribe tu apodo"); input.focus(); return; }
-      const name = normalizeDisplayName(raw); state.playerName = name; input.value = name; saveLocalSave();
-      const mode = state.gameMode === "trial45" ? "trial45" : "normal";
-      const scoreToSave = mode === "trial45" ? Math.max(state.bestTrialScore, state.trialScore) : Math.max(state.bestScore, state.coins);
-      const caughtToSave = mode === "trial45" ? state.trialCaught : state.caught;
-      renderBoard(upsertLocalBoard({ name, score: scoreToSave, caught: caughtToSave, mode }));
-      arcadeAudio.sfx(784, 0.12); updateBoardStatus(`Score (${mode === "trial45" ? "45m" : "Normal"}) de ${name} guardado.`); showToast(`Score guardado: ${scoreToSave}`);
     }
 
     function syncBestScore() {
@@ -1131,7 +1081,6 @@
     document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle(); document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
     document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("mapReefBtn").onclick = () => setMap("reef");
     document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapReefBtn").onclick = () => setMap("reef");
-    document.getElementById("submitScoreBtn").onclick = submitScore; document.getElementById("refreshBoardBtn").onclick = fetchBoard;
 
     window.addEventListener("resize", syncAfkCanvasSize);
     document.addEventListener("visibilitychange", () => { state.pausedByTab = document.hidden; lastTime = performance.now(); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); });
@@ -1150,7 +1099,10 @@
     btnCast.addEventListener("pointerup", () => btnCast.classList.remove("pressed"));
     btnCast.addEventListener("pointercancel", () => btnCast.classList.remove("pressed"));
 
-    function hitsHook(f, hx, hy) { const pad = 1 + (state.magnetLvl - 1) * 2.2; return hx >= f.x - pad && hx <= f.x + f.w + pad && hy >= f.y - pad && hy <= f.y + f.h + pad; }
+    function hitsHook(f, hx, hy, padOverride = null) {
+      const pad = padOverride ?? (1 + (state.magnetLvl - 1) * 2.2);
+      return hx >= f.x - pad && hx <= f.x + f.w + pad && hy >= f.y - pad && hy <= f.y + f.h + pad;
+    }
     function syncCaughtPositions() { state.hook.caughtList.forEach((f, idx) => { f.x = state.hook.x - f.w / 2; f.y = state.hook.y + idx * 8; }); }
 
     let lastTime = performance.now(), uiTick = 0;
@@ -1163,7 +1115,6 @@
       if (state.sonarPulse > 0) state.sonarPulse = Math.max(0, state.sonarPulse - dtMs / 900);
       if (state.sonarScanTimerMs > 0) state.sonarScanTimerMs = Math.max(0, state.sonarScanTimerMs - dtMs);
       if (state.timeMode === "cycle") state.dayPhaseMs += dtMs;
-      if (Date.now() - state.lastBoardSyncAt >= BOARD_SYNC_INTERVAL_MS) fetchBoard();
 
       if (state.gameMode === "trial45" && !state.trialFinished) {
         state.trialRemainingMs = Math.max(0, state.trialRemainingMs - dtMs);
@@ -1174,7 +1125,7 @@
           syncBestScore();
           document.getElementById("pauseBox").innerHTML = `¡TIEMPO TERMINADO!<br>Score 45m: ${state.trialScore} · Peces: ${state.trialCaught}`;
           document.getElementById("pauseOverlay").classList.add("show");
-          showToast("¡45 minutos completados! Guarda tu score en el ranking.");
+          showToast("¡45 minutos completados!");
           updateShopUI();
         }
       }
@@ -1228,24 +1179,26 @@
             for (const f of state.fish) {
               const cx = f.x + f.w * 0.5;
               const dist = Math.abs(cx - anchorX);
-              if (dist <= 38 && dist < bestDist) { bestDist = dist; bestFish = f; }
+              if (dist <= 64 && dist < bestDist) { bestDist = dist; bestFish = f; }
             }
             state.afkHook.state = "dropping";
             state.afkHook.x = anchorX;
             state.afkHook.y = WATER_Y - 2;
             state.afkHook.targetY = bestFish
               ? Math.max(WATER_Y + 14, Math.min(canvas.height - 16, bestFish.y + bestFish.h * 0.5))
-              : Math.min(canvas.height - 24, WATER_Y + 95);
+              : Math.min(canvas.height - 24, WATER_Y + 115);
             state.afkHook.caught = null;
-            state.afkCastCooldownMs = 5200 + Math.random() * 4200;
+            // ~72% de chance de enganchar al cruzar (no 100%, mantiene realismo)
+            state.afkHook.willCatch = Math.random() < 0.72;
+            state.afkCastCooldownMs = 4200 + Math.random() * 3400;
           }
         } else if (state.afkHook.state === "dropping") {
           state.afkHook.x = state.boatX + 12;
-          state.afkHook.y += 1.25;
-          if (!state.afkHook.caught) {
+          state.afkHook.y += 1.3;
+          if (!state.afkHook.caught && state.afkHook.willCatch) {
             for (let i = state.fish.length - 1; i >= 0; i--) {
               const f = state.fish[i];
-              if (hitsHook(f, state.afkHook.x, state.afkHook.y)) {
+              if (hitsHook(f, state.afkHook.x, state.afkHook.y, 4.2)) {
                 const [caughtFish] = state.fish.splice(i, 1);
                 state.afkHook.caught = caughtFish;
                 state.afkHook.state = "reeling";
@@ -1254,6 +1207,18 @@
             }
           }
           if (state.afkHook.state === "dropping" && state.afkHook.y >= state.afkHook.targetY) {
+            if (state.afkHook.willCatch && state.fish.length > 0) {
+              let nearIdx = -1, nearDist = 36;
+              for (let i = 0; i < state.fish.length; i++) {
+                const f = state.fish[i];
+                const d = Math.hypot((f.x + f.w * 0.5) - state.afkHook.x, (f.y + f.h * 0.5) - state.afkHook.y);
+                if (d < nearDist) { nearDist = d; nearIdx = i; }
+              }
+              if (nearIdx >= 0) {
+                const [caughtFish] = state.fish.splice(nearIdx, 1);
+                state.afkHook.caught = caughtFish;
+              }
+            }
             state.afkHook.state = "reeling";
           }
         } else if (state.afkHook.state === "reeling") {
@@ -1598,14 +1563,14 @@
     function loop(now) { const dtMs = Math.max(0, Math.min(100, (now || performance.now()) - lastTime)); lastTime = now || performance.now(); update(dtMs); draw(); requestAnimationFrame(loop); }
 
     loadLocalSave();
-    document.getElementById("playerName").value = state.playerName; document.getElementById("timeModeSelect").value = state.timeMode; document.getElementById("weatherModeSelect").value = state.weatherMode;
+    document.getElementById("timeModeSelect").value = state.timeMode; document.getElementById("weatherModeSelect").value = state.weatherMode;
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`;
     setBaitSkin(state.baitSkin || "classic");
     syncMapButtons(state.map);
     for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
     for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
-    arcadeAudio.updateLabel(); updateShopUI(); fetchBoard(); requestAnimationFrame(loop);
+    arcadeAudio.updateLabel(); updateShopUI(); requestAnimationFrame(loop);
   </script>
 </body>
 </html>

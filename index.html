@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.10</title>
+  <title>Pesca Pixel - MSP · V.4.13</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -180,7 +180,7 @@
       color: #fef08a;
     }
 
-    /* Reproductor interno tipo barra (Spotify / YT Music / Juego) */
+    /* Reproductor interno tipo barra (Juego Chiptune + Cuenta personal) */
     .player-bar {
       display: flex;
       flex-direction: column;
@@ -231,6 +231,14 @@
       accent-color: #fde047;
       cursor: pointer;
     }
+    .account-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #0b1320;
+      border: 1px solid #fde047;
+      padding: 7px 8px;
+    }
     .stream-embed-box {
       display: none;
       flex-direction: column;
@@ -252,7 +260,7 @@
     }
     .stream-controls select,
     .stream-controls input {
-      background: #0b1320;
+      background: #070d17;
       color: #f8fafc;
       border: 1px solid #7dd3fc;
       padding: 6px 8px;
@@ -492,18 +500,8 @@
 
       <section class="panel side-default-panel">
         <div class="panel-head">
-          <strong>AUDIO</strong>
+          <strong>AUDIO DEL JUEGO</strong>
           <span id="trackLabelBadge" class="meta">Cardumen</span>
-        </div>
-        <div class="stream-controls">
-          <select id="streamProviderSelect" aria-label="Servicio de música">
-            <option value="game">Juego (Chiptune)</option>
-            <option value="spotify">Spotify (Interno)</option>
-            <option value="ytmusic">YouTube Music (Interno)</option>
-            <option value="url">Enlace directo</option>
-          </select>
-          <input id="streamUrlInput" type="url" placeholder="Enlace o ID de Spotify / YT Music..." />
-          <button id="streamLoadBtn" type="button">Cargar</button>
         </div>
         <div class="player-bar">
           <div class="player-transport">
@@ -522,9 +520,39 @@
             <input id="playerVolSlider" type="range" min="0" max="100" value="65" aria-label="Volumen del reproductor" />
             <span id="playerVolVal">65%</span>
           </div>
+        </div>
+
+        <div class="account-box">
+          <div class="panel-head">
+            <strong>CUENTA DE MÚSICA</strong>
+            <span id="accountBadge" class="meta">Sin token</span>
+          </div>
+          <div class="stream-controls">
+            <select id="streamProviderSelect" aria-label="Servicio de cuenta">
+              <option value="spotify">Spotify (Cuenta)</option>
+              <option value="ytmusic">YouTube Music (Cuenta)</option>
+            </select>
+            <button id="connectAccountBtn" type="button">Conectar cuenta</button>
+          </div>
+          <div class="stream-controls">
+            <input id="spotifyTokenInput" type="password" placeholder="Token Spotify Web API (opcional)" />
+            <button id="saveTokenBtn" type="button">Guardar</button>
+          </div>
+          <div class="stream-controls">
+            <input id="streamUrlInput" type="url" placeholder="Tu enlace de track/playlist/álbum (sin muestras)" />
+            <button id="streamLoadBtn" type="button">Cargar</button>
+          </div>
+          <div class="player-transport">
+            <button id="apiPrevBtn" type="button">⏮ API</button>
+            <button id="apiPlayBtn" type="button">⏯ API</button>
+            <button id="apiNextBtn" type="button">⏭ API</button>
+            <button id="streamClearBtn" type="button">Limpiar</button>
+          </div>
           <div id="streamEmbedBox" class="stream-embed-box">
             <iframe id="streamIframe" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-            <div class="meta" id="streamStatusText">Reproductor embebido dentro del juego.</div>
+          </div>
+          <div class="meta" id="streamStatusText">
+            Conecta tu cuenta en pestaña limpia o pega tu enlace. <b>API</b> controla tu dispositivo activo de Spotify si guardas un token.
           </div>
         </div>
       </section>
@@ -563,7 +591,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.10</span>
+          <span class="ver-badge">V.4.13</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
@@ -584,13 +612,13 @@
         <canvas id="game" width="320" height="256"></canvas>
         <div class="stage-controls">
           <button id="fullscreenBtn" class="icon-btn" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
-          <button id="pauseBtn" class="icon-btn" type="button" title="Pausar (P)" aria-label="Pausar">❚❚</button>
+          <button id="pauseBtn" class="icon-btn" type="button" title="Pausar juego (P)" aria-label="Pausar juego">❚❚</button>
           <button id="gearBtn" class="icon-btn" type="button" title="Ajustes" aria-label="Ajustes">⚙</button>
         </div>
         <div class="stage-audio-bar" role="group" aria-label="Música en AFK y pantalla completa">
           <button id="stageMusicBtn" type="button">⏯ Play</button>
           <button id="stageTrackBtn" type="button">⏭ Pista</button>
-          <button id="stageStreamBtn" type="button">🎛 Reproductor</button>
+          <button id="stageStreamBtn" type="button">🎛 Enlace</button>
         </div>
         <div id="stageStreamDrawer" class="stage-stream-drawer" role="dialog" aria-label="Reproductor interno">
           <div class="player-transport">
@@ -679,15 +707,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.10";
+    const GAME_VERSION = "V.4.13";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v410";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v413";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -804,7 +832,7 @@
       trialCaught: 0,
       bestTrialScore: 0,
       map: "ocean", baitSkin: "classic", timeMode: "cycle", weatherMode: "auto",
-      streamProvider: "game", streamUrl: "", muted: false,
+      streamProvider: "spotify", spotifyToken: "", streamUrl: "", muted: false,
       musicVol: 0.65, ambVol: 0.70,
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
@@ -933,23 +961,22 @@
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
         const ambEff = state.muted ? 0 : state.ambVol;
-        const active = this.enabled && state.streamProvider === "game" && !state.pausedByTab && !state.manualPause;
+        const active = this.enabled && !state.pausedByTab && !state.manualPause;
         this.ambGain.gain.setTargetAtTime((active ? (0.016 + intensity * 0.026) : 0) * ambEff, this.ctx.currentTime, 0.45);
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * ambEff : 0, this.ctx.currentTime, 0.45);
         this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.45);
       },
       syncPlayerUI() {
         const track = this.tracks[this.trackIdx];
-        const providerNames = { game: track.name, spotify: "Spotify", ytmusic: "YT Music", url: "Enlace" };
         const badge = document.getElementById("trackLabelBadge");
-        if (badge) badge.textContent = providerNames[state.streamProvider] || track.name;
+        if (badge) badge.textContent = track.name;
         const playTxt = this.enabled ? "⏸ Pausa" : "⏯ Play";
         const playBtn = document.getElementById("playPauseBtn");
         if (playBtn) { playBtn.textContent = playTxt; playBtn.classList.toggle("active-play", this.enabled); }
         const stageMusicBtn = document.getElementById("stageMusicBtn");
         if (stageMusicBtn) { stageMusicBtn.textContent = this.enabled ? "⏸ Pausa" : "⏯ Play"; stageMusicBtn.classList.toggle("music-on", this.enabled); }
         const stageTrackBtn = document.getElementById("stageTrackBtn");
-        if (stageTrackBtn) stageTrackBtn.textContent = `⏭ ${providerNames[state.streamProvider] || track.name}`;
+        if (stageTrackBtn) stageTrackBtn.textContent = `⏭ ${track.name}`;
         const drawerPlayBtn = document.getElementById("drawerPlayBtn");
         if (drawerPlayBtn) drawerPlayBtn.textContent = this.enabled ? "⏸" : "⏯";
         const muteBtn = document.getElementById("muteBtn");
@@ -975,7 +1002,7 @@
       togglePlay() {
         this.ensure();
         this.enabled = !this.enabled;
-        if (this.enabled && state.streamProvider === "game") { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
+        if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
         else { this.stopLoop(); this.updateAmbient(0, state.map); }
         this.syncPlayerUI();
       },
@@ -983,14 +1010,14 @@
         const len = this.tracks.length;
         this.trackIdx = (this.trackIdx - 1 + len) % len;
         this.step = 0;
-        if (this.enabled && state.streamProvider === "game") this.startLoop();
+        if (this.enabled) this.startLoop();
         this.syncPlayerUI();
         showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
       nextTrack() {
         this.trackIdx = (this.trackIdx + 1) % this.tracks.length;
         this.step = 0;
-        if (this.enabled && state.streamProvider === "game") this.startLoop();
+        if (this.enabled) this.startLoop();
         this.syncPlayerUI();
         showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
@@ -1010,7 +1037,7 @@
         this.stopLoop(); const track = this.tracks[this.trackIdx], maxSteps = track.notes.length * track.repeatCycles;
         this.timer = setInterval(() => {
           this.syncPlayerUI();
-          if (!this.enabled || state.streamProvider !== "game" || state.pausedByTab || state.manualPause || !this.ctx) return;
+          if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx) return;
           const freq = track.notes[this.step % track.notes.length]; this.step++;
           if (this.step >= maxSteps) { this.trackIdx = (this.trackIdx + 1) % this.tracks.length; this.step = 0; this.startLoop(); return; }
           const volBase = this.effectiveVol();
@@ -1033,26 +1060,40 @@
       }
     };
 
-    function buildEmbedUrl(provider, rawUrl) {
+    function syncAccountBadge() {
+      const badge = document.getElementById("accountBadge");
+      if (!badge) return;
+      if (state.spotifyToken) { badge.textContent = "Spotify API"; badge.style.color = "#4ade80"; }
+      else { badge.textContent = state.streamProvider === "ytmusic" ? "YT Music" : "Sin token"; badge.style.color = "#bae6fd"; }
+    }
+
+    async function spotifyApiCommand(endpoint, method = "POST") {
+      if (!state.spotifyToken) { showToast("Guarda un Token de Spotify Web API para usar API"); return; }
+      try {
+        const res = await fetch(`https://api.spotify.com/v1/me/player/${endpoint}`, {
+          method,
+          headers: { Authorization: `Bearer ${state.spotifyToken}` }
+        });
+        document.getElementById("streamStatusText").textContent = (res.status === 204 || res.ok)
+          ? `Spotify API: ${endpoint} enviado.`
+          : `Spotify API respondió ${res.status} (revisa token / sesión Premium).`;
+      } catch (_) {
+        document.getElementById("streamStatusText").textContent = "Error de red al contactar Spotify API.";
+      }
+    }
+
+    function buildUserEmbedUrl(rawUrl) {
       const val = (rawUrl || "").trim();
-      if (provider === "spotify") {
-        const m = val.match(/open\.spotify\.com\/(track|playlist|album|episode)\/([a-zA-Z0-9]+)/);
-        if (m) return `https://open.spotify.com/embed/${m[1]}/${m[2]}`;
-        return "https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M";
-      }
-      if (provider === "ytmusic") {
-        const listMatch = val.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-        const vidMatch = val.match(/(?:v=|youtu\.be\/|music\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]+)/);
-        if (listMatch) return `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}`;
-        if (vidMatch) return `https://www.youtube.com/embed/${vidMatch[1]}`;
-        return "https://www.youtube.com/embed/jfKfPfyJRdk";
-      }
-      if (provider === "url" && /^https?:\/\//i.test(val)) return val;
+      const sp = val.match(/open\.spotify\.com\/(track|playlist|album|episode)\/([a-zA-Z0-9]+)/);
+      if (sp) return `https://open.spotify.com/embed/${sp[1]}/${sp[2]}`;
+      const ytList = val.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+      if (ytList) return `https://www.youtube.com/embed/videoseries?list=${ytList[1]}`;
+      const ytVid = val.match(/(?:v=|youtu\.be\/|music\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]+)/);
+      if (ytVid) return `https://www.youtube.com/embed/${ytVid[1]}`;
       return "";
     }
 
     function loadStreamIntoGame() {
-      const provider = state.streamProvider;
       const raw = document.getElementById("streamUrlInput").value.trim() || state.streamUrl;
       state.streamUrl = raw;
       saveLocalSave();
@@ -1060,31 +1101,18 @@
       const iframe = document.getElementById("streamIframe");
       const stageIframe = document.getElementById("stageStreamIframe");
       const status = document.getElementById("streamStatusText");
-
-      if (provider === "game") {
+      const embedUrl = buildUserEmbedUrl(raw);
+      if (!embedUrl) {
         box.classList.remove("open");
         iframe.src = "";
         stageIframe.src = "";
-        arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
-        arcadeAudio.syncPlayerUI();
+        status.textContent = "Sin enlace cargado (no se usan muestras por defecto).";
         return;
       }
-
-      arcadeAudio.stopLoop();
-      arcadeAudio.updateAmbient(0, state.map);
-      const embedUrl = buildEmbedUrl(provider, raw);
       box.classList.add("open");
-      if (embedUrl) {
-        iframe.src = embedUrl;
-        stageIframe.src = embedUrl;
-        status.textContent = "Reproductor interno cargado (sin salir del juego).";
-      } else {
-        iframe.src = "";
-        stageIframe.src = "";
-        status.textContent = "Pega un enlace válido para cargar el reproductor.";
-      }
-      arcadeAudio.syncPlayerUI();
-      showToast(`Servicio interno: ${{ spotify: "Spotify", ytmusic: "YouTube Music", url: "Enlace" }[provider]}`);
+      iframe.src = embedUrl;
+      stageIframe.src = embedUrl;
+      status.textContent = "Enlace personal cargado (los controles internos del iframe dependen del navegador).";
     }
 
     function formatClock(ms) {
@@ -1130,7 +1158,8 @@
           if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
           if (typeof d.timeMode === "string" && ["cycle", "day", "sunset", "night"].includes(d.timeMode)) state.timeMode = d.timeMode;
           if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
-          if (typeof d.streamProvider === "string" && ["game", "spotify", "ytmusic", "url"].includes(d.streamProvider)) state.streamProvider = d.streamProvider;
+          if (typeof d.streamProvider === "string" && ["spotify", "ytmusic"].includes(d.streamProvider)) state.streamProvider = d.streamProvider;
+          if (typeof d.spotifyToken === "string") state.spotifyToken = d.spotifyToken;
           if (typeof d.streamUrl === "string") state.streamUrl = d.streamUrl;
           if (typeof d.muted === "boolean") state.muted = d.muted;
           if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
@@ -1155,7 +1184,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
           map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
-          streamProvider: state.streamProvider, streamUrl: state.streamUrl, muted: state.muted,
+          streamProvider: state.streamProvider, spotifyToken: state.spotifyToken, streamUrl: state.streamUrl, muted: state.muted,
           musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
         }));
       } catch (_) {}
@@ -1480,25 +1509,35 @@
     document.getElementById("stageMusicBtn").onclick = () => arcadeAudio.togglePlay();
     document.getElementById("stageTrackBtn").onclick = () => arcadeAudio.nextTrack();
     document.getElementById("stageStreamBtn").onclick = () => {
-      const drawer = document.getElementById("stageStreamDrawer");
-      if (state.streamProvider === "game") { state.streamProvider = "spotify"; document.getElementById("streamProviderSelect").value = "spotify"; }
       loadStreamIntoGame();
-      drawer.classList.toggle("open");
+      document.getElementById("stageStreamDrawer").classList.toggle("open");
     };
     document.getElementById("drawerPrevBtn").onclick = () => arcadeAudio.prevTrack();
     document.getElementById("drawerPlayBtn").onclick = () => arcadeAudio.togglePlay();
     document.getElementById("drawerNextBtn").onclick = () => arcadeAudio.nextTrack();
     document.getElementById("drawerCloseBtn").onclick = () => document.getElementById("stageStreamDrawer").classList.remove("open");
 
-    document.getElementById("streamProviderSelect").onchange = (e) => {
-      state.streamProvider = e.target.value;
-      saveLocalSave();
-      loadStreamIntoGame();
+    document.getElementById("streamProviderSelect").onchange = (e) => { state.streamProvider = e.target.value; saveLocalSave(); syncAccountBadge(); };
+    document.getElementById("connectAccountBtn").onclick = () => {
+      window.open(state.streamProvider === "spotify" ? "https://open.spotify.com/" : "https://music.youtube.com/", "_blank", "noopener,noreferrer");
+      showToast(`Abriendo ${state.streamProvider === "spotify" ? "Spotify" : "YouTube Music"}`);
     };
+    document.getElementById("saveTokenBtn").onclick = () => { state.spotifyToken = document.getElementById("spotifyTokenInput").value.trim(); saveLocalSave(); syncAccountBadge(); showToast("Token guardado"); };
     document.getElementById("streamLoadBtn").onclick = () => loadStreamIntoGame();
+    document.getElementById("apiPrevBtn").onclick = () => spotifyApiCommand("previous", "POST");
+    document.getElementById("apiPlayBtn").onclick = () => spotifyApiCommand("play", "PUT");
+    document.getElementById("apiNextBtn").onclick = () => spotifyApiCommand("next", "POST");
+    document.getElementById("streamClearBtn").onclick = () => {
+      state.streamUrl = ""; document.getElementById("streamUrlInput").value = "";
+      document.getElementById("streamEmbedBox").classList.remove("open");
+      document.getElementById("streamIframe").src = ""; document.getElementById("stageStreamIframe").src = "";
+      document.getElementById("streamStatusText").textContent = "Enlace limpiado.";
+      saveLocalSave();
+    };
 
-    document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("mapReefBtn").onclick = () => setMap("reef");
-    document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapReefBtn").onclick = () => setMap("reef");
+    document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean");
+    document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic");
+    document.getElementById("mapReefBtn").onclick = () => setMap("reef"); document.getElementById("afkMapReefBtn").onclick = () => setMap("reef");
 
     window.addEventListener("resize", syncAfkCanvasSize);
     document.addEventListener("visibilitychange", () => { state.pausedByTab = document.hidden; lastTime = performance.now(); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); });
@@ -1962,9 +2001,7 @@
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.afkHook.x), hy = Math.round(state.afkHook.y);
         ctx.fillStyle = skin.line; ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
         ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 3);
-        if (state.afkHook.state === "reeling" && state.afkHook.caught) {
-          drawFishWithShiny(state.afkHook.caught);
-        }
+        if (state.afkHook.state === "reeling" && state.afkHook.caught) drawFishWithShiny(state.afkHook.caught);
       } else if (state.gameMode !== "afk" && state.hook.state !== "idle") {
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
         ctx.fillStyle = skin.line; ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
@@ -1981,12 +2018,15 @@
 
     loadLocalSave();
     document.getElementById("timeModeSelect").value = state.timeMode; document.getElementById("weatherModeSelect").value = state.weatherMode;
-    document.getElementById("streamProviderSelect").value = state.streamProvider; document.getElementById("streamUrlInput").value = state.streamUrl;
+    document.getElementById("streamProviderSelect").value = state.streamProvider;
+    document.getElementById("spotifyTokenInput").value = state.spotifyToken;
+    document.getElementById("streamUrlInput").value = state.streamUrl;
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100); pVolSlider.value = Math.round(state.musicVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`; document.getElementById("playerVolVal").textContent = `${musicSlider.value}%`;
     setBaitSkin(state.baitSkin || "classic");
     syncMapButtons(state.map);
-    if (state.streamProvider !== "game") loadStreamIntoGame();
+    syncAccountBadge();
+    if (state.streamUrl) loadStreamIntoGame();
     for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
     for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
     arcadeAudio.syncPlayerUI(); updateShopUI(); requestAnimationFrame(loop);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Pesca Pixel - MSP</title>
+  <title>Pesca Pixel - MSP · V.2.4</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -39,6 +39,21 @@
       border: 3px solid #38bdf8;
       padding: 8px 12px;
       font-size: 12px;
+    }
+    .hud-brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-right: 4px;
+    }
+    .hud-brand .title-tag { color: #f8fafc; font-weight: 700; }
+    .ver-badge {
+      font-size: 10px;
+      color: #7dd3fc;
+      background: #0b1320;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      padding: 1px 5px;
+      letter-spacing: 0.04em;
     }
     .hud strong { color: #fde047; }
     .hud .event-active { color: #4ade80; }
@@ -216,6 +231,10 @@
 
     <div class="main-col">
       <div class="hud">
+        <div class="hud-brand">
+          <span class="title-tag">PESCA PIXEL</span>
+          <span class="ver-badge">V.2.4</span>
+        </div>
         <div>MONEDAS: <strong id="coins">0</strong></div>
         <div>RÉCORD: <strong id="bestScore">0</strong></div>
         <div>PECES: <strong id="caught">0</strong></div>
@@ -276,6 +295,7 @@
   </div>
 
   <script>
+    const GAME_VERSION = "V.2.4";
     const GLOBAL_SCORE_ENDPOINT = "";
     const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
@@ -290,8 +310,8 @@
     const WEATHER_DURATION_MS = 50000;
     const WEATHER_COOLDOWN_MS = 30000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v23";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17", "pesca_pixel_msp_v18", "pesca_pixel_msp_v19", "pesca_pixel_msp_v20", "pesca_pixel_msp_v21", "pesca_pixel_msp_v22"];
+    const STORAGE_KEY = "pesca_pixel_msp_v24";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17", "pesca_pixel_msp_v18", "pesca_pixel_msp_v19", "pesca_pixel_msp_v20", "pesca_pixel_msp_v21", "pesca_pixel_msp_v22", "pesca_pixel_msp_v23"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -315,92 +335,193 @@
     const BOAT_SPRITES = {
       ocean: [
         {
-          palette: { ".": null, "r": "#ef4444", "s": "#fde68a", "b": "#2563eb", "m": "#d97706", "d": "#78350f", "l": "#fbbf24", "k": "#451a03", "w": "#f8fafc" },
+          palette: { ".": null, "r": "#ef4444", "s": "#fde68a", "b": "#2563eb", "m": "#d97706", "d": "#78350f", "l": "#fbbf24", "k": "#451a03", "w": "#f8fafc", "c": "#bae6fd" },
           rows: [
-            ".........rr.........", ".........ss.........", "........wbbw........", ".......wbbbbw.......", ".......lddddl.......",
-            ".ll....mmmmmm....ll.", "dmmmmmmmmmmmmmmmmmd.", ".dmmmmmmmmmmmmmmmd..", "..kddddddddddddddk..", "...kkkkkkkkkkkkkk..."
+            "...........rr...........",
+            "...........ss...........",
+            "..........wbbw..........",
+            ".........wbbbbw.........",
+            ".........wcbbbw.........",
+            ".........lddddl.........",
+            "...ll....mmmmmm....ll...",
+            "..lll..dmmmmmmmmmd..lll.",
+            ".dmmmmmmmmmmmmmmmmmmmd..",
+            ".dmmmmllmmmmmmmmllmmmd..",
+            "..kddddddddddddddddddk..",
+            "...kllllllllllllllllk...",
+            "....kkkkkkkkkkkkkkkk....",
+            ".....kkkkkkkkkkkkkk....."
           ]
         },
         {
-          palette: { ".": null, "r": "#ef4444", "s": "#fde68a", "w": "#f8fafc", "c": "#7dd3fc", "n": "#0284c7", "d": "#0369a1", "k": "#0f172a" },
+          palette: { ".": null, "r": "#ef4444", "s": "#fde68a", "w": "#f8fafc", "c": "#7dd3fc", "n": "#0284c7", "d": "#0369a1", "k": "#0f172a", "y": "#fde047" },
           rows: [
-            "..........rr........", "..........ss........", ".......wwwwwww......", ".....cccwwwwwww.....", "....ccwwwwwwwwww....",
-            "...wwwwwwrrrrwwww...", "..knnnnnnnnnnnnnnnk.", ".kdddddddddddddddddk", "..kkkkkkkkkkkkkkkk.."
+            "............rr..........",
+            "............ss..........",
+            ".........wwwwwww........",
+            ".......cccwwwwwww.......",
+            "......cccwwwwwwwww......",
+            ".....ccccwwwwwwwwww.....",
+            "....wwwwwwwrrrrwwww.....",
+            "...knyyyyyyyyyyyyyynk...",
+            "..knnnnnnnnnnnnnnnnnnnk.",
+            ".kdddddddddddddddddddddk",
+            "..kccccccccccccccccccck.",
+            "...kkkkkkkkkkkkkkkkkkkk."
           ]
         },
         {
-          palette: { ".": null, "y": "#fde047", "k": "#451a03", "w": "#f8fafc", "c": "#e0f2fe", "r": "#ef4444", "s": "#fde68a", "m": "#b45309", "d": "#78350f" },
+          palette: { ".": null, "y": "#fde047", "k": "#451a03", "w": "#f8fafc", "c": "#e0f2fe", "r": "#ef4444", "s": "#fde68a", "m": "#b45309", "d": "#78350f", "l": "#fbbf24" },
           rows: [
-            "..........yy........", "........cckk........", ".......ccckkww......", "......cccckkwwww....", ".....ccccckkwwwwww..",
-            "........rr.ss.......", ".......lddddl.......", "..kmmmmmmmmmmmmmmk..", "...kddddddddddddk...", "....kkkkkkkkkkkk...."
+            "............yy..........",
+            "..........cckk..........",
+            ".........ccckkww........",
+            "........cccckkwwww......",
+            ".......cccccskkwwwwww...",
+            "......ccccccrskkwwwwwww.",
+            ".........lddddddl.......",
+            "..kmmmmmmmmmmmmmmmmmmk..",
+            "..kllllllllllllllllllk..",
+            "...kddddddddddddddddk...",
+            "....kkkkkkkkkkkkkkkk...."
           ]
         },
         {
-          palette: { ".": null, "y": "#fde047", "d": "#334155", "m": "#64748b", "w": "#f8fafc", "r": "#ef4444", "s": "#fde68a", "k": "#0f172a", "c": "#38bdf8" },
+          palette: { ".": null, "y": "#fde047", "d": "#334155", "m": "#64748b", "w": "#f8fafc", "r": "#ef4444", "s": "#fde68a", "k": "#0f172a", "c": "#38bdf8", "l": "#94a3b8" },
           rows: [
-            ".....yy.....yy......", ".....dd.....dd......", "...wwwwww.wwwwww....", "..wwwwwww.wwwwwww...", "...ccdddd...rr......",
-            ".....dd.....ss......", "..kmmmmmmmmmmmmmmk..", ".kdddddddddddddddddk", ".kyyyyyyyyyyyyyyyyk.", "..kkkkkkkkkkkkkkkk.."
+            "......yy........yy......",
+            "......dd........dd......",
+            "....wwwwwww..wwwwwww....",
+            "...wwwwwwww..wwwwwwww...",
+            "...wwwccddd..wwwrrsss...",
+            "..kllllllllllllllllllk..",
+            "..kmmmmmmmmmmmmmmmmmmk..",
+            ".kdddddddddddddddddddddk",
+            ".kyyyyyyyyyyyyyyyyyyyyk.",
+            "..kcccccccccccccccccck..",
+            "...kkkkkkkkkkkkkkkkkkkk."
           ]
         }
       ],
       arctic: [
         {
-          palette: { ".": null, "o": "#f97316", "y": "#fde047", "w": "#f8fafc", "c": "#7dd3fc", "i": "#0284c7", "n": "#0f172a" },
+          palette: { ".": null, "o": "#f97316", "y": "#fde047", "w": "#f8fafc", "c": "#7dd3fc", "i": "#0284c7", "n": "#0f172a", "e": "#e0f2fe" },
           rows: [
-            ".........oo.........", "........ywwy........", ".......wwwwww.......", "......wccccw........", "....ooiiiiii........",
-            "...oiiiiiiiiii......", "..nccccccccccccn....", "...niiiiiiiiiiin....", "....nnnnnnnnnnn....."
+            "...........oo...........",
+            "..........ywwy..........",
+            ".........wwwwww.........",
+            "........wccccccw........",
+            ".......wceeeeeecw.......",
+            ".....ooiiiiiiiiii.......",
+            "....ooiiiiiiiiiiii......",
+            "...nccccccccccccccn.....",
+            "..nccccwwwwwwwwccccn....",
+            "...niiiiiiiiiiiiiiin....",
+            "....nnnnnnnnnnnnnnn....."
           ]
         },
         {
-          palette: { ".": null, "o": "#fb923c", "w": "#f8fafc", "c": "#bae6fd", "i": "#0369a1", "n": "#0f172a", "r": "#ef4444" },
+          palette: { ".": null, "o": "#fb923c", "w": "#f8fafc", "c": "#bae6fd", "i": "#0369a1", "n": "#0f172a", "r": "#ef4444", "y": "#fde047" },
           rows: [
-            "..........oo........", "........wwwwww......", "......ccwwwwwww.....", "....cccwwwwwwww.....", "...wwwwwwrrrrwwww...",
-            "..niiiiiiiiiiiiiiin.", ".nccccccccccccccccn.", "..nnnnnnnnnnnnnnnn.."
+            "............oo..........",
+            "..........wwwwww........",
+            "........cccwwwwwww......",
+            "......ccccwwwwwwwwww....",
+            ".....wwwwwwwrrrrwwww....",
+            "....nnyyyyyyyyyyyyynn...",
+            "..niiiiiiiiiiiiiiiiiiin.",
+            ".nccccccccccccccccccccn.",
+            "..nwwwwwwwwwwwwwwwwwwn..",
+            "...nnnnnnnnnnnnnnnnnn..."
           ]
         },
         {
-          palette: { ".": null, "y": "#fde047", "w": "#f8fafc", "c": "#e0f2fe", "o": "#f97316", "i": "#0284c7", "n": "#0f172a" },
+          palette: { ".": null, "y": "#fde047", "w": "#f8fafc", "c": "#e0f2fe", "o": "#f97316", "i": "#0284c7", "n": "#0f172a", "b": "#7dd3fc" },
           rows: [
-            "..........yy........", "........ccnn........", ".......cccnnww......", "......ccccnnwwww....", ".....cccccnnwwwwww..",
-            ".......yiiiiiy......", "..nccccccccccccccn..", "...niiiiiiiiiiiiin..", "....nnnnnnnnnnnn...."
+            "............yy..........",
+            "..........ccnn..........",
+            ".........cccnnww........",
+            "........ccccnnwwww......",
+            ".......cccccnnwwwwww....",
+            "......ccccccnnwwwwwwww..",
+            "........yiiiiiiiii........",
+            "..nccccccccccccccccccn..",
+            "...nbbbbbbbbbbbbbbbbn...",
+            "....niiiiiiiiiiiiiiin...",
+            ".....nnnnnnnnnnnnnnn...."
           ]
         },
         {
-          palette: { ".": null, "y": "#fde047", "n": "#0f172a", "i": "#0369a1", "w": "#f8fafc", "o": "#f97316", "c": "#7dd3fc" },
+          palette: { ".": null, "y": "#fde047", "n": "#0f172a", "i": "#0369a1", "w": "#f8fafc", "o": "#f97316", "c": "#7dd3fc", "e": "#e0f2fe" },
           rows: [
-            ".....yy.....yy......", ".....nn.....nn......", "...wwwwww.wwwwww....", "..wwwwwww.wwwwwww...", "...cciiii...oo......",
-            "..nccccccccccccccn..", ".niiiiiiiiiiiiiiiin.", ".nyyyyyyyyyyyyyyyn..", "..nnnnnnnnnnnnnnnn.."
+            "......yy........yy......",
+            "......nn........nn......",
+            "....wwwwwww..wwwwwww....",
+            "...wwwwwwww..wwwwwwww...",
+            "...wwwcciii..wwwoorrr...",
+            "..nccccccccccccccccccn..",
+            ".niiiiiiiiiiiiiiiiiiiiin",
+            ".nyyyyyyyyyyyyyyyyyyyyn.",
+            "..neeeeeeeeeeeeeeeeeen..",
+            "...nnnnnnnnnnnnnnnnnn..."
           ]
         }
       ],
       reef: [
         {
-          palette: { ".": null, "y": "#fde047", "t": "#2dd4bf", "c": "#0f766e", "w": "#f8fafc", "n": "#042f2e" },
+          palette: { ".": null, "y": "#fde047", "t": "#2dd4bf", "c": "#0f766e", "w": "#f8fafc", "n": "#042f2e", "p": "#5eead4" },
           rows: [
-            ".........yy.........", "........wttw........", ".......wttttw.......", "......cttttttc......", "....ccnnnnnncc......",
-            "...ncttttttttcn.....", "..nccccccccccccn....", "...nnnnnnnnnnnn....."
+            "...........yy...........",
+            "..........wttw..........",
+            ".........wttttw.........",
+            "........cttttttc........",
+            "......ccnnnnnnnncc......",
+            ".....nctttttttttttcn....",
+            "....ncpppppppppppppcn...",
+            "...ncccccccccccccccccn..",
+            "....nwwwwwwwwwwwwwwwn...",
+            ".....nnnnnnnnnnnnnnn...."
           ]
         },
         {
-          palette: { ".": null, "y": "#fde047", "t": "#14b8a6", "w": "#f8fafc", "c": "#0e7490", "n": "#042f2e" },
+          palette: { ".": null, "y": "#fde047", "t": "#14b8a6", "w": "#f8fafc", "c": "#0e7490", "n": "#042f2e", "p": "#2dd4bf" },
           rows: [
-            "..........yy........", ".......wwwwww.......", ".....ttwwwwwww......", "....ttttttttwww.....", "...nccccccccccc.....",
-            "..nTTTTTTTTTTTcn....", "...nnnnnnnnnnnn....."
-          ].map(r => r.replace(/T/g, "t"))
-        },
-        {
-          palette: { ".": null, "y": "#fde047", "p": "#f472b6", "w": "#f8fafc", "c": "#0f766e", "n": "#042f2e" },
-          rows: [
-            "..........yy........", "........wwpp........", "......wwwpppp.......", ".....wwwwppppww.....", "..ncccccccccccccc...",
-            "...npppppppppppn....", "....nnnnnnnnnnn....."
+            "............yy..........",
+            ".........wwwwwww........",
+            ".......tttwwwwwww.......",
+            "......ttttttttwwww......",
+            ".....nccccccccccccn.....",
+            "....nttttttttttttttn....",
+            "..nppppppppppppppppppn..",
+            "...nccccccccccccccccn...",
+            "....nnnnnnnnnnnnnnnn...."
           ]
         },
         {
-          palette: { ".": null, "y": "#fde047", "t": "#2dd4bf", "w": "#f8fafc", "n": "#042f2e", "p": "#f472b6" },
+          palette: { ".": null, "y": "#fde047", "p": "#f472b6", "w": "#f8fafc", "c": "#0f766e", "n": "#042f2e", "t": "#2dd4bf" },
           rows: [
-            ".....yy.....yy......", "...wwwwww.wwwwww....", "..wwwwwww.wwwwwww...", "..nTTTTTTTTTTTTTn...",
-            "...nyyyyyyyyyyyn....", "....nnnnnnnnnnn....."
-          ].map(r => r.replace(/T/g, "t"))
+            "............yy..........",
+            "..........wwpp..........",
+            "........wwwpppp.........",
+            "......wwwwpppppp........",
+            "....nccccccccccccccn....",
+            "...nppppppppppppppppn...",
+            "....nttttttttttttttn....",
+            ".....nnnnnnnnnnnnnnn...."
+          ]
+        },
+        {
+          palette: { ".": null, "y": "#fde047", "t": "#2dd4bf", "w": "#f8fafc", "n": "#042f2e", "p": "#f472b6", "c": "#0e7490" },
+          rows: [
+            "......yy........yy......",
+            "....wwwwwww..wwwwwww....",
+            "...wwwwwwww..wwwwwwww...",
+            "..nccccccccccccccccccn..",
+            "..nttttttttttttttttttn..",
+            "...nyyyyyyyyyyyyyyyyn...",
+            "....nppppppppppppppn....",
+            ".....nnnnnnnnnnnnnnn...."
+          ]
         }
       ]
     };
@@ -465,8 +586,8 @@
     function createFloorPlants() {
       return Array.from({ length: 12 }, (_, i) => ({
         x: 16 + i * 26 + ((i % 3) - 1) * 4,
-        h: 13 + (i % 4) * 4,
-        segs: 3 + (i % 2),
+        h: 15 + (i % 4) * 5,
+        segs: 4,
         phase: i * 0.72,
         impulse: 0,
         kind: i % 3 === 0 ? "fan" : (i % 2 === 0 ? "kelp" : "coral")
@@ -483,19 +604,19 @@
       keys: {}, fish: [], hazards: [], bgShips: [], bubbles: [], weatherDrops: [], splashes: [],
       floorPlants: createFloorPlants(),
       iceChunks: [
-        { x: 24, y: 234, w: 12, h: 5, phase: 0 },
-        { x: 112, y: 240, w: 16, h: 4, phase: 1.4 },
-        { x: 215, y: 236, w: 14, h: 5, phase: 2.8 }
+        { x: 20, y: 230, w: 18, h: 8, phase: 0 },
+        { x: 108, y: 236, w: 24, h: 7, phase: 1.4 },
+        { x: 212, y: 232, w: 20, h: 8, phase: 2.8 }
       ],
       frozenBubbles: [
         { x: 48, y: 222, r: 2 }, { x: 86, y: 214, r: 1 }, { x: 164, y: 228, r: 2 },
         { x: 248, y: 218, r: 2 }, { x: 288, y: 226, r: 1 }
       ],
       seagulls: [
-        { x: 35, y: 24, dir: 1, speed: 0.22, phase: 0 },
-        { x: 185, y: 31, dir: -1, speed: 0.18, phase: 2.1 }
+        { x: 35, y: 22, dir: 1, speed: 0.22, phase: 0 },
+        { x: 185, y: 30, dir: -1, speed: 0.18, phase: 2.1 }
       ],
-      dolphin: { active: false, x: -30, y: WATER_Y, dir: 1, t: 0, cooldownMs: 11000 },
+      dolphin: { active: false, x: -30, y: WATER_Y, dir: 1, t: 0, cooldownMs: 11000, splashedIn: false, splashedOut: false },
       orcaShadow: { x: 20, y: 112, dir: 1, speed: 0.16 },
       reefTurtle: { x: 24, y: 126, dir: 1, speed: 0.14, phase: 0 },
       reefSilhouettes: [
@@ -518,7 +639,7 @@
 
     const arcadeAudio = {
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0,
-      ambGain: null, ambFilter: null,
+      ambGain: null, ambFilter: null, ambLfoGain: null,
       tracks: [
         { name: "Cardumen", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25, 0, 440, 523.25, 587.33, 659.25] },
         { name: "Cardumen Coral", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [587.33, 659.25, 783.99, 0, 880, 783.99, 659.25, 523.25, 587.33, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 440] },
@@ -535,36 +656,64 @@
         if (this.ctx && !this.ambGain) this.setupAmbient();
       },
       setupAmbient() {
-        const bufferSize = this.ctx.sampleRate * 2;
+        // Ruido rosa suave para simular oleaje/viento sin zumbidos duros
+        const bufferSize = this.ctx.sampleRate * 3;
         const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035;
+          b6 = white * 0.115926;
+        }
         const src = this.ctx.createBufferSource();
         src.buffer = buffer; src.loop = true;
+
         const filter = this.ctx.createBiquadFilter();
-        filter.type = "lowpass"; filter.frequency.value = 320;
-        const gain = this.ctx.createGain(); gain.gain.value = 0;
+        filter.type = "bandpass";
+        filter.frequency.value = 340;
+        filter.Q.value = 0.65;
+
+        // LFO lento para el vaivén de las olas
+        const lfo = this.ctx.createOscillator();
+        lfo.type = "sine";
+        lfo.frequency.value = 0.14;
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = 0.008;
+        lfo.connect(lfoGain);
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0;
+        lfoGain.connect(gain.gain);
+
         src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-        src.start();
-        this.ambFilter = filter; this.ambGain = gain;
+        src.start(); lfo.start();
+        this.ambFilter = filter; this.ambGain = gain; this.ambLfoGain = lfoGain;
       },
       updateAmbient(intensity, mapId) {
-        if (!this.ambGain || !this.ambFilter || !this.ctx) return;
-        const base = this.enabled ? Math.min(0.045, intensity * 0.032) : 0;
+        if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
+        const base = this.enabled ? (0.016 + intensity * 0.026) : 0;
         const targetGain = base * state.ambVol;
-        const targetFreq = mapId === "arctic" ? 210 : (mapId === "reef" ? 460 : 340);
-        this.ambGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.2);
-        this.ambFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.2);
+        const targetFreq = mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380);
+        this.ambGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.25);
+        this.ambLfoGain.gain.setTargetAtTime(this.enabled ? 0.007 * state.ambVol : 0, this.ctx.currentTime, 0.25);
+        this.ambFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.25);
       },
       thunder() {
         if (!this.enabled || !this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(75, now); osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
-        gain.gain.setValueAtTime(0.07 * Math.max(0.2, state.ambVol), now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        osc.type = "sine"; osc.frequency.setValueAtTime(72, now); osc.frequency.exponentialRampToValueAtTime(26, now + 0.6);
+        gain.gain.setValueAtTime(0.065 * Math.max(0.15, state.ambVol), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
         osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.62);
+        osc.start(now); osc.stop(now + 0.68);
       },
       updateLabel() {
         document.getElementById("musicBtn").textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
@@ -572,7 +721,7 @@
       },
       toggle() {
         this.ensure(); this.enabled = !this.enabled; this.updateLabel();
-        if (this.enabled) this.startLoop();
+        if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
         else { this.stopLoop(); this.updateAmbient(0, state.map); }
       },
       cycleTrack(announce = true) { this.trackIdx = (this.trackIdx + 1) % this.tracks.length; this.step = 0; this.updateLabel(); if (this.enabled) this.startLoop(); if (announce) showToast(`Ritmo: ${this.tracks[this.trackIdx].name}`); },
@@ -925,6 +1074,7 @@
       document.getElementById("mapOceanBtn").classList.toggle("active-map", mapId === "ocean");
       document.getElementById("mapArcticBtn").classList.toggle("active-map", mapId === "arctic");
       document.getElementById("mapReefBtn").classList.toggle("active-map", mapId === "reef");
+      arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
       saveLocalSave(); updateShopUI();
       const names = { ocean: "Mar Abierto", arctic: "Mar Antártico", reef: "Arrecife" };
       showToast(`Mapa: ${names[mapId]}`);
@@ -1101,27 +1251,34 @@
         if (g.x < -20) g.x = canvas.width + 20;
       }
 
-      // Delfín en Mar Abierto
+      // Delfín en Mar Abierto con chapoteo al salir y entrar
       const dl = state.dolphin;
       if (!dl.active) {
         dl.cooldownMs -= dtMs;
         if (dl.cooldownMs <= 0 && state.map === "ocean") {
           dl.active = true; dl.dir = Math.random() < 0.5 ? 1 : -1;
-          dl.x = dl.dir === 1 ? -22 : canvas.width + 22; dl.t = 0;
+          dl.x = dl.dir === 1 ? -26 : canvas.width + 26; dl.t = 0;
+          dl.splashedIn = false; dl.splashedOut = false;
         }
       } else {
-        dl.t += dtMs / 2600;
-        dl.x += dl.dir * 0.95;
+        dl.t += dtMs / 2900;
+        dl.x += dl.dir * 0.92;
+        if (dl.t >= 0.14 && !dl.splashedIn) {
+          dl.splashedIn = true;
+          for (let i = -2; i <= 2; i++) state.splashes.push({ x: dl.x + i * 3, y: WATER_Y, life: 1 });
+        }
+        if (dl.t >= 0.86 && !dl.splashedOut) {
+          dl.splashedOut = true;
+          for (let i = -2; i <= 2; i++) state.splashes.push({ x: dl.x + i * 3, y: WATER_Y, life: 1 });
+        }
         if (dl.t >= 1) { dl.active = false; dl.cooldownMs = 15000 + Math.random() * 12000; }
       }
 
-      // Sombra de orca en Antártico
       const os = state.orcaShadow;
       os.x += os.dir * os.speed;
       if (os.x > canvas.width + 42) os.x = -42;
       if (os.x < -42) os.x = canvas.width + 42;
 
-      // Tortuga y siluetas en Arrecife
       const rt = state.reefTurtle;
       rt.x += rt.dir * rt.speed;
       if (rt.x > canvas.width + 26) rt.x = -26;
@@ -1150,7 +1307,7 @@
       if (state.hook.state === "idle") {
         if (moveLeft) state.boatX -= boatSpeed();
         if (moveRight) state.boatX += boatSpeed();
-        state.boatX = Math.max(6, Math.min(canvas.width - 28, state.boatX));
+        state.boatX = Math.max(6, Math.min(canvas.width - 30, state.boatX));
       }
 
       const hookAnchorX = state.boatX + 12, cap = hookCapacity();
@@ -1316,7 +1473,6 @@
     }
 
     function drawCelestialArc(t, isArctic, blend) {
-      // Estrellas sutiles en la noche
       if (blend.night > 0.2) {
         ctx.save();
         ctx.globalAlpha = Math.min(0.85, (blend.night - 0.2) * 1.1) * (1 - state.cloudAlpha * 0.7);
@@ -1331,7 +1487,6 @@
       const p = state.timeMode === "cycle" ? blend.p : (state.timeMode === "day" ? 0.12 : (state.timeMode === "sunset" ? 0.44 : 0.78));
       const cloudFade = 1 - state.cloudAlpha * 0.65;
 
-      // Sol en arco [0.0 .. 0.52] y [0.96 .. 1.0]
       let sunProg = -1;
       if (p <= 0.52) sunProg = p / 0.52;
       else if (p >= 0.96) sunProg = 1 + (p - 0.96) / 0.08;
@@ -1357,7 +1512,6 @@
         }
       }
 
-      // Luna en arco [0.54 .. 0.96]
       if (p >= 0.54 && p <= 0.96) {
         const mProg = (p - 0.54) / 0.42;
         const mx = Math.round(36 + mProg * 192);
@@ -1421,36 +1575,62 @@
       if (state.map !== "ocean") return;
       for (const g of state.seagulls) {
         const x = Math.round(g.x), y = Math.round(g.y + Math.sin(t * 0.004 + g.phase) * 1.5);
-        const flap = Math.sin(t * 0.012 + g.phase) > 0;
+        const flap = Math.sin(t * 0.011 + g.phase);
+        const wingLift = flap > 0.35 ? -3 : (flap < -0.35 ? 2 : 0);
+        // Sombra suave
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(x - 4, y + 2, 11, 1);
+        // Cuerpo y alas mejoradas
         ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(x, y, 3, 2);
-        ctx.fillRect(x - 3, y - (flap ? 2 : 0), 3, 1);
-        ctx.fillRect(x + 3, y - (flap ? 2 : 0), 3, 1);
-        ctx.fillStyle = "#fbbf24";
-        ctx.fillRect(g.dir === 1 ? x + 3 : x - 1, y, 1, 1);
+        ctx.fillRect(x, y, 5, 2);
+        ctx.fillRect(x - 5, y + wingLift, 5, 2);
+        ctx.fillRect(x + 5, y + wingLift, 5, 2);
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(x - 5, y + wingLift + 1, 2, 1);
+        ctx.fillRect(x + 8, y + wingLift + 1, 2, 1);
+        // Pico
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(g.dir === 1 ? x + 5 : x - 2, y, 2, 1);
       }
+
       const dl = state.dolphin;
       if (dl.active) {
         const arc = Math.sin(dl.t * Math.PI);
-        const dx = Math.round(dl.x), dy = Math.round(WATER_Y + 3 - arc * 14);
-        ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(dx, dy, 10, 4);
-        ctx.fillRect(dx + (dl.dir === 1 ? 9 : -2), dy + 1, 3, 2);
+        const tilt = Math.round(Math.cos(dl.t * Math.PI) * 3);
+        const dx = Math.round(dl.x), dy = Math.round(WATER_Y + 4 - arc * 18);
+        const f = dl.dir;
+        // Cuerpo estilizado + hocico + cola
         ctx.fillStyle = "#0284c7";
-        ctx.fillRect(dx + 4, dy - 2, 3, 2);
+        ctx.fillRect(dx, dy + tilt, 14, 5);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(dx + 1, dy - 1 + tilt, 12, 4);
+        // Aleta dorsal
+        ctx.fillStyle = "#0369a1";
+        ctx.fillRect(dx + 5, dy - 4 + tilt, 4, 3);
+        ctx.fillRect(dx + 6, dy - 5 + tilt, 2, 2);
+        // Hocico
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillRect(f === 1 ? dx + 14 : dx - 3, dy + 1 + tilt, 3, 2);
+        // Aleta caudal
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(f === 1 ? dx - 4 : dx + 14, dy - 1 - tilt, 4, 2);
+        ctx.fillRect(f === 1 ? dx - 4 : dx + 14, dy + 3 - tilt, 4, 2);
+        // Vientre claro
         ctx.fillStyle = "#e0f2fe";
-        ctx.fillRect(dx + 2, dy + 3, 6, 1);
+        ctx.fillRect(dx + 2, dy + 4 + tilt, 9, 1);
       }
     }
 
     function drawPenguins(t) {
       const baseX = 248, waterLine = WATER_Y + 2;
-      const bob = Math.sin(t * 0.004) > 0 ? 0 : 1;
-      for (const [px, py] of [[baseX - 2, waterLine - 5 + bob], [baseX + 52, waterLine - 4]]) {
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(px, py, 5, 6);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(px + 1, py + 1, 3, 4);
-        ctx.fillStyle = "#f97316"; ctx.fillRect(px + 2, py + 2, 2, 1);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(px - 1, py + 2, 1, 2); ctx.fillRect(px + 5, py + 2, 1, 2);
+      const waddle = Math.sin(t * 0.005) > 0 ? 0 : 1;
+      for (const [idx, [px, py]] of [[baseX - 3, waterLine - 7 + waddle], [baseX + 51, waterLine - 6]]) {
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(px, py, 6, 8);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(px + 1, py + 2, 4, 5);
+        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(px + 1, py + 1, 1, 1); ctx.fillRect(px + 4, py + 1, 1, 1);
+        ctx.fillStyle = "#fb923c"; ctx.fillRect(px + (idx === 0 ? 4 : 0), py + 2, 2, 2);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(px - 1, py + 3, 1, 3); ctx.fillRect(px + 6, py + 3, 1, 3);
+        ctx.fillStyle = "#f97316"; ctx.fillRect(px + 1, py + 7, 2, 1); ctx.fillRect(px + 4, py + 7, 2, 1);
       }
     }
 
@@ -1471,15 +1651,25 @@
     function drawReefTurtle(t) {
       const rt = state.reefTurtle;
       const x = Math.round(rt.x), y = Math.round(rt.y + Math.sin(t * 0.002 + rt.phase) * 2);
+      const flip = rt.dir === -1;
+      const flap = Math.round(Math.sin(t * 0.006 + rt.phase) * 2);
       ctx.save();
-      ctx.globalAlpha = 0.55;
-      ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y, 12, 6);
-      ctx.fillStyle = "#2dd4bf"; ctx.fillRect(x + 2, y - 1, 8, 2);
-      ctx.fillStyle = "#5eead4"; ctx.fillRect(x + 4, y + 2, 3, 2);
-      ctx.fillStyle = "#14b8a6";
-      ctx.fillRect(rt.dir === 1 ? x + 12 : x - 3, y + 1, 3, 2);
-      ctx.fillRect(x + 2, y + 6, 2, 2);
-      ctx.fillRect(x + 8, y + 6, 2, 2);
+      ctx.globalAlpha = 0.68;
+      // Caparazón segmentado
+      ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y, 16, 8);
+      ctx.fillStyle = "#14b8a6"; ctx.fillRect(x + 2, y - 1, 12, 7);
+      ctx.fillStyle = "#5eead4";
+      ctx.fillRect(x + 4, y + 1, 3, 2); ctx.fillRect(x + 9, y + 1, 3, 2);
+      ctx.fillRect(x + 6, y + 4, 4, 2);
+      // Cabeza y ojo
+      const headX = flip ? x - 5 : x + 16;
+      ctx.fillStyle = "#2dd4bf"; ctx.fillRect(headX, y + 2, 5, 4);
+      ctx.fillStyle = "#042f2e"; ctx.fillRect(flip ? headX + 1 : headX + 3, y + 3, 1, 1);
+      // Aletas delanteras y traseras
+      ctx.fillStyle = "#0d9488";
+      ctx.fillRect(flip ? x + 10 : x + 3, y - 2 + flap, 3, 3);
+      ctx.fillRect(flip ? x + 10 : x + 3, y + 7 - flap, 3, 3);
+      ctx.fillRect(flip ? x + 15 : x - 2, y + 5, 3, 2);
       ctx.restore();
 
       ctx.save();
@@ -1497,14 +1687,18 @@
       const isArctic = state.map === "arctic";
       const isReef = state.map === "reef";
       if (isArctic) {
-        // Fondo antártico limpio: trozos de hielo flotando + burbujas congeladas
+        // Hielos submarinos facetados con bisel y reflejo
         for (const ic of state.iceChunks) {
           const ix = Math.round(ic.x + Math.sin(t * 0.0014 + ic.phase) * 2);
           const iy = Math.round(ic.y + Math.cos(t * 0.002 + ic.phase) * 1);
-          ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
-          ctx.fillRect(ix, iy, ic.w, ic.h);
-          ctx.fillStyle = "rgba(240, 249, 255, 0.78)";
-          ctx.fillRect(ix + 2, iy, Math.max(3, ic.w - 5), 2);
+          ctx.fillStyle = "rgba(2, 132, 199, 0.55)";
+          ctx.fillRect(ix + 1, iy + ic.h - 2, ic.w - 2, 2);
+          ctx.fillStyle = "rgba(125, 211, 252, 0.65)";
+          ctx.fillRect(ix, iy + 2, ic.w, ic.h - 3);
+          ctx.fillStyle = "rgba(240, 249, 255, 0.9)";
+          ctx.fillRect(ix + 2, iy, Math.max(4, ic.w - 5), 3);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+          ctx.fillRect(ix + 4, iy + 1, Math.max(2, ic.w - 10), 1);
         }
         ctx.fillStyle = "rgba(224, 242, 254, 0.65)";
         for (const fb of state.frozenBubbles) ctx.fillRect(fb.x, fb.y, fb.r, fb.r);
@@ -1522,17 +1716,29 @@
           curX = Math.round(baseX + sway);
           curY = baseY - (s + 1) * segH;
           if (isReef) {
-            ctx.fillStyle = p.kind === "coral"
-              ? (s % 2 === 0 ? "#fb7185" : "#f472b6")
-              : (p.kind === "fan" ? "#fbbf24" : "#2dd4bf");
-            ctx.fillRect(curX, curY, 3, segH);
-            if (s === p.segs - 1) ctx.fillRect(curX - 2, curY, 7, 2);
+            const cMain = p.kind === "coral" ? "#fb7185" : (p.kind === "fan" ? "#fbbf24" : "#2dd4bf");
+            const cTip = p.kind === "coral" ? "#fda4af" : (p.kind === "fan" ? "#fef08a" : "#99f6e4");
+            ctx.fillStyle = cMain;
+            ctx.fillRect(curX - 1, curY, 5, segH);
+            if (s >= 1) {
+              ctx.fillRect(curX - 3, curY + 1, 2, 2);
+              ctx.fillRect(curX + 4, curY, 2, 2);
+            }
+            if (s === p.segs - 1) {
+              ctx.fillStyle = cTip;
+              ctx.fillRect(curX - 3, curY - 1, 9, 2);
+            }
           } else {
-            ctx.fillStyle = s % 2 === 0 ? "#166534" : "#15803d";
-            ctx.fillRect(curX, curY, 3, segH);
-            // Hojas alternadas en el alga de Mar Abierto
+            // Algas de Mar Abierto más frondosas con hojas anchas y punta clara
+            ctx.fillStyle = s === 0 ? "#14532d" : (s % 2 === 0 ? "#15803d" : "#16a34a");
+            ctx.fillRect(curX, curY, 4, segH);
             ctx.fillStyle = "#22c55e";
-            ctx.fillRect(curX + (s % 2 === 0 ? 3 : -2), curY + 1, 2, 2);
+            if (s % 2 === 0) ctx.fillRect(curX + 4, curY, 3, 3);
+            else ctx.fillRect(curX - 3, curY + 1, 3, 3);
+            if (s === p.segs - 1) {
+              ctx.fillStyle = "#86efac";
+              ctx.fillRect(curX + 1, curY - 1, 2, 2);
+            }
           }
         }
       }
@@ -1541,23 +1747,30 @@
     function drawLighthouseOrGlacier(t, blend) {
       const baseX = 248, waterLine = WATER_Y + 2;
       if (state.map === "arctic") {
-        ctx.fillStyle = "#bae6fd";
-        ctx.fillRect(16, waterLine - 8, 34, 8); ctx.fillRect(24, waterLine - 14, 18, 6);
-        ctx.fillStyle = "#e0f2fe";
-        ctx.fillRect(58, waterLine - 6, 26, 6); ctx.fillRect(64, waterLine - 10, 14, 4);
+        // Témpanos de fondo
+        ctx.fillStyle = "#93c5fd"; ctx.fillRect(14, waterLine - 9, 36, 9);
+        ctx.fillStyle = "#e0f2fe"; ctx.fillRect(20, waterLine - 15, 22, 6);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(25, waterLine - 18, 12, 3);
 
-        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(baseX - 4, waterLine - 2, 62, 6);
-        ctx.fillStyle = "#94a3b8"; ctx.fillRect(baseX + 8, waterLine - 5, 34, 3);
-        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(baseX + 7, waterLine - 11, 36, 7);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(baseX + 10, waterLine - 16, 30, 6);
-        ctx.fillRect(baseX + 14, waterLine - 20, 22, 5);
-        ctx.fillRect(baseX + 19, waterLine - 22, 12, 3);
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillRect(baseX + 12, waterLine - 12, 26, 1);
-        ctx.fillRect(baseX + 15, waterLine - 17, 20, 1);
-        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(baseX + 36, waterLine - 9, 13, 7);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(baseX + 39, waterLine - 7, 7, 5);
-        ctx.fillStyle = "#1e293b"; ctx.fillRect(baseX + 40, waterLine - 6, 5, 4);
+        // Iglú de bloques de hielo mejorado
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(baseX - 5, waterLine - 2, 66, 6);
+        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(baseX + 6, waterLine - 9, 42, 7);
+        ctx.fillStyle = "#f1f5f9"; ctx.fillRect(baseX + 10, waterLine - 16, 34, 7);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(baseX + 15, waterLine - 21, 24, 5);
+        ctx.fillRect(baseX + 21, waterLine - 24, 12, 3);
+        // Líneas de bloques
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(baseX + 6, waterLine - 9, 42, 1);
+        ctx.fillRect(baseX + 10, waterLine - 16, 34, 1);
+        ctx.fillRect(baseX + 18, waterLine - 16, 1, 7);
+        ctx.fillRect(baseX + 34, waterLine - 16, 1, 7);
+        ctx.fillRect(baseX + 13, waterLine - 9, 1, 7);
+        ctx.fillRect(baseX + 27, waterLine - 9, 1, 7);
+        ctx.fillRect(baseX + 41, waterLine - 9, 1, 7);
+        // Entrada arqueada
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(baseX + 36, waterLine - 10, 14, 8);
+        ctx.fillStyle = "#1e3a5f"; ctx.fillRect(baseX + 38, waterLine - 9, 10, 7);
+        ctx.fillStyle = "#7dd3fc"; ctx.fillRect(baseX + 40, waterLine - 7, 6, 5);
         drawPenguins(t);
         return;
       }
@@ -1765,7 +1978,8 @@
       for (const f of state.fish) drawFishWithShiny(f);
 
       const boatSp = BOAT_SPRITES[state.map][state.boatIdx];
-      drawSprite(ctx, boatSp, Math.round(state.boatX), WATER_Y - boatSp.rows.length + 3, false, 1);
+      const bob = Math.round(Math.sin(t * 0.003) * 1);
+      drawSprite(ctx, boatSp, Math.round(state.boatX), WATER_Y - boatSp.rows.length + 3 + bob, false, 1);
 
       if (state.hook.state !== "idle") {
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;

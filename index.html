@@ -274,8 +274,8 @@
     const MAX_RELIC_COUNT = 5;
     const DAY_CYCLE_MS = 6 * 60 * 1000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v18";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17"];
+    const STORAGE_KEY = "pesca_pixel_msp_v19";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17", "pesca_pixel_msp_v18"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -459,7 +459,8 @@
         { x: 196, y: 7, w: 66, h: 12, speed: 0.10 },
         { x: 268, y: 16, w: 56, h: 11, speed: 0.08 }
       ],
-      cloudAlpha: 0,
+      cloudAlpha: 0, weatherIntensity: 0,
+      lightning: { flash: 0, timerMs: 6500, x: 130, segments: [] },
       dayPhaseMs: 0, event: { active: false, timerMs: 0, cooldownMs: 16000 },
       weather: { active: false, timerMs: 0, cooldownMs: 16000 },
       schoolCooldownMs: 11000, schoolCounter: 0,
@@ -699,10 +700,10 @@
     function targetFishCount() { return state.event.active ? 44 : 24; }
 
     function getWeatherLabel() {
-      if (!state.weather.active) return "Despejado";
+      if (!state.weather.active && state.weatherIntensity < 0.08) return "Despejado";
       if (state.map === "arctic") return "Nieve ligera";
       if (state.map === "reef") return "Brisa marina";
-      return "Lluvia";
+      return state.lightning.flash > 0.15 ? "Tormenta" : "Lluvia";
     }
 
     function showToast(text) {
@@ -716,7 +717,6 @@
       const blend = getCycleBlend();
       const weatherBoost = state.weather.active ? 0.04 : 0;
       const shinyChance = (blend.night > 0.5 ? 0.12 : 0.06) + weatherBoost;
-      // Probabilidad baja para que las reliquias se sientan especiales
       const relicAttachChance = 0.012;
       const pool = FISH_BY_MAP[state.map];
       const type = override?.type || pool[Math.floor(Math.random() * pool.length)];
@@ -770,6 +770,22 @@
       state.bgShips.push({ x: dir === 1 ? -34 : canvas.width + 34, y: WATER_Y, dir, kind: Math.random() < 0.5 ? "sail" : "cargo", speed: 0.18 + Math.random() * 0.11 });
     }
 
+    function triggerLightning() {
+      const x = 68 + Math.floor(Math.random() * 140);
+      const segs = [];
+      let cy = 14;
+      for (let i = 0; i < 4; i++) {
+        const nx = x + Math.round((Math.random() - 0.5) * 14);
+        const ny = Math.min(WATER_Y - 4, cy + 9 + Math.floor(Math.random() * 5));
+        segs.push([x, cy, nx, ny]);
+        cy = ny;
+      }
+      state.lightning.x = x;
+      state.lightning.segments = segs;
+      state.lightning.flash = 1;
+      state.lightning.timerMs = 8500 + Math.random() * 9000;
+    }
+
     function setBaitSkin(skinId) {
       if (!BAIT_SKINS[skinId]) return;
       state.baitSkin = skinId;
@@ -782,7 +798,7 @@
     function setMap(mapId) {
       if (!FISH_BY_MAP[mapId]) return;
       state.map = mapId; state.hook.caughtList = []; state.hook.state = "idle"; state.hook.struggle = null;
-      state.fish = []; state.hazards = []; state.weatherDrops = []; state.splashes = [];
+      state.fish = []; state.hazards = []; state.weatherDrops = []; state.splashes = []; state.lightning.flash = 0;
       for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
       for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
       document.getElementById("mapOceanBtn").classList.toggle("active-map", mapId === "ocean");
@@ -924,7 +940,6 @@
       if (state.event.active) { state.event.timerMs -= dtMs; if (state.event.timerMs <= 0) { state.event.active = false; state.event.cooldownMs = 18000; updateShopUI(); } }
       else { state.event.cooldownMs -= dtMs; if (state.event.cooldownMs <= 0) { state.event.active = true; state.event.timerMs = 10000; showToast("¡EVENTO! x2 peces en el mar"); updateShopUI(); } }
 
-      // Climas más duraderos (36s activos, 20s de pausa)
       if (state.weather.active) {
         state.weather.timerMs -= dtMs;
         if (state.weather.timerMs <= 0) { state.weather.active = false; state.weather.cooldownMs = 20000; updateShopUI(); }
@@ -933,12 +948,24 @@
         if (state.weather.cooldownMs <= 0) { state.weather.active = true; state.weather.timerMs = 36000; showToast(`Clima: ${getWeatherLabel()}`); updateShopUI(); }
       }
 
-      const targetCloudAlpha = state.weather.active ? (state.map === "reef" ? 0.52 : 0.92) : 0;
-      state.cloudAlpha += (targetCloudAlpha - state.cloudAlpha) * Math.min(1, dtMs / 1500);
+      // Animación suave de entrada y salida para cada clima
+      const targetWeatherIntensity = state.weather.active ? 1 : 0;
+      state.weatherIntensity += (targetWeatherIntensity - state.weatherIntensity) * Math.min(1, dtMs / 2400);
+
+      const targetCloudAlpha = state.weather.active ? (state.map === "reef" ? 0.36 : 0.92) : 0;
+      state.cloudAlpha += (targetCloudAlpha - state.cloudAlpha) * Math.min(1, dtMs / 1800);
       for (const c of state.clouds) {
-        const mult = state.weather.active ? (state.map === "reef" ? 1.85 : 1.4) : 0.55;
+        const mult = state.weather.active ? (state.map === "reef" ? 1.1 : 1.35) : 0.55;
         c.x += c.speed * mult;
         if (c.x > canvas.width + 16) c.x = -c.w - 16;
+      }
+
+      // Tormenta eléctrica pequeña durante lluvia en Mar Abierto
+      if (state.lightning.flash > 0) {
+        state.lightning.flash = Math.max(0, state.lightning.flash - dtMs / 420);
+      } else if (state.map === "ocean" && state.weather.active && state.weatherIntensity > 0.65) {
+        state.lightning.timerMs -= dtMs;
+        if (state.lightning.timerMs <= 0) triggerLightning();
       }
 
       state.schoolCooldownMs -= dtMs;
@@ -1049,13 +1076,12 @@
       state.bgShips = state.bgShips.filter(s => s.x > -48 && s.x < canvas.width + 48);
       if (state.bgShips.length < 2 && Math.random() < 0.0035) spawnBgShip();
 
-      if (state.weather.active && state.cloudAlpha > 0.25 && state.weatherDrops.length < 95 && Math.random() < 0.92) {
+      if (state.weatherIntensity > 0.15 && state.map !== "reef" && state.weatherDrops.length < 95 && Math.random() < state.weatherIntensity * 0.9) {
         state.weatherDrops.push({
           x: Math.random() * (canvas.width + 44),
-          y: state.map === "reef" ? (WATER_Y - 12 + Math.random() * 14) : (12 + Math.random() * 8),
-          vx: state.map === "arctic" ? -0.22 : (state.map === "reef" ? -1.85 : -1.35),
-          vy: state.map === "arctic" ? 0.95 : (state.map === "reef" ? 0.35 : 4.5),
-          len: state.map === "reef" ? (6 + Math.floor(Math.random() * 8)) : 7,
+          y: 12 + Math.random() * 8,
+          vx: state.map === "arctic" ? -0.22 : -1.35,
+          vy: state.map === "arctic" ? 0.95 : 4.5,
           kind: state.map
         });
       }
@@ -1166,6 +1192,20 @@
       ctx.restore();
     }
 
+    function drawLightning() {
+      if (state.map !== "ocean" || state.lightning.flash <= 0.02) return;
+      const f = state.lightning.flash;
+      ctx.save();
+      ctx.fillStyle = `rgba(224, 242, 254, ${(f * 0.22).toFixed(3)})`;
+      ctx.fillRect(0, 0, canvas.width, WATER_Y);
+      ctx.strokeStyle = `rgba(254, 249, 195, ${(f * 0.9).toFixed(3)})`;
+      ctx.lineWidth = 2;
+      for (const [x1, y1, x2, y2] of state.lightning.segments) {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function drawLighthouseOrGlacier(t, blend) {
       const baseX = 248, waterLine = WATER_Y + 2;
       if (state.map === "arctic") {
@@ -1194,10 +1234,12 @@
       ctx.fillStyle = "#fef08a"; ctx.fillRect(towerX + 4, waterLine - 27, 4, 3);
       ctx.fillStyle = "#991b1b"; ctx.fillRect(towerX + 3, waterLine - 30, 6, 3);
 
-      const lightStrength = Math.max(blend.sunset * 0.65, blend.night);
+      // Haz del faro en atardecer, noche y lluvia
+      const rainLight = state.weather.active ? state.weatherIntensity * 0.78 : 0;
+      const lightStrength = Math.max(blend.sunset * 0.65, blend.night, rainLight);
       const sweep = Math.sin(t * 0.0022);
       if (lightStrength > 0.08 && sweep > -0.25) {
-        const alpha = (0.14 + lightStrength * 0.26).toFixed(3);
+        const alpha = (0.14 + lightStrength * 0.28).toFixed(3);
         ctx.fillStyle = `rgba(254, 249, 195, ${alpha})`;
         for (let i = 1; i <= 14; i++) ctx.fillRect(towerX + 4 - i * 4, waterLine - 26 - Math.floor(i * 0.35), 4, 2 + Math.floor(i * 0.35));
       }
@@ -1258,6 +1300,7 @@
       if (isArctic) drawAurora(t, blend);
       drawSun(t, isArctic, blend);
       drawClouds(blend);
+      drawLightning();
       drawLighthouseOrGlacier(t, blend);
       drawBgShips();
 
@@ -1273,9 +1316,8 @@
       sea.addColorStop(0, seaTop); sea.addColorStop(0.55, seaMid); sea.addColorStop(1, seaBot);
       ctx.fillStyle = sea; ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
-      // Rayos solares suaves en Arrecife durante brisa marina o día
       if (isReef) {
-        const rayPulse = 0.08 + 0.04 * Math.sin(t * 0.002);
+        const rayPulse = 0.07 + 0.04 * Math.sin(t * 0.002);
         ctx.fillStyle = `rgba(204, 251, 241, ${rayPulse.toFixed(3)})`;
         for (let i = 0; i < 4; i++) {
           const rx = 44 + i * 74 + Math.round(Math.sin(t * 0.001 + i) * 6);
@@ -1297,22 +1339,32 @@
 
       for (const b of state.bubbles) { ctx.fillStyle = "rgba(240,249,255,0.38)"; ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r); }
 
-      const foamShift = Math.floor(t * (isReef && state.weather.active ? 0.024 : 0.01));
+      const foamShift = Math.floor(t * (isReef ? 0.015 : 0.01));
       for (let x = 0; x < canvas.width; x += 2) {
         const w = Math.sin((x + foamShift) * 0.14);
         ctx.fillStyle = isArctic ? "#ffffff" : (isReef ? "#ccfbf1" : (w > 0.5 ? "#ffffff" : "#e0f2fe"));
         ctx.fillRect(x, WATER_Y + (w > 0.65 ? -1 : 0), 2, 2);
       }
 
-      if (state.weather.active && state.cloudAlpha > 0.25) {
+      // Brisa marina suave en Arrecife (ondas + destellos, sin viento raro)
+      if (isReef && state.weatherIntensity > 0.05) {
+        const a = (state.weatherIntensity * 0.42).toFixed(3);
+        ctx.fillStyle = `rgba(240, 253, 250, ${a})`;
+        for (let i = 0; i < 6; i++) {
+          const bx = ((i * 58 + Math.floor(t * 0.022)) % (canvas.width + 24)) - 12;
+          const by = WATER_Y - 1 + (i % 2) * 2;
+          ctx.fillRect(bx, by, 8, 1);
+        }
+      }
+
+      // Lluvia / nieve con transición suave
+      if (state.weatherIntensity > 0.05 && !isReef) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, state.weatherIntensity);
         for (const d of state.weatherDrops) {
           if (d.kind === "arctic") {
             ctx.fillStyle = "rgba(255,255,255,0.92)";
             ctx.fillRect(Math.round(d.x), Math.round(d.y), 2, 2);
-          } else if (d.kind === "reef") {
-            ctx.fillStyle = "rgba(240,253,250,0.82)";
-            ctx.fillRect(Math.round(d.x), Math.round(d.y), d.len || 9, 1);
-            ctx.fillRect(Math.round(d.x + 2), Math.round(d.y + 2), Math.max(3, (d.len || 9) - 4), 1);
           } else {
             ctx.fillStyle = "rgba(226,232,240,0.88)";
             ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 7);
@@ -1324,6 +1376,7 @@
           ctx.fillRect(Math.round(sp.x - 2), WATER_Y - 1, 1, 1);
           ctx.fillRect(Math.round(sp.x + 2), WATER_Y - 1, 1, 1);
         }
+        ctx.restore();
       }
     }
 

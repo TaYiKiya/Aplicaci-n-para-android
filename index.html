@@ -277,8 +277,8 @@
     const WEATHER_DURATION_MS = 50000;
     const WEATHER_COOLDOWN_MS = 30000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v20";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17", "pesca_pixel_msp_v18", "pesca_pixel_msp_v19"];
+    const STORAGE_KEY = "pesca_pixel_msp_v21";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17", "pesca_pixel_msp_v18", "pesca_pixel_msp_v19", "pesca_pixel_msp_v20"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -456,6 +456,11 @@
       playerName: OWNER_CANONICAL, dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
       hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [], struggle: null },
       keys: {}, fish: [], hazards: [], bgShips: [], bubbles: [], weatherDrops: [], splashes: [],
+      seagulls: [
+        { x: 35, y: 24, dir: 1, speed: 0.22, phase: 0 },
+        { x: 185, y: 31, dir: -1, speed: 0.18, phase: 2.1 }
+      ],
+      reefTurtle: { x: 24, y: 124, dir: 1, speed: 0.14, phase: 0 },
       clouds: [
         { x: 10, y: 8, w: 62, h: 13, speed: 0.09 },
         { x: 96, y: 15, w: 78, h: 14, speed: 0.07 },
@@ -472,6 +477,7 @@
 
     const arcadeAudio = {
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0,
+      ambGain: null, ambFilter: null,
       tracks: [
         { name: "Cardumen", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25, 0, 440, 523.25, 587.33, 659.25] },
         { name: "Cardumen Coral", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [587.33, 659.25, 783.99, 0, 880, 783.99, 659.25, 523.25, 587.33, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 440] },
@@ -480,14 +486,62 @@
         { name: "Oleaje", tempoMs: 170, wave: "triangle", repeatCycles: 8, notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392] }
       ],
       ensure() {
-        if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
         if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        if (this.ctx && !this.ambGain) this.setupAmbient();
+      },
+      setupAmbient() {
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 320;
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0;
+        src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+        src.start();
+        this.ambFilter = filter;
+        this.ambGain = gain;
+      },
+      updateAmbient(intensity, mapId) {
+        if (!this.ambGain || !this.ambFilter || !this.ctx) return;
+        const targetGain = this.enabled ? Math.min(0.032, intensity * 0.026) : 0;
+        const targetFreq = mapId === "arctic" ? 210 : (mapId === "reef" ? 460 : 340);
+        this.ambGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.25);
+        this.ambFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.25);
+      },
+      thunder() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(75, now);
+        osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.62);
       },
       updateLabel() {
         document.getElementById("musicBtn").textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
         document.getElementById("trackBtn").textContent = `Pista: ${this.tracks[this.trackIdx].name}`;
       },
-      toggle() { this.ensure(); this.enabled = !this.enabled; this.updateLabel(); if (this.enabled) this.startLoop(); else this.stopLoop(); },
+      toggle() {
+        this.ensure();
+        this.enabled = !this.enabled;
+        this.updateLabel();
+        if (this.enabled) this.startLoop();
+        else { this.stopLoop(); this.updateAmbient(0, state.map); }
+      },
       cycleTrack(announce = true) { this.trackIdx = (this.trackIdx + 1) % this.tracks.length; this.step = 0; this.updateLabel(); if (this.enabled) this.startLoop(); if (announce) showToast(`Ritmo: ${this.tracks[this.trackIdx].name}`); },
       startLoop() {
         this.stopLoop();
@@ -702,11 +756,24 @@
     function valueMultiplier() { const b = getRelicBonuses(); return (1 + (state.valueLvl - 1) * 0.28) * (1 + b.valuePct / 100) * (1 + state.prestige * 0.15); }
     function targetFishCount() { return state.event.active ? 44 : 24; }
 
+    function getWeatherValueMult() {
+      if (state.map !== "ocean" || !state.weather.active) return 1;
+      return state.lightning.flash > 0.15 ? 1.25 : 1.15;
+    }
+    function getHazardSpeedMult() {
+      if (state.map === "arctic" && state.weather.active) return 0.7;
+      return 1;
+    }
+    function getFishSpeedMult() {
+      if (state.map === "reef" && state.weather.active) return 1.25;
+      return 1;
+    }
+
     function getWeatherLabel() {
       if (!state.weather.active && state.weatherIntensity < 0.08) return "Despejado";
-      if (state.map === "arctic") return "Nieve ligera";
-      if (state.map === "reef") return "Brisa marina";
-      return state.lightning.flash > 0.15 ? "Tormenta" : "Lluvia";
+      if (state.map === "arctic") return "Nieve (-30% estorbos)";
+      if (state.map === "reef") return "Brisa (+25% vel)";
+      return state.lightning.flash > 0.15 ? "Tormenta (+25%)" : "Lluvia (+15%)";
     }
 
     function showToast(text) {
@@ -792,6 +859,7 @@
       state.lightning.segments = segs;
       state.lightning.flash = 1;
       state.lightning.timerMs = 9000 + Math.random() * 9000;
+      arcadeAudio.thunder();
     }
 
     function setBaitSkin(skinId) {
@@ -958,6 +1026,7 @@
 
       const targetWeatherIntensity = state.weather.active ? 1 : 0;
       state.weatherIntensity += (targetWeatherIntensity - state.weatherIntensity) * Math.min(1, dtMs / 2600);
+      arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
 
       const targetCloudAlpha = state.weather.active ? (state.map === "reef" ? 0.32 : 0.92) : 0;
       state.cloudAlpha += (targetCloudAlpha - state.cloudAlpha) * Math.min(1, dtMs / 2000);
@@ -966,6 +1035,17 @@
         c.x += c.speed * mult;
         if (c.x > canvas.width + 16) c.x = -c.w - 16;
       }
+
+      // Gaviotas (Mar Abierto) y tortuga de fondo (Arrecife)
+      for (const g of state.seagulls) {
+        g.x += g.dir * g.speed;
+        if (g.x > canvas.width + 20) g.x = -20;
+        if (g.x < -20) g.x = canvas.width + 20;
+      }
+      const rt = state.reefTurtle;
+      rt.x += rt.dir * rt.speed;
+      if (rt.x > canvas.width + 26) rt.x = -26;
+      if (rt.x < -26) rt.x = canvas.width + 26;
 
       if (state.lightning.flash > 0) {
         state.lightning.flash = Math.max(0, state.lightning.flash - dtMs / 460);
@@ -1040,12 +1120,13 @@
             let totalGain = state.hook.struggle ? state.hook.struggle.bonusCoins : 0;
             const schoolCounts = {};
             const names = [];
+            const weatherMult = getWeatherValueMult();
             for (const f of list) {
               if (f.schoolId) schoolCounts[f.schoolId] = (schoolCounts[f.schoolId] || 0) + 1;
               const entry = state.dex[f.id] || { count: 0, shiny: false };
               entry.count += 1; if (f.isShiny) entry.shiny = true; state.dex[f.id] = entry;
               const sizeMult = f.scale > 1 ? 1.35 : 1;
-              totalGain += Math.round(f.value * valueMultiplier() * sizeMult * (f.isShiny ? 3 : 1));
+              totalGain += Math.round(f.value * valueMultiplier() * weatherMult * sizeMult * (f.isShiny ? 3 : 1));
               let label = `${f.isShiny ? "✨" : ""}${f.scale > 1 ? "XL " : ""}${f.name}`;
               if (f.relicId && RELIC_MAP[f.relicId]) {
                 const rel = RELIC_MAP[f.relicId];
@@ -1069,11 +1150,13 @@
         }
       }
 
-      for (const f of state.fish) { f.x += f.dir * f.speed; f.y += Math.sin(performance.now() * 0.0035 + f.phase) * 0.1; }
+      const fishMult = getFishSpeedMult();
+      for (const f of state.fish) { f.x += f.dir * f.speed * fishMult; f.y += Math.sin(performance.now() * 0.0035 + f.phase) * 0.1; }
       state.fish = state.fish.filter(f => f.x > -72 && f.x < canvas.width + 72);
       while (state.fish.length < targetFishCount()) spawnFish();
 
-      for (const h of state.hazards) { h.x += h.dir * h.speed; h.y += Math.cos(performance.now() * 0.002 + h.phase) * 0.08; }
+      const hazMult = getHazardSpeedMult();
+      for (const h of state.hazards) { h.x += h.dir * h.speed * hazMult; h.y += Math.cos(performance.now() * 0.002 + h.phase) * 0.08; }
       state.hazards = state.hazards.filter(h => h.x > -24 && h.x < canvas.width + 24);
       while (state.hazards.length < 4) spawnHazard();
 
@@ -1212,16 +1295,50 @@
       ctx.restore();
     }
 
+    function drawSeagulls(t) {
+      if (state.map !== "ocean") return;
+      ctx.fillStyle = "#f8fafc";
+      for (const g of state.seagulls) {
+        const x = Math.round(g.x), y = Math.round(g.y + Math.sin(t * 0.004 + g.phase) * 1.5);
+        const flap = Math.sin(t * 0.012 + g.phase) > 0;
+        ctx.fillRect(x, y, 2, 1);
+        ctx.fillRect(x - 2, y - (flap ? 1 : 0), 2, 1);
+        ctx.fillRect(x + 2, y - (flap ? 1 : 0), 2, 1);
+      }
+    }
+
+    function drawPenguins(t) {
+      const baseX = 248, waterLine = WATER_Y + 2;
+      const bob = Math.sin(t * 0.004) > 0 ? 0 : 1;
+      for (const [px, py] of [[baseX - 2, waterLine - 4 + bob], [baseX + 52, waterLine - 3]]) {
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(px, py, 4, 5);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(px + 1, py + 1, 2, 3);
+        ctx.fillStyle = "#f59e0b"; ctx.fillRect(px + 1, py + 2, 1, 1);
+      }
+    }
+
+    function drawReefTurtle(t) {
+      const rt = state.reefTurtle;
+      const x = Math.round(rt.x), y = Math.round(rt.y + Math.sin(t * 0.002 + rt.phase) * 2);
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y, 10, 5);
+      ctx.fillStyle = "#2dd4bf"; ctx.fillRect(x + 2, y - 1, 6, 2);
+      ctx.fillStyle = "#14b8a6";
+      ctx.fillRect(rt.dir === 1 ? x + 10 : x - 2, y + 1, 2, 2);
+      ctx.fillRect(x + 2, y + 5, 2, 2);
+      ctx.fillRect(x + 7, y + 5, 2, 2);
+      ctx.restore();
+    }
+
     function drawLighthouseOrGlacier(t, blend) {
       const baseX = 248, waterLine = WATER_Y + 2;
       if (state.map === "arctic") {
-        // Cordillera glacial de fondo
         ctx.fillStyle = "#bae6fd";
         ctx.fillRect(16, waterLine - 8, 34, 8); ctx.fillRect(24, waterLine - 14, 18, 6);
         ctx.fillStyle = "#e0f2fe";
         ctx.fillRect(58, waterLine - 6, 26, 6); ctx.fillRect(64, waterLine - 10, 14, 4);
 
-        // Iglú detallado en el banco de nieve
         ctx.fillStyle = "#cbd5e1"; ctx.fillRect(baseX - 4, waterLine - 2, 62, 6);
         ctx.fillStyle = "#e0f2fe"; ctx.fillRect(baseX + 8, waterLine - 12, 32, 10);
         ctx.fillStyle = "#f8fafc"; ctx.fillRect(baseX + 12, waterLine - 17, 24, 6);
@@ -1229,14 +1346,13 @@
         ctx.fillStyle = "#94a3b8";
         ctx.fillRect(baseX + 10, waterLine - 8, 28, 1);
         ctx.fillRect(baseX + 14, waterLine - 13, 20, 1);
-        // Túnel / entrada arqueada
         ctx.fillStyle = "#bae6fd"; ctx.fillRect(baseX + 34, waterLine - 8, 13, 6);
         ctx.fillStyle = "#0f172a"; ctx.fillRect(baseX + 37, waterLine - 7, 7, 5);
         ctx.fillStyle = "#334155"; ctx.fillRect(baseX + 38, waterLine - 6, 5, 4);
+        drawPenguins(t);
         return;
       }
       if (state.map === "reef") {
-        // Islote con palmeras y arrecife lejano
         ctx.fillStyle = "#fde68a"; ctx.fillRect(baseX + 2, waterLine - 2, 50, 5);
         ctx.fillStyle = "#0d9488"; ctx.fillRect(baseX + 10, waterLine - 5, 34, 3);
         ctx.fillStyle = "#115e59"; ctx.fillRect(baseX + 22, waterLine - 14, 3, 9);
@@ -1276,7 +1392,6 @@
         ctx.fillStyle = "rgba(224,242,254,0.45)";
         ctx.fillRect(s.dir === 1 ? x - 6 : x + 22, y + 3, 6, 1);
         if (isArctic) {
-          // Rompehielos polar con proa inclinada y puente
           ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 3, y, 17, 2);
           ctx.fillStyle = "#ea580c"; ctx.fillRect(x + 1, y - 3, 21, 3);
           ctx.fillStyle = "#fb923c"; ctx.fillRect(x + (s.dir === 1 ? 18 : 1), y - 2, 4, 2);
@@ -1325,6 +1440,7 @@
       drawSun(t, isArctic, blend);
       drawClouds(blend);
       drawLightning();
+      drawSeagulls(t);
       drawLighthouseOrGlacier(t, blend);
       drawBgShips();
 
@@ -1341,7 +1457,7 @@
       ctx.fillStyle = sea; ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
       if (isReef) {
-        // Siluetas de coral suaves en el fondo y reflejos de brisa
+        drawReefTurtle(t);
         ctx.fillStyle = "rgba(13, 148, 136, 0.38)";
         for (let cx = 14; cx < canvas.width; cx += 48) {
           ctx.fillRect(cx, canvas.height - 10, 12, 10);
@@ -1377,7 +1493,6 @@
         ctx.fillRect(x, WATER_Y + (w > 0.65 ? -1 : 0), 2, 2);
       }
 
-      // Brisa marina en Arrecife: ondas suaves + espuma flotante animada
       if (isReef && state.weatherIntensity > 0.05) {
         const a = (state.weatherIntensity * 0.55).toFixed(3);
         ctx.fillStyle = `rgba(240, 253, 250, ${a})`;

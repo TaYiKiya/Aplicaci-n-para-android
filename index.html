@@ -56,14 +56,16 @@
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
     }
-    button {
+    button, input {
       font-family: inherit;
+      font-size: 12px;
+    }
+    button {
       background: #1e3a5f;
       color: #f8fafc;
       border: 2px solid #7dd3fc;
       padding: 8px 10px;
       cursor: pointer;
-      font-size: 12px;
       text-align: left;
     }
     button:hover:not(:disabled) { background: #2563eb; }
@@ -81,6 +83,49 @@
       padding: 12px 16px;
       flex: 1;
     }
+    .leaderboard {
+      width: 100%;
+      max-width: 780px;
+      background: #132238;
+      border: 3px solid #38bdf8;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .leaderboard-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .leaderboard-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .leaderboard-form input {
+      background: #0b1320;
+      color: #f8fafc;
+      border: 2px solid #7dd3fc;
+      padding: 6px 8px;
+      width: 160px;
+    }
+    .leaderboard-form button { text-align: center; }
+    .leaderboard-meta { font-size: 11px; color: #bae6fd; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 5px 8px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.25);
+      text-align: left;
+    }
+    th { color: #fde047; }
     .toast {
       position: absolute;
       top: 10px;
@@ -102,6 +147,7 @@
 <body>
   <div class="hud">
     <div>MONEDAS: <strong id="coins">0</strong></div>
+    <div>RÉCORD: <strong id="bestScore">0</strong></div>
     <div>PECES: <strong id="caught">0</strong></div>
     <div>SEDAL: <strong id="lineCap">0/1</strong></div>
     <div>EMBARCACIÓN: <strong id="boatLabel">Bote</strong></div>
@@ -127,12 +173,40 @@
     <button id="btnRight" type="button">DER ►</button>
   </div>
 
+  <section class="leaderboard">
+    <div class="leaderboard-head">
+      <strong>RANKING MUNDIAL</strong>
+      <div class="leaderboard-form">
+        <input id="playerName" type="text" maxlength="16" placeholder="Tu apodo" />
+        <button id="submitScoreBtn" type="button">Guardar score</button>
+        <button id="refreshBoardBtn" type="button">Actualizar</button>
+      </div>
+    </div>
+    <div id="boardStatus" class="leaderboard-meta">Modo local activo (conecta GLOBAL_SCORE_ENDPOINT para ranking global real).</div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Jugador</th>
+          <th>Mejor score</th>
+          <th>Peces</th>
+        </tr>
+      </thead>
+      <tbody id="boardBody"></tbody>
+    </table>
+  </section>
+
   <script>
+    // Opcional: pega aquí la URL de tu API/Edge Function (ej. Supabase/Cloudflare Worker)
+    // Debe aceptar GET (devuelve [{ name, score, caught }]) y POST ({ name, score, caught }).
+    const GLOBAL_SCORE_ENDPOINT = "";
+
+    const STORAGE_KEY = "pesca_pixel_msp_v1";
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
-    const WATER_Y = 62;
+    const WATER_Y = 64;
     const BOATS = [
       { name: "Bote", price: 0 },
       { name: "Lancha", price: 45 },
@@ -140,40 +214,30 @@
       { name: "Barco", price: 220 }
     ];
 
-    // Embarcaciones rediseñadas: pescador de pie y siluetas limpias
+    // Embarcaciones detalladas con quilla/casco bien asentado en el agua
     const BOAT_SPRITES = [
       {
         palette: {
-          ".": null,
-          "g": "#ef4444",
-          "s": "#fde68a",
-          "b": "#2563eb",
-          "m": "#d97706",
-          "r": "#92400e",
-          "l": "#fbbf24",
-          "k": "#451a03"
+          ".": null, "g": "#ef4444", "s": "#fde68a", "b": "#2563eb",
+          "m": "#d97706", "r": "#92400e", "l": "#fbbf24", "k": "#451a03", "w": "#f8fafc"
         },
         rows: [
           "........gggg........",
           "........ssss........",
           "........bbbb........",
-          "........bbbb........",
+          ".......wbbbbw.......",
           "........rrrr........",
-          "....llllllllllll....",
-          "...kmmmmmmmmmmmmk...",
-          "....krrrrrrrrrrk....",
-          ".....kkkkkkkkkk....."
+          "...ll..........ll...",
+          "..kmmmmmmmmmmmmmmk..",
+          "...krrrrrrrrrrrrk...",
+          "....kkkkkkkkkkkk....",
+          ".....wwwwwwwwww....."
         ]
       },
       {
         palette: {
-          ".": null,
-          "r": "#ef4444",
-          "s": "#fde68a",
-          "w": "#f8fafc",
-          "c": "#bae6fd",
-          "n": "#0284c7",
-          "k": "#1e293b"
+          ".": null, "r": "#ef4444", "s": "#fde68a", "w": "#f8fafc",
+          "c": "#bae6fd", "n": "#0284c7", "k": "#1e293b", "d": "#0369a1"
         },
         rows: [
           "..........rr........",
@@ -183,19 +247,14 @@
           "....cwwwwwwwwwww....",
           "..wwwwwwrrrrwwwwww..",
           ".knnnnnnnnnnnnnnnnk.",
-          "..kkkkkkkkkkkkkkkk.."
+          "..kddddddddddddddk..",
+          "...kkkkkkkkkkkkkk..."
         ]
       },
       {
         palette: {
-          ".": null,
-          "k": "#451a03",
-          "w": "#f8fafc",
-          "c": "#e0f2fe",
-          "r": "#ef4444",
-          "s": "#fde68a",
-          "m": "#b45309",
-          "d": "#78350f"
+          ".": null, "k": "#451a03", "w": "#f8fafc", "c": "#e0f2fe",
+          "r": "#ef4444", "s": "#fde68a", "m": "#b45309", "d": "#78350f"
         },
         rows: [
           "..........kk........",
@@ -205,20 +264,15 @@
           ".....ccccckkwwwwww..",
           "........rr.ss.......",
           "........dddd........",
-          "...kmmmmmmmmmmmmk...",
-          "....kddddddddddk...."
+          "..kmmmmmmmmmmmmmmk..",
+          "...kddddddddddddk...",
+          "....kkkkkkkkkkkk...."
         ]
       },
       {
         palette: {
-          ".": null,
-          "y": "#fde047",
-          "d": "#334155",
-          "m": "#64748b",
-          "w": "#f8fafc",
-          "r": "#ef4444",
-          "s": "#fde68a",
-          "k": "#0f172a"
+          ".": null, "y": "#fde047", "d": "#334155", "m": "#64748b",
+          "w": "#f8fafc", "r": "#ef4444", "s": "#fde68a", "k": "#0f172a"
         },
         rows: [
           ".....yy.....yy......",
@@ -229,7 +283,7 @@
           ".....dd.....ss......",
           "..kmmmmmmmmmmmmmmk..",
           ".kdddddddddddddddddk",
-          ".klyyyyyyyyyyyyyyylk".replace("l", "y"),
+          ".kyyyyyyyyyyyyyyyyyk",
           "..kkkkkkkkkkkkkkkk.."
         ]
       }
@@ -238,61 +292,32 @@
     const SPRITES = {
       sardina: {
         palette: { ".": null, "b": "#2563eb", "s": "#cbd5e1", "w": "#f8fafc", "e": "#0f172a" },
-        rows: [
-          "..b.....",
-          ".bbbsss.",
-          "bsssswes",
-          ".bbbsss.",
-          "..b....."
-        ]
+        rows: ["..b.....", ".bbbsss.", "bsssswes", ".bbbsss.", "..b....."]
       },
       salmon: {
         palette: { ".": null, "r": "#e11d48", "p": "#fb7185", "l": "#fecdd3", "e": "#0f172a" },
-        rows: [
-          "...rr.....",
-          "..rrrrp...",
-          ".rpppppl..",
-          "rrpppelppr",
-          ".rpppppl..",
-          "..rrrrp...",
-          "...rr....."
-        ]
+        rows: ["...rr.....", "..rrrrp...", ".rpppppl..", "rrpppelppr", ".rpppppl..", "..rrrrp...", "...rr....."]
       },
       atun: {
         palette: { ".": null, "d": "#1d4ed8", "m": "#38bdf8", "y": "#fde047", "e": "#0f172a" },
-        rows: [
-          "....dd......",
-          "..ddddmm....",
-          ".dmmmmmy....",
-          "ddmmmeemmyyd",
-          ".dmmmmmy....",
-          "..ddddmm....",
-          "....yy......"
-        ]
+        rows: ["....dd......", "..ddddmm....", ".dmmmmmy....", "ddmmmeemmyyd", ".dmmmmmy....", "..ddddmm....", "....yy......"]
       },
       espada: {
         palette: { ".": null, "n": "#0284c7", "c": "#7dd3fc", "s": "#e2e8f0", "e": "#0f172a" },
-        rows: [
-          ".....cc.......",
-          "....nnnn......",
-          "...nccccn.....",
-          "..ncccecnnssss",
-          "...nccccn.....",
-          "....nnnn......",
-          ".....cc......."
-        ]
+        rows: [".....cc.......", "....nnnn......", "...nccccn.....", "..ncccecnnssss", "...nccccn.....", "....nnnn......", ".....cc......."]
       }
     };
 
     const FISH_TYPES = [
-      { id: "sardina", name: "Sardina", minY: 76, maxY: 115, value: 8, speed: 0.45 },
-      { id: "salmon", name: "Salmón", minY: 108, maxY: 152, value: 18, speed: 0.65 },
-      { id: "atun", name: "Atún", minY: 146, maxY: 186, value: 35, speed: 0.85 },
-      { id: "espada", name: "Pez Espada", minY: 175, maxY: 206, value: 75, speed: 1.08 }
+      { id: "sardina", name: "Sardina", minY: 78, maxY: 116, value: 8, speed: 0.45 },
+      { id: "salmon", name: "Salmón", minY: 110, maxY: 154, value: 18, speed: 0.65 },
+      { id: "atun", name: "Atún", minY: 148, maxY: 188, value: 35, speed: 0.85 },
+      { id: "espada", name: "Pez Espada", minY: 176, maxY: 206, value: 75, speed: 1.08 }
     ];
 
     const state = {
       coins: 0,
+      bestScore: 0,
       caught: 0,
       speedLvl: 1,
       hookLvl: 1,
@@ -300,54 +325,146 @@
       valueLvl: 1,
       boatIdx: 0,
       boatX: 145,
-      hook: {
-        state: "idle", // idle | dropping | reeling
-        x: 160,
-        y: WATER_Y,
-        caughtList: []
-      },
+      playerName: "Pescador",
+      hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
       keys: {},
       fish: [],
       bgShips: [],
-      event: {
-        active: false,
-        timerMs: 0,
-        cooldownMs: 16000
-      }
+      bubbles: [],
+      event: { active: false, timerMs: 0, cooldownMs: 16000 }
     };
+
+    function loadLocalSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.bestScore === "number") state.bestScore = data.bestScore;
+        if (typeof data.playerName === "string" && data.playerName.trim()) {
+          state.playerName = data.playerName.trim().slice(0, 16);
+        }
+      } catch (_) {}
+    }
+
+    function saveLocalSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          bestScore: state.bestScore,
+          playerName: state.playerName
+        }));
+      } catch (_) {}
+    }
+
+    function getLocalBoard() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY + "_board") || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function upsertLocalBoard(entry) {
+      const board = getLocalBoard();
+      const idx = board.findIndex(x => x.name.toLowerCase() === entry.name.toLowerCase());
+      if (idx >= 0) {
+        board[idx].score = Math.max(board[idx].score, entry.score);
+        board[idx].caught = Math.max(board[idx].caught, entry.caught);
+      } else {
+        board.push(entry);
+      }
+      board.sort((a, b) => b.score - a.score);
+      const top = board.slice(0, 10);
+      localStorage.setItem(STORAGE_KEY + "_board", JSON.stringify(top));
+      return top;
+    }
+
+    function renderBoard(entries) {
+      const tbody = document.getElementById("boardBody");
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="4">Aún no hay puntuaciones registradas.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = entries.slice(0, 10).map((e, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(e.name)}</td>
+          <td>${e.score}</td>
+          <td>${e.caught}</td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    async function fetchBoard() {
+      const statusEl = document.getElementById("boardStatus");
+      if (!GLOBAL_SCORE_ENDPOINT) {
+        renderBoard(getLocalBoard());
+        statusEl.textContent = "Ranking local en este navegador (sin backend global configurado).";
+        return;
+      }
+      try {
+        const res = await fetch(GLOBAL_SCORE_ENDPOINT);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        renderBoard(Array.isArray(data) ? data : []);
+        statusEl.textContent = "Ranking mundial sincronizado.";
+      } catch (_) {
+        renderBoard(getLocalBoard());
+        statusEl.textContent = "Sin conexión global; mostrando ranking local.";
+      }
+    }
+
+    async function submitScore() {
+      const input = document.getElementById("playerName");
+      const name = (input.value || state.playerName || "Pescador").trim().slice(0, 16) || "Pescador";
+      state.playerName = name;
+      saveLocalSave();
+
+      const entry = { name, score: state.bestScore, caught: state.caught };
+      const localTop = upsertLocalBoard(entry);
+      renderBoard(localTop);
+
+      if (!GLOBAL_SCORE_ENDPOINT) {
+        showToast("Guardado en ranking local");
+        return;
+      }
+      try {
+        await fetch(GLOBAL_SCORE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+        await fetchBoard();
+        showToast("¡Score enviado al ranking mundial!");
+      } catch (_) {
+        showToast("Guardado local (error de red)");
+      }
+    }
+
+    function syncBestScore() {
+      if (state.coins > state.bestScore) {
+        state.bestScore = state.coins;
+        saveLocalSave();
+        upsertLocalBoard({ name: state.playerName, score: state.bestScore, caught: state.caught });
+        renderBoard(getLocalBoard());
+      }
+    }
 
     function getSpriteSize(id) {
       const sp = SPRITES[id];
       return { w: sp.rows[0].length, h: sp.rows.length };
     }
-
-    function maxDepthY() {
-      return Math.min(212, WATER_Y + 38 + (state.depthLvl - 1) * 28);
-    }
-
-    function boatSpeed() {
-      return 1.1 + (state.speedLvl - 1) * 0.35;
-    }
-
-    function hookDropSpeed() {
-      return 1.55 + (state.hookLvl - 1) * 0.45;
-    }
-
-    function hookReelSpeed() {
-      return 1.35 + (state.hookLvl - 1) * 0.42;
-    }
-
-    function hookCapacity() {
-      return Math.min(4, 1 + Math.floor((state.hookLvl - 1) / 1));
-    }
-
-    function valueMultiplier() {
-      return 1 + (state.valueLvl - 1) * 0.35;
-    }
-
-    function targetFishCount() {
-      return state.event.active ? 28 : 14;
-    }
+    function maxDepthY() { return Math.min(212, WATER_Y + 38 + (state.depthLvl - 1) * 28); }
+    function boatSpeed() { return 1.1 + (state.speedLvl - 1) * 0.35; }
+    function hookDropSpeed() { return 1.55 + (state.hookLvl - 1) * 0.45; }
+    function hookReelSpeed() { return 1.35 + (state.hookLvl - 1) * 0.42; }
+    function hookCapacity() { return Math.min(4, 1 + (state.hookLvl - 1)); }
+    function valueMultiplier() { return 1 + (state.valueLvl - 1) * 0.35; }
+    function targetFishCount() { return state.event.active ? 28 : 14; }
 
     function showToast(text) {
       const el = document.getElementById("toast");
@@ -361,13 +478,9 @@
       const type = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
       const dir = Math.random() < 0.5 ? 1 : -1;
       const size = getSpriteSize(type.id);
-      const isShiny = Math.random() < 0.12;
       state.fish.push({
-        ...type,
-        w: size.w,
-        h: size.h,
-        dir,
-        isShiny,
+        ...type, w: size.w, h: size.h, dir,
+        isShiny: Math.random() < 0.12,
         x: dir === 1 ? -size.w - 6 : canvas.width + 6,
         y: type.minY + Math.random() * (type.maxY - type.minY),
         phase: Math.random() * Math.PI * 2
@@ -377,11 +490,11 @@
     function spawnBgShip() {
       const dir = Math.random() < 0.5 ? 1 : -1;
       state.bgShips.push({
-        x: dir === 1 ? -24 : canvas.width + 24,
-        y: WATER_Y - 5,
+        x: dir === 1 ? -28 : canvas.width + 28,
+        y: WATER_Y,
         dir,
-        speed: 0.18 + Math.random() * 0.14,
-        color: Math.random() < 0.5 ? "#f8fafc" : "#fde68a"
+        kind: Math.random() < 0.5 ? "sail" : "cargo",
+        speed: 0.18 + Math.random() * 0.12
       });
     }
 
@@ -389,8 +502,16 @@
       spawnFish();
       state.fish[i].x = Math.random() * canvas.width;
     }
+    for (let i = 0; i < 45; i++) {
+      state.bubbles.push({
+        x: Math.random() * canvas.width,
+        y: WATER_Y + 8 + Math.random() * (canvas.height - WATER_Y - 12),
+        r: Math.random() < 0.35 ? 2 : 1,
+        speed: 0.18 + Math.random() * 0.28
+      });
+    }
     spawnBgShip();
-    state.bgShips[0].x = 70;
+    state.bgShips[0].x = 65;
 
     function startCast() {
       if (state.hook.state === "idle") {
@@ -435,6 +556,7 @@
       }
 
       document.getElementById("coins").textContent = state.coins;
+      document.getElementById("bestScore").textContent = state.bestScore;
       document.getElementById("caught").textContent = state.caught;
       document.getElementById("lineCap").textContent = `${state.hook.caughtList.length}/${cap}`;
       document.getElementById("boatLabel").textContent = BOATS[state.boatIdx].name;
@@ -475,15 +597,14 @@
       }
     };
 
+    document.getElementById("submitScoreBtn").onclick = submitScore;
+    document.getElementById("refreshBoardBtn").onclick = fetchBoard;
+
     window.addEventListener("keydown", (e) => {
       state.keys[e.key.toLowerCase()] = true;
-      if (e.code === "Space" || e.key === "ArrowDown" || e.key.toLowerCase() === "s") {
-        startCast();
-      }
+      if (e.code === "Space" || e.key === "ArrowDown" || e.key.toLowerCase() === "s") startCast();
     });
-    window.addEventListener("keyup", (e) => {
-      state.keys[e.key.toLowerCase()] = false;
-    });
+    window.addEventListener("keyup", (e) => { state.keys[e.key.toLowerCase()] = false; });
 
     function bindHold(id, key) {
       const el = document.getElementById(id);
@@ -496,10 +617,7 @@
     }
     bindHold("btnLeft", "arrowleft");
     bindHold("btnRight", "arrowright");
-    document.getElementById("btnCast").addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      startCast();
-    });
+    document.getElementById("btnCast").addEventListener("pointerdown", (e) => { e.preventDefault(); startCast(); });
 
     function hitsHook(f, hx, hy) {
       return hx >= f.x - 1 && hx <= f.x + f.w + 1 && hy >= f.y - 1 && hy <= f.y + f.h + 1;
@@ -518,7 +636,6 @@
     let uiTick = 0;
 
     function update(dtMs) {
-      // Eventos periódicos de cardumen doble
       if (state.event.active) {
         state.event.timerMs -= dtMs;
         if (state.event.timerMs <= 0) {
@@ -538,10 +655,7 @@
       }
 
       uiTick += dtMs;
-      if (state.event.active && uiTick >= 400) {
-        uiTick = 0;
-        updateShopUI();
-      }
+      if (state.event.active && uiTick >= 400) { uiTick = 0; updateShopUI(); }
 
       const moveLeft = state.keys["arrowleft"] || state.keys["a"];
       const moveRight = state.keys["arrowright"] || state.keys["d"];
@@ -571,9 +685,7 @@
             break;
           }
         }
-        if (state.hook.y >= maxDepthY()) {
-          state.hook.state = "reeling";
-        }
+        if (state.hook.y >= maxDepthY()) state.hook.state = "reeling";
       } else if (state.hook.state === "reeling") {
         state.hook.x = hookAnchorX;
         state.hook.y -= hookReelSpeed();
@@ -589,7 +701,6 @@
             }
           }
         }
-
         syncCaughtPositions();
 
         if (state.hook.y <= WATER_Y - 4) {
@@ -606,6 +717,7 @@
             }
             state.coins += totalGain;
             state.caught += list.length;
+            syncBestScore();
             showToast(gotShiny ? `¡SHINY! +${totalGain}m (${names.join(" + ")})` : `+${totalGain}m (${names.join(" + ")})`);
           }
           state.hook.caughtList = [];
@@ -621,11 +733,18 @@
       state.fish = state.fish.filter(f => f.x > -36 && f.x < canvas.width + 36);
       while (state.fish.length < targetFishCount()) spawnFish();
 
-      for (const s of state.bgShips) {
-        s.x += s.dir * s.speed;
+      for (const b of state.bubbles) {
+        b.y -= b.speed;
+        b.x += Math.sin(performance.now() * 0.002 + b.y) * 0.12;
+        if (b.y < WATER_Y + 6) {
+          b.y = canvas.height - 4;
+          b.x = Math.random() * canvas.width;
+        }
       }
-      state.bgShips = state.bgShips.filter(s => s.x > -40 && s.x < canvas.width + 40);
-      if (state.bgShips.length === 0 && Math.random() < 0.004) spawnBgShip();
+
+      for (const s of state.bgShips) s.x += s.dir * s.speed;
+      state.bgShips = state.bgShips.filter(s => s.x > -44 && s.x < canvas.width + 44);
+      if (state.bgShips.length < 2 && Math.random() < 0.0035) spawnBgShip();
     }
 
     function drawSprite(sp, baseX, baseY, flip = false) {
@@ -642,97 +761,156 @@
       }
     }
 
+    function drawLighthouseAndIsland(t) {
+      const baseX = 250;
+      const waterLine = WATER_Y + 2; // Hundido en el agua para no flotar
+
+      // Base rocosa pegada al mar
+      ctx.fillStyle = "#57534e";
+      ctx.fillRect(baseX, waterLine - 3, 46, 7);
+      ctx.fillStyle = "#78716c";
+      ctx.fillRect(baseX + 4, waterLine - 5, 38, 3);
+      // Césped de la isla
+      ctx.fillStyle = "#15803d";
+      ctx.fillRect(baseX + 7, waterLine - 7, 32, 3);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(baseX + 10, waterLine - 8, 24, 2);
+
+      // Torre cónica escalonada del faro
+      const towerX = baseX + 20;
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(towerX, waterLine - 13, 12, 6);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(towerX + 1, waterLine - 17, 10, 4);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(towerX + 2, waterLine - 21, 8, 4);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(towerX + 3, waterLine - 24, 6, 3);
+
+      // Linterna y techo
+      ctx.fillStyle = "#fef08a";
+      ctx.fillRect(towerX + 4, waterLine - 27, 4, 3);
+      ctx.fillStyle = "#991b1b";
+      ctx.fillRect(towerX + 3, waterLine - 29, 6, 2);
+      ctx.fillRect(towerX + 5, waterLine - 31, 2, 2);
+
+      // Haz de luz suave barriendo hacia la izquierda
+      const sweep = Math.sin(t * 0.0022);
+      if (sweep > -0.3) {
+        const alpha = 0.08 + Math.max(0, sweep) * 0.16;
+        ctx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(2)})`;
+        const lx = towerX + 4;
+        const ly = waterLine - 26;
+        for (let i = 1; i <= 14; i++) {
+          ctx.fillRect(lx - i * 4, ly - Math.floor(i * 0.35), 4, 2 + Math.floor(i * 0.35));
+        }
+      }
+    }
+
+    function drawBgShips() {
+      for (const s of state.bgShips) {
+        const x = Math.round(s.x);
+        const y = WATER_Y + 1; // Quilla metida en el agua
+
+        // Estela blanca detrás
+        ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+        if (s.dir === 1) ctx.fillRect(x - 8, y + 1, 8, 1);
+        else ctx.fillRect(x + 18, y + 1, 8, 1);
+
+        // Casco curvo
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(x + 1, y - 2, 16, 3);
+        ctx.fillRect(x + 3, y + 1, 12, 2);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(x + 2, y - 2, 14, 1);
+
+        if (s.kind === "sail") {
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(x + 8, y - 11, 1, 9);
+          ctx.fillStyle = "#fffbeb";
+          ctx.fillRect(x + 9, y - 10, 5, 6);
+          ctx.fillRect(x + 9, y - 12, 3, 2);
+        } else {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(x + 4, y - 6, 7, 4);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(x + 11, y - 5, 3, 3);
+        }
+      }
+    }
+
     function drawScenery(t) {
-      // Cielo celeste limpio con degradado suave
+      // Cielo celeste
       const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
       sky.addColorStop(0, "#7dd3fc");
       sky.addColorStop(1, "#e0f2fe");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, WATER_Y);
 
-      // Nubes suaves
+      // Nubes
       ctx.fillStyle = "#f8fafc";
       const cloudShift = Math.floor(t * 0.0035) % (canvas.width + 60);
       for (let i = 0; i < 3; i++) {
         const cx = ((cloudShift + i * 115) % (canvas.width + 70)) - 35;
-        const cy = 10 + (i % 2) * 7;
+        const cy = 9 + (i % 2) * 7;
         ctx.fillRect(cx, cy, 24, 4);
         ctx.fillRect(cx + 5, cy - 3, 14, 3);
       }
 
-      // Isla lejana con faro
-      const ix = 258;
-      const iy = WATER_Y - 6;
-      ctx.fillStyle = "#16a34a";
-      ctx.fillRect(ix, iy, 36, 4);
-      ctx.fillRect(ix + 4, iy - 3, 28, 3);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(ix + 15, iy - 16, 6, 13);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(ix + 15, iy - 12, 6, 3);
-      // Luz del faro
-      const beamOn = Math.sin(t * 0.004) > 0.2;
-      ctx.fillStyle = beamOn ? "#fef08a" : "#94a3b8";
-      ctx.fillRect(ix + 16, iy - 19, 4, 3);
-      if (beamOn) {
-        ctx.fillStyle = "rgba(254, 240, 138, 0.22)";
-        ctx.fillRect(ix - 18, iy - 18, 34, 2);
-      }
+      drawLighthouseAndIsland(t);
+      drawBgShips();
 
-      // Barquitos lejanos cruzando el horizonte
-      for (const s of state.bgShips) {
-        const sx = Math.round(s.x);
-        ctx.fillStyle = "#475569";
-        ctx.fillRect(sx, s.y, 12, 3);
-        ctx.fillStyle = s.color;
-        ctx.fillRect(sx + 4, s.y - 4, 4, 4);
-      }
-
-      // Mar celeste limpio (sin rectángulos saltando en profundidad)
+      // Mar celeste con textura orgánica (sin bloques saltando)
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
-      sea.addColorStop(0, "#7dd3fc");
-      sea.addColorStop(0.22, "#38bdf8");
-      sea.addColorStop(0.6, "#0284c7");
+      sea.addColorStop(0, "#67e8f9");
+      sea.addColorStop(0.18, "#38bdf8");
+      sea.addColorStop(0.55, "#0284c7");
       sea.addColorStop(1, "#0369a1");
       ctx.fillStyle = sea;
       ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
-      // Destellos suaves solo cerca de la superficie
-      ctx.fillStyle = "rgba(240, 249, 255, 0.22)";
-      const glintShift = Math.sin(t * 0.0014) * 8;
-      for (let y = WATER_Y + 6; y < WATER_Y + 26; y += 6) {
-        for (let x = 8; x < canvas.width - 12; x += 28) {
-          ctx.fillRect(Math.round(x + glintShift), y, 10, 1);
+      // Ondas suaves en capas (curvas pixeladas cortas, no rectángulos duros)
+      const shift = t * 0.0016;
+      for (let row = 0; row < 4; row++) {
+        const yBase = WATER_Y + 11 + row * 28;
+        ctx.fillStyle = row === 0 ? "rgba(224, 242, 254, 0.34)" : "rgba(186, 230, 253, 0.16)";
+        for (let x = 0; x < canvas.width; x += 12) {
+          const waveY = Math.round(Math.sin(x * 0.05 + shift + row * 1.7) * 2);
+          ctx.fillRect(x, yBase + waveY, 6, 1);
+          ctx.fillRect(x + 2, yBase + waveY - 1, 2, 1);
         }
       }
 
-      // Espuma fina y animada en la línea de agua
+      // Burbujas subiendo en el agua
+      for (const b of state.bubbles) {
+        ctx.fillStyle = "rgba(240, 249, 255, 0.38)";
+        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r);
+      }
+
+      // Espuma blanca/celeste en la superficie
       const foamShift = Math.floor(t * 0.01);
       for (let x = 0; x < canvas.width; x += 2) {
-        const wave = Math.sin((x + foamShift) * 0.13);
-        ctx.fillStyle = wave > 0.55 ? "#ffffff" : "#e0f2fe";
-        ctx.fillRect(x, WATER_Y + (wave > 0.65 ? -1 : 0), 2, 1);
+        const w = Math.sin((x + foamShift) * 0.14);
+        ctx.fillStyle = w > 0.5 ? "#ffffff" : "#e0f2fe";
+        ctx.fillRect(x, WATER_Y + (w > 0.65 ? -1 : 0), 2, 2);
       }
     }
 
     function drawFishWithShiny(f, t) {
       drawSprite(SPRITES[f.id], Math.round(f.x), Math.round(f.y), f.dir === -1);
-      if (f.isShiny) {
-        const blink = Math.sin(t * 0.012 + f.phase) > 0;
-        if (blink) {
-          ctx.fillStyle = "#fef08a";
-          const sx = Math.round(f.x + f.w / 2);
-          const sy = Math.round(f.y - 2);
-          ctx.fillRect(sx, sy, 1, 3);
-          ctx.fillRect(sx - 1, sy + 1, 3, 1);
-        }
+      if (f.isShiny && Math.sin(t * 0.012 + f.phase) > 0) {
+        ctx.fillStyle = "#fef08a";
+        const sx = Math.round(f.x + f.w / 2);
+        const sy = Math.round(f.y - 2);
+        ctx.fillRect(sx, sy, 1, 3);
+        ctx.fillRect(sx - 1, sy + 1, 3, 1);
       }
     }
 
     function drawBoat() {
       const sp = BOAT_SPRITES[state.boatIdx];
       const x = Math.round(state.boatX);
-      const y = WATER_Y - sp.rows.length + 3;
+      const y = WATER_Y - sp.rows.length + 3; // Quilla metida en la espuma
       drawSprite(sp, x, y, false);
     }
 
@@ -740,27 +918,20 @@
       const t = performance.now();
       drawScenery(t);
 
-      // Límite de profundidad actual
-      ctx.fillStyle = "rgba(240, 249, 255, 0.28)";
+      ctx.fillStyle = "rgba(240, 249, 255, 0.25)";
       ctx.fillRect(0, maxDepthY(), canvas.width, 1);
 
-      for (const f of state.fish) {
-        drawFishWithShiny(f, t);
-      }
-
+      for (const f of state.fish) drawFishWithShiny(f, t);
       drawBoat();
 
       if (state.hook.state !== "idle") {
         const hx = Math.round(state.hook.x);
         const hy = Math.round(state.hook.y);
         ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(hx, WATER_Y - 3, 1, Math.max(1, hy - (WATER_Y - 3)));
+        ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(hx - 1, hy, 3, 3);
-
-        for (const f of state.hook.caughtList) {
-          drawFishWithShiny(f, t);
-        }
+        for (const f of state.hook.caughtList) drawFishWithShiny(f, t);
       }
     }
 
@@ -772,7 +943,10 @@
       requestAnimationFrame(loop);
     }
 
+    loadLocalSave();
+    document.getElementById("playerName").value = state.playerName;
     updateShopUI();
+    fetchBoard();
     requestAnimationFrame(loop);
   </script>
 </body>

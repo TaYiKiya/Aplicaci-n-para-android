@@ -18,16 +18,14 @@
     }
     .app-layout {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       display: grid;
-      grid-template-columns: 290px minmax(0, 1fr);
+      grid-template-columns: 300px minmax(0, 1fr);
       gap: 12px;
       align-items: start;
     }
     @media (max-width: 860px) {
-      .app-layout {
-        grid-template-columns: 1fr;
-      }
+      .app-layout { grid-template-columns: 1fr; }
     }
     .main-col {
       display: flex;
@@ -65,10 +63,10 @@
     }
     .shop {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 8px;
     }
-    button, input {
+    button, input, select {
       font-family: inherit;
       font-size: 12px;
     }
@@ -107,6 +105,26 @@
       gap: 6px;
       align-items: center;
       justify-content: space-between;
+    }
+    .owner-badge {
+      background: #fde047;
+      color: #0b1320;
+      font-weight: 700;
+      padding: 2px 6px;
+      font-size: 10px;
+    }
+    .audio-row, .map-row {
+      display: flex;
+      gap: 6px;
+    }
+    .audio-row button, .map-row button {
+      flex: 1;
+      text-align: center;
+    }
+    .map-row button.active-map {
+      background: #0284c7;
+      border-color: #fde047;
+      color: #fef08a;
     }
     .leaderboard-form {
       display: flex;
@@ -163,18 +181,28 @@
     <aside class="leaderboard">
       <div class="leaderboard-head">
         <strong>RANKING MUNDIAL</strong>
-        <button id="musicBtn" type="button">♪ Música: OFF</button>
+        <span class="owner-badge">OWNER</span>
       </div>
+
+      <div class="audio-row">
+        <button id="musicBtn" type="button">♪ Música: OFF</button>
+        <button id="trackBtn" type="button">Pista: Brisa</button>
+      </div>
+
+      <div class="map-row">
+        <button id="mapOceanBtn" type="button" class="active-map">Mar Abierto</button>
+        <button id="mapArcticBtn" type="button">Mar Antártico</button>
+      </div>
+
       <div class="leaderboard-form">
-        <input id="playerName" type="text" maxlength="16" placeholder="Escribe tu apodo..." />
+        <input id="playerName" type="text" maxlength="24" placeholder="Tu apodo..." />
         <div class="leaderboard-actions">
           <button id="submitScoreBtn" type="button">Guardar score</button>
           <button id="refreshBoardBtn" type="button">Actualizar</button>
         </div>
       </div>
-      <div id="boardStatus" class="leaderboard-meta">
-        Solo se registra cuando tú aprietas "Guardar score".
-      </div>
+
+      <div id="boardStatus" class="leaderboard-meta"></div>
       <table>
         <thead>
           <tr>
@@ -195,6 +223,7 @@
         <div>PECES: <strong id="caught">0</strong></div>
         <div>SEDAL: <strong id="lineCap">0/1</strong></div>
         <div>EMBARCACIÓN: <strong id="boatLabel">Bote</strong></div>
+        <div>MAPA: <strong id="mapLabel">Mar Abierto</strong></div>
         <div>EVENTO: <strong id="eventLabel">Normal</strong></div>
       </div>
 
@@ -220,11 +249,14 @@
   </div>
 
   <script>
-    // Opcional: URL de tu backend global (GET -> [{ name, score, caught }], POST -> { name, score, caught })
+    // Opcional: conecta tu endpoint global (GET -> [{ name, score, caught }], POST -> { name, score, caught })
     const GLOBAL_SCORE_ENDPOINT = "";
+    const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000; // 15 minutos
+    const OWNER_CANONICAL = "TaYiKiYa (Owner)";
 
-    const STORAGE_KEY = "pesca_pixel_msp_v2";
-    const LEGACY_BOARD_KEY = "pesca_pixel_msp_v1_board";
+    const STORAGE_KEY = "pesca_pixel_msp_v3";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board"];
+
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
@@ -237,81 +269,71 @@
       { name: "Barco", price: 220 }
     ];
 
-    const BOAT_SPRITES = [
-      {
-        palette: {
-          ".": null, "g": "#ef4444", "s": "#fde68a", "b": "#2563eb",
-          "m": "#d97706", "r": "#92400e", "l": "#fbbf24", "k": "#451a03", "w": "#f8fafc"
+    const BOAT_SPRITES = {
+      ocean: [
+        {
+          palette: { ".": null, "g": "#ef4444", "s": "#fde68a", "b": "#2563eb", "m": "#d97706", "r": "#92400e", "l": "#fbbf24", "k": "#451a03", "w": "#f8fafc" },
+          rows: [
+            "........gggg........", "........ssss........", "........bbbb........", ".......wbbbbw.......", "........rrrr........",
+            "...ll..........ll...", "..kmmmmmmmmmmmmmmk..", "...krrrrrrrrrrrrk...", "....kkkkkkkkkkkk....", ".....wwwwwwwwww....."
+          ]
         },
-        rows: [
-          "........gggg........",
-          "........ssss........",
-          "........bbbb........",
-          ".......wbbbbw.......",
-          "........rrrr........",
-          "...ll..........ll...",
-          "..kmmmmmmmmmmmmmmk..",
-          "...krrrrrrrrrrrrk...",
-          "....kkkkkkkkkkkk....",
-          ".....wwwwwwwwww....."
-        ]
-      },
-      {
-        palette: {
-          ".": null, "r": "#ef4444", "s": "#fde68a", "w": "#f8fafc",
-          "c": "#bae6fd", "n": "#0284c7", "k": "#1e293b", "d": "#0369a1"
+        {
+          palette: { ".": null, "r": "#ef4444", "s": "#fde68a", "w": "#f8fafc", "c": "#bae6fd", "n": "#0284c7", "k": "#1e293b", "d": "#0369a1" },
+          rows: [
+            "..........rr........", "..........ss........", "........wwwwww......", ".....cccwwwwwww.....", "....cwwwwwwwwwww....",
+            "..wwwwwwrrrrwwwwww..", ".knnnnnnnnnnnnnnnnk.", "..kddddddddddddddk..", "...kkkkkkkkkkkkkk..."
+          ]
         },
-        rows: [
-          "..........rr........",
-          "..........ss........",
-          "........wwwwww......",
-          ".....cccwwwwwww.....",
-          "....cwwwwwwwwwww....",
-          "..wwwwwwrrrrwwwwww..",
-          ".knnnnnnnnnnnnnnnnk.",
-          "..kddddddddddddddk..",
-          "...kkkkkkkkkkkkkk..."
-        ]
-      },
-      {
-        palette: {
-          ".": null, "k": "#451a03", "w": "#f8fafc", "c": "#e0f2fe",
-          "r": "#ef4444", "s": "#fde68a", "m": "#b45309", "d": "#78350f"
+        {
+          palette: { ".": null, "k": "#451a03", "w": "#f8fafc", "c": "#e0f2fe", "r": "#ef4444", "s": "#fde68a", "m": "#b45309", "d": "#78350f" },
+          rows: [
+            "..........kk........", "........cckk........", ".......ccckkww......", "......cccckkwwww....", ".....ccccckkwwwwww..",
+            "........rr.ss.......", "........dddd........", "..kmmmmmmmmmmmmmmk..", "...kddddddddddddk...", "....kkkkkkkkkkkk...."
+          ]
         },
-        rows: [
-          "..........kk........",
-          "........cckk........",
-          ".......ccckkww......",
-          "......cccckkwwww....",
-          ".....ccccckkwwwwww..",
-          "........rr.ss.......",
-          "........dddd........",
-          "..kmmmmmmmmmmmmmmk..",
-          "...kddddddddddddk...",
-          "....kkkkkkkkkkkk...."
-        ]
-      },
-      {
-        palette: {
-          ".": null, "y": "#fde047", "d": "#334155", "m": "#64748b",
-          "w": "#f8fafc", "r": "#ef4444", "s": "#fde68a", "k": "#0f172a"
+        {
+          palette: { ".": null, "y": "#fde047", "d": "#334155", "m": "#64748b", "w": "#f8fafc", "r": "#ef4444", "s": "#fde68a", "k": "#0f172a" },
+          rows: [
+            ".....yy.....yy......", ".....dd.....dd......", "...wwwwww.wwwwww....", "..wwwwwww.wwwwwww...", ".....dd.....rr......",
+            ".....dd.....ss......", "..kmmmmmmmmmmmmmmk..", ".kdddddddddddddddddk", ".kyyyyyyyyyyyyyyyyyk", "..kkkkkkkkkkkkkkkk.."
+          ]
+        }
+      ],
+      arctic: [
+        {
+          palette: { ".": null, "o": "#f97316", "s": "#fde68a", "n": "#0f172a", "w": "#f8fafc", "c": "#38bdf8", "i": "#0284c7" },
+          rows: [
+            "........oooo........", "........ssss........", "........nnnn........", ".......wnnnnww......", "........cccc........",
+            "...ww..........ww...", "..ciiiiiiiiiiiiiic..", "...cwwwwwwwwwwwwc...", "....iiiiiiiiiiii....", ".....ccccccccic....."
+          ]
         },
-        rows: [
-          ".....yy.....yy......",
-          ".....dd.....dd......",
-          "...wwwwww.wwwwww....",
-          "..wwwwwww.wwwwwww...",
-          ".....dd.....rr......",
-          ".....dd.....ss......",
-          "..kmmmmmmmmmmmmmmk..",
-          ".kdddddddddddddddddk",
-          ".kyyyyyyyyyyyyyyyyyk",
-          "..kkkkkkkkkkkkkkkk.."
-        ]
-      }
-    ];
+        {
+          palette: { ".": null, "o": "#fb923c", "s": "#fde68a", "w": "#f8fafc", "c": "#7dd3fc", "i": "#0369a1", "n": "#0f172a" },
+          rows: [
+            "..........oo........", "..........ss........", "........wwwwww......", ".....cccwwwwwww.....", "....cwwwwwwwwwww....",
+            "..wwwwwwccccwwwwww..", ".niIIIIIIIIIIIIIIIn.", "..nccccccccccccccn..", "...nnnnnnnnnnnnnn..."
+          ]
+        },
+        {
+          palette: { ".": null, "n": "#0f172a", "w": "#f8fafc", "c": "#e0f2fe", "o": "#f97316", "s": "#fde68a", "i": "#0284c7" },
+          rows: [
+            "..........nn........", "........ccnn........", ".......cccnnww......", "......ccccnnwwww....", ".....cccccnnwwwwww..",
+            "........oo.ss.......", "........iiii........", "..ciiiiiiiiiiiiiic..", "...cwwwwwwwwwwwwc...", "....iiiiiiiiiiii...."
+          ]
+        },
+        {
+          palette: { ".": null, "y": "#fde047", "n": "#0f172a", "i": "#0369a1", "w": "#f8fafc", "o": "#f97316", "s": "#fde68a", "c": "#38bdf8" },
+          rows: [
+            ".....yy.....yy......", ".....nn.....nn......", "...wwwwww.wwwwww....", "..wwwwwww.wwwwwww...", ".....nn.....oo......",
+            ".....nn.....ss......", "..ciiiiiiiiiiiiiic..", ".ncccccccccccccccn..", ".nyyyyyyyyyyyyyyyyn.", "..nnnnnnnnnnnnnnnn.."
+          ]
+        }
+      ]
+    };
 
     const SPRITES = {
+      // Mar abierto
       sardina: {
         palette: { ".": null, "b": "#2563eb", "s": "#cbd5e1", "w": "#f8fafc", "e": "#0f172a" },
         rows: ["..b.....", ".bbbsss.", "bsssswes", ".bbbsss.", "..b....."]
@@ -327,17 +349,43 @@
       espada: {
         palette: { ".": null, "n": "#0284c7", "c": "#7dd3fc", "s": "#e2e8f0", "e": "#0f172a" },
         rows: [".....cc.......", "....nnnn......", "...nccccn.....", "..ncccecnnssss", "...nccccn.....", "....nnnn......", ".....cc......."]
+      },
+      // Mar antártico
+      hielo: {
+        palette: { ".": null, "c": "#bae6fd", "w": "#f8fafc", "b": "#38bdf8", "e": "#0f172a" },
+        rows: ["..c.....", ".cccwww.", "cwwwwewc", ".cccwww.", "..c....."]
+      },
+      bacalao: {
+        palette: { ".": null, "g": "#475569", "s": "#cbd5e1", "w": "#f1f5f9", "e": "#0f172a" },
+        rows: ["...gg.....", "..ggggs...", ".gssssw..", "ggssweswwg", ".gssssw..", "..ggggs...", "...gg....."]
+      },
+      merluza: {
+        palette: { ".": null, "i": "#0369a1", "c": "#7dd3fc", "p": "#e0f2fe", "e": "#0f172a" },
+        rows: ["....ii......", "..iiiicc....", ".iccpppc....", "icccpeccpppi", ".iccpppc....", "..iiiicc....", "....cc......"]
+      },
+      dragon: {
+        palette: { ".": null, "v": "#6366f1", "c": "#67e8f9", "w": "#f8fafc", "e": "#0f172a" },
+        rows: [".....cc.......", "....vvvv......", "...vccccv.....", "..vcccecvvwwww", "...vccccv.....", "....vvvv......", ".....cc......."]
       }
     };
 
-    const FISH_TYPES = [
-      { id: "sardina", name: "Sardina", minY: 78, maxY: 116, value: 8, speed: 0.45 },
-      { id: "salmon", name: "Salmón", minY: 110, maxY: 154, value: 18, speed: 0.65 },
-      { id: "atun", name: "Atún", minY: 148, maxY: 188, value: 35, speed: 0.85 },
-      { id: "espada", name: "Pez Espada", minY: 176, maxY: 206, value: 75, speed: 1.08 }
-    ];
+    const FISH_BY_MAP = {
+      ocean: [
+        { id: "sardina", name: "Sardina", minY: 78, maxY: 116, value: 8, speed: 0.45 },
+        { id: "salmon", name: "Salmón", minY: 110, maxY: 154, value: 18, speed: 0.65 },
+        { id: "atun", name: "Atún", minY: 148, maxY: 188, value: 35, speed: 0.85 },
+        { id: "espada", name: "Pez Espada", minY: 176, maxY: 206, value: 75, speed: 1.08 }
+      ],
+      arctic: [
+        { id: "hielo", name: "Pez Hielo", minY: 78, maxY: 116, value: 10, speed: 0.42 },
+        { id: "bacalao", name: "Bacalao Austral", minY: 110, maxY: 154, value: 22, speed: 0.62 },
+        { id: "merluza", name: "Merluza Negra", minY: 148, maxY: 188, value: 42, speed: 0.84 },
+        { id: "dragon", name: "Dragón Polar", minY: 176, maxY: 206, value: 88, speed: 1.05 }
+      ]
+    };
 
     const state = {
+      map: "ocean", // ocean | arctic
       coins: 0,
       bestScore: 0,
       caught: 0,
@@ -347,22 +395,44 @@
       valueLvl: 1,
       boatIdx: 0,
       boatX: 145,
-      playerName: "",
+      playerName: OWNER_CANONICAL,
       hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
       keys: {},
       fish: [],
       bgShips: [],
       bubbles: [],
-      event: { active: false, timerMs: 0, cooldownMs: 16000 }
+      event: { active: false, timerMs: 0, cooldownMs: 16000 },
+      lastBoardSyncAt: Date.now()
     };
 
-    // --- Música arcade (Web Audio API, sin archivos externos) ---
+    // --- Música arcade variable (3 pistas con distinto ritmo y notas) ---
     const arcadeAudio = {
       ctx: null,
       enabled: false,
       timer: null,
+      trackIdx: 0,
       step: 0,
-      notes: [392, 440, 523.25, 659.25, 587.33, 523.25, 440, 392, 329.63, 392, 493.88, 587.33, 523.25, 493.88, 440, 392],
+      tracksSinceRotate: 0,
+      tracks: [
+        {
+          name: "Brisa",
+          tempoMs: 220,
+          wave: "square",
+          notes: [392, 440, 523.25, 659.25, 587.33, 523.25, 440, 392, 329.63, 392, 493.88, 587.33, 523.25, 493.88, 440, 392]
+        },
+        {
+          name: "Oleaje",
+          tempoMs: 175,
+          wave: "triangle",
+          notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392]
+        },
+        {
+          name: "Cardumen",
+          tempoMs: 145,
+          wave: "square",
+          notes: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25, 0, 440, 523.25, 587.33, 659.25]
+        }
+      ],
       ensure() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -372,41 +442,52 @@
           this.ctx.resume().catch(() => {});
         }
       },
+      updateLabel() {
+        document.getElementById("musicBtn").textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
+        document.getElementById("trackBtn").textContent = `Pista: ${this.tracks[this.trackIdx].name}`;
+      },
       toggle() {
         this.ensure();
         this.enabled = !this.enabled;
-        const btn = document.getElementById("musicBtn");
-        btn.textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
-        if (this.enabled) {
-          this.startLoop();
-        } else {
-          this.stopLoop();
-        }
+        this.updateLabel();
+        if (this.enabled) this.startLoop();
+        else this.stopLoop();
+      },
+      cycleTrack(announce = true) {
+        this.trackIdx = (this.trackIdx + 1) % this.tracks.length;
+        this.step = 0;
+        this.updateLabel();
+        if (this.enabled) this.startLoop();
+        if (announce) showToast(`Ritmo: ${this.tracks[this.trackIdx].name}`);
       },
       startLoop() {
         this.stopLoop();
+        const track = this.tracks[this.trackIdx];
         this.timer = setInterval(() => {
           if (!this.enabled || !this.ctx) return;
-          const freq = this.notes[this.step % this.notes.length];
+          const freq = track.notes[this.step % track.notes.length];
           this.step++;
+          // Cambia automáticamente de ritmo cada 4 compases (64 pasos)
+          if (this.step % 64 === 0) {
+            this.cycleTrack(false);
+            return;
+          }
+          if (!freq) return;
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = "square";
+          osc.type = track.wave;
           osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.025, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          gain.gain.setValueAtTime(track.wave === "square" ? 0.022 : 0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (track.tempoMs / 1000) * 0.78);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.17);
-        }, 210);
+          osc.stop(now + (track.tempoMs / 1000) * 0.82);
+        }, track.tempoMs);
       },
       stopLoop() {
-        if (this.timer) {
-          clearInterval(this.timer);
-          this.timer = null;
-        }
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
       },
       sfx(freq, dur = 0.08) {
         if (!this.enabled || !this.ctx) return;
@@ -424,26 +505,50 @@
       }
     };
 
+    function normalizePlayerKey(name) {
+      const clean = String(name || "").trim().toLowerCase();
+      if (clean.includes("owner") || clean.startsWith("tayiki") || clean.startsWith("tayii")) {
+        return "owner_tayikiya";
+      }
+      return clean;
+    }
+
+    function normalizeDisplayName(name) {
+      const clean = String(name || "").trim().slice(0, 24);
+      if (normalizePlayerKey(clean) === "owner_tayikiya") return OWNER_CANONICAL;
+      return clean;
+    }
+
     function loadLocalSave() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const data = JSON.parse(raw);
           if (typeof data.bestScore === "number") state.bestScore = data.bestScore;
-          if (typeof data.playerName === "string") state.playerName = data.playerName.slice(0, 16);
+          if (typeof data.map === "string" && FISH_BY_MAP[data.map]) state.map = data.map;
+          if (typeof data.playerName === "string" && data.playerName.trim()) {
+            state.playerName = normalizeDisplayName(data.playerName);
+          }
         }
-        // Limpia el registro automático antiguo de "Pescador" si existía
-        const legacy = JSON.parse(localStorage.getItem(LEGACY_BOARD_KEY) || "[]");
-        if (Array.isArray(legacy) && legacy.length) {
-          const currentBoard = getLocalBoard();
-          for (const item of legacy) {
-            if (item && item.name && item.name.toLowerCase() !== "pescador") {
-              upsertLocalBoard(item);
+        // Migra y limpia registros heredados (quita "Pescador" y unifica Owner)
+        const merged = [];
+        for (const key of LEGACY_KEYS) {
+          const list = JSON.parse(localStorage.getItem(key) || "[]");
+          if (Array.isArray(list)) {
+            for (const item of list) {
+              if (!item || !item.name) continue;
+              if (item.name.toLowerCase() === "pescador") continue;
+              merged.push({
+                name: normalizeDisplayName(item.name),
+                score: Number(item.score) || 0,
+                caught: Number(item.caught) || 0
+              });
             }
           }
-          if (currentBoard.length === 0 && legacy.every(x => x.name && x.name.toLowerCase() === "pescador")) {
-            localStorage.removeItem(LEGACY_BOARD_KEY);
-          }
+          localStorage.removeItem(key);
+        }
+        if (merged.length) {
+          for (const item of merged) upsertLocalBoard(item);
         }
       } catch (_) {}
     }
@@ -452,7 +557,8 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore,
-          playerName: state.playerName
+          playerName: state.playerName,
+          map: state.map
         }));
       } catch (_) {}
     }
@@ -461,19 +567,20 @@
       try {
         const list = JSON.parse(localStorage.getItem(STORAGE_KEY + "_board") || "[]");
         return Array.isArray(list) ? list : [];
-      } catch (_) {
-        return [];
-      }
+      } catch (_) { return []; }
     }
 
     function upsertLocalBoard(entry) {
       const board = getLocalBoard();
-      const idx = board.findIndex(x => x.name.toLowerCase() === entry.name.toLowerCase());
+      const key = normalizePlayerKey(entry.name);
+      const displayName = normalizeDisplayName(entry.name);
+      const idx = board.findIndex(x => normalizePlayerKey(x.name) === key);
       if (idx >= 0) {
+        board[idx].name = displayName;
         board[idx].score = Math.max(board[idx].score, entry.score);
         board[idx].caught = Math.max(board[idx].caught, entry.caught);
       } else {
-        board.push(entry);
+        board.push({ name: displayName, score: entry.score, caught: entry.caught });
       }
       board.sort((a, b) => b.score - a.score);
       const top = board.slice(0, 10);
@@ -501,11 +608,18 @@
       return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
+    function updateBoardStatus(msg) {
+      const minsLeft = Math.max(1, Math.ceil((BOARD_SYNC_INTERVAL_MS - (Date.now() - state.lastBoardSyncAt)) / 60000));
+      const mode = GLOBAL_SCORE_ENDPOINT ? "Ranking mundial activo" : "Ranking local (sin backend global)";
+      document.getElementById("boardStatus").textContent =
+        `${mode}. ${msg || ""} Auto-sync cada 15 min (próx. ~${minsLeft}m).`.trim();
+    }
+
     async function fetchBoard() {
-      const statusEl = document.getElementById("boardStatus");
+      state.lastBoardSyncAt = Date.now();
       if (!GLOBAL_SCORE_ENDPOINT) {
         renderBoard(getLocalBoard());
-        statusEl.textContent = "Ranking local (sin backend global). Solo guarda al pulsar Guardar score.";
+        updateBoardStatus("Solo actualiza tu fila al pulsar Guardar score.");
         return;
       }
       try {
@@ -513,22 +627,24 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         renderBoard(Array.isArray(data) ? data : []);
-        statusEl.textContent = "Ranking mundial sincronizado.";
+        updateBoardStatus("Sincronizado.");
       } catch (_) {
         renderBoard(getLocalBoard());
-        statusEl.textContent = "Sin conexión global; mostrando ranking local.";
+        updateBoardStatus("Sin red; mostrando respaldo local.");
       }
     }
 
     async function submitScore() {
       const input = document.getElementById("playerName");
-      const name = (input.value || "").trim().slice(0, 16);
-      if (!name) {
+      const raw = (input.value || state.playerName || "").trim();
+      if (!raw) {
         showToast("Escribe tu apodo antes de guardar");
         input.focus();
         return;
       }
+      const name = normalizeDisplayName(raw);
       state.playerName = name;
+      input.value = name;
       saveLocalSave();
 
       const scoreToSave = Math.max(state.bestScore, state.coins);
@@ -538,7 +654,8 @@
       arcadeAudio.sfx(784, 0.12);
 
       if (!GLOBAL_SCORE_ENDPOINT) {
-        showToast(`Guardado como ${name}`);
+        updateBoardStatus(`Score de ${name} actualizado.`);
+        showToast(`Score actualizado: ${scoreToSave}`);
         return;
       }
       try {
@@ -550,6 +667,7 @@
         await fetchBoard();
         showToast(`¡Score de ${name} enviado!`);
       } catch (_) {
+        updateBoardStatus("Guardado local (error de red).");
         showToast("Guardado local (error de red)");
       }
     }
@@ -582,7 +700,8 @@
     }
 
     function spawnFish() {
-      const type = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+      const pool = FISH_BY_MAP[state.map];
+      const type = pool[Math.floor(Math.random() * pool.length)];
       const dir = Math.random() < 0.5 ? 1 : -1;
       const size = getSpriteSize(type.id);
       state.fish.push({
@@ -605,10 +724,23 @@
       });
     }
 
-    for (let i = 0; i < 14; i++) {
-      spawnFish();
-      state.fish[i].x = Math.random() * canvas.width;
+    function setMap(mapId) {
+      if (!FISH_BY_MAP[mapId]) return;
+      state.map = mapId;
+      state.hook.caughtList = [];
+      state.hook.state = "idle";
+      state.fish = [];
+      for (let i = 0; i < 14; i++) {
+        spawnFish();
+        state.fish[i].x = Math.random() * canvas.width;
+      }
+      document.getElementById("mapOceanBtn").classList.toggle("active-map", mapId === "ocean");
+      document.getElementById("mapArcticBtn").classList.toggle("active-map", mapId === "arctic");
+      saveLocalSave();
+      updateShopUI();
+      showToast(mapId === "arctic" ? "Mapa: Mar Antártico" : "Mapa: Mar Abierto");
     }
+
     for (let i = 0; i < 45; i++) {
       state.bubbles.push({
         x: Math.random() * canvas.width,
@@ -669,6 +801,7 @@
       document.getElementById("caught").textContent = state.caught;
       document.getElementById("lineCap").textContent = `${state.hook.caughtList.length}/${cap}`;
       document.getElementById("boatLabel").textContent = BOATS[state.boatIdx].name;
+      document.getElementById("mapLabel").textContent = state.map === "arctic" ? "Mar Antártico" : "Mar Abierto";
 
       const evEl = document.getElementById("eventLabel");
       if (state.event.active) {
@@ -707,6 +840,9 @@
     };
 
     document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle();
+    document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
+    document.getElementById("mapOceanBtn").onclick = () => setMap("ocean");
+    document.getElementById("mapArcticBtn").onclick = () => setMap("arctic");
     document.getElementById("submitScoreBtn").onclick = submitScore;
     document.getElementById("refreshBoardBtn").onclick = fetchBoard;
 
@@ -746,6 +882,10 @@
     let uiTick = 0;
 
     function update(dtMs) {
+      if (Date.now() - state.lastBoardSyncAt >= BOARD_SYNC_INTERVAL_MS) {
+        fetchBoard();
+      }
+
       if (state.event.active) {
         state.event.timerMs -= dtMs;
         if (state.event.timerMs <= 0) {
@@ -874,10 +1014,48 @@
       }
     }
 
+    function drawSun(t, isArctic) {
+      const sx = 46;
+      const sy = isArctic ? 24 : 18;
+      // Halo suave
+      ctx.fillStyle = isArctic ? "rgba(224, 242, 254, 0.25)" : "rgba(254, 249, 195, 0.35)";
+      ctx.fillRect(sx - 8, sy - 8, 24, 24);
+      // Disco pixelado
+      ctx.fillStyle = isArctic ? "#fef9c3" : "#fde047";
+      ctx.fillRect(sx - 3, sy - 5, 14, 14);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(sx, sy - 2, 5, 5);
+      // Rayos sutiles
+      if (Math.sin(t * 0.004) > 0) {
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(sx + 3, sy - 9, 2, 2);
+        ctx.fillRect(sx + 3, sy + 11, 2, 2);
+        ctx.fillRect(sx - 7, sy + 1, 2, 2);
+        ctx.fillRect(sx + 13, sy + 1, 2, 2);
+      }
+    }
+
     function drawLighthouseAndIsland(t) {
       const baseX = 250;
       const waterLine = WATER_Y + 2;
 
+      if (state.map === "arctic") {
+        // Témpano/iceberg con base polar
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(baseX, waterLine - 3, 48, 7);
+        ctx.fillStyle = "#bae6fd";
+        ctx.fillRect(baseX + 5, waterLine - 7, 38, 5);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(baseX + 10, waterLine - 10, 26, 4);
+        // Pequeña baliza/estación polar
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(baseX + 22, waterLine - 18, 6, 8);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(baseX + 23, waterLine - 20, 4, 2);
+        return;
+      }
+
+      // Faro e isla (se mantiene igual al diseño que te gustó)
       ctx.fillStyle = "#57534e";
       ctx.fillRect(baseX, waterLine - 3, 46, 7);
       ctx.fillStyle = "#78716c";
@@ -916,17 +1094,24 @@
     }
 
     function drawBgShips() {
+      const isArctic = state.map === "arctic";
       for (const s of state.bgShips) {
         const x = Math.round(s.x);
         const y = WATER_Y + 1;
 
-        // Estela de espuma trasera
         ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
         if (s.dir === 1) ctx.fillRect(x - 10, y + 1, 10, 2);
         else ctx.fillRect(x + 20, y + 1, 10, 2);
 
-        if (s.kind === "sail") {
-          // Velero lejano con vela triangular bien definida
+        if (isArctic) {
+          // Rompehielos polar
+          ctx.fillStyle = "#f97316";
+          ctx.fillRect(x + 1, y - 3, 19, 3);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(x + 3, y, 15, 3);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(x + 6, y - 7, 7, 4);
+        } else if (s.kind === "sail") {
           ctx.fillStyle = "#78350f";
           ctx.fillRect(x + 9, y - 14, 2, 13);
           ctx.fillStyle = "#f8fafc";
@@ -935,19 +1120,16 @@
           ctx.fillRect(x + 15, y - 8, 2, 5);
           ctx.fillStyle = "#e0f2fe";
           ctx.fillRect(x + 6, y - 10, 3, 7);
-          // Casco
           ctx.fillStyle = "#92400e";
           ctx.fillRect(x + 2, y - 2, 17, 3);
           ctx.fillRect(x + 4, y + 1, 13, 2);
         } else {
-          // Barco mercante/pesquero lejano con puente y chimenea
           ctx.fillStyle = "#f8fafc";
           ctx.fillRect(x + 5, y - 7, 8, 4);
           ctx.fillStyle = "#38bdf8";
           ctx.fillRect(x + 6, y - 6, 6, 2);
           ctx.fillStyle = "#ef4444";
           ctx.fillRect(x + 10, y - 10, 3, 3);
-          // Casco
           ctx.fillStyle = "#334155";
           ctx.fillRect(x + 1, y - 3, 19, 3);
           ctx.fillStyle = "#cbd5e1";
@@ -959,11 +1141,19 @@
     }
 
     function drawScenery(t) {
+      const isArctic = state.map === "arctic";
       const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
-      sky.addColorStop(0, "#7dd3fc");
-      sky.addColorStop(1, "#e0f2fe");
+      if (isArctic) {
+        sky.addColorStop(0, "#bae6fd");
+        sky.addColorStop(1, "#f0f9ff");
+      } else {
+        sky.addColorStop(0, "#7dd3fc");
+        sky.addColorStop(1, "#e0f2fe");
+      }
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, WATER_Y);
+
+      drawSun(t, isArctic);
 
       ctx.fillStyle = "#f8fafc";
       const cloudShift = Math.floor(t * 0.0035) % (canvas.width + 60);
@@ -978,10 +1168,17 @@
       drawBgShips();
 
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
-      sea.addColorStop(0, "#67e8f9");
-      sea.addColorStop(0.18, "#38bdf8");
-      sea.addColorStop(0.55, "#0284c7");
-      sea.addColorStop(1, "#0369a1");
+      if (isArctic) {
+        sea.addColorStop(0, "#e0f2fe");
+        sea.addColorStop(0.18, "#7dd3fc");
+        sea.addColorStop(0.55, "#0369a1");
+        sea.addColorStop(1, "#0c4a6e");
+      } else {
+        sea.addColorStop(0, "#67e8f9");
+        sea.addColorStop(0.18, "#38bdf8");
+        sea.addColorStop(0.55, "#0284c7");
+        sea.addColorStop(1, "#0369a1");
+      }
       ctx.fillStyle = sea;
       ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
@@ -1004,7 +1201,7 @@
       const foamShift = Math.floor(t * 0.01);
       for (let x = 0; x < canvas.width; x += 2) {
         const w = Math.sin((x + foamShift) * 0.14);
-        ctx.fillStyle = w > 0.5 ? "#ffffff" : "#e0f2fe";
+        ctx.fillStyle = isArctic ? "#ffffff" : (w > 0.5 ? "#ffffff" : "#e0f2fe");
         ctx.fillRect(x, WATER_Y + (w > 0.65 ? -1 : 0), 2, 2);
       }
     }
@@ -1021,7 +1218,7 @@
     }
 
     function drawBoat() {
-      const sp = BOAT_SPRITES[state.boatIdx];
+      const sp = BOAT_SPRITES[state.map][state.boatIdx];
       const x = Math.round(state.boatX);
       const y = WATER_Y - sp.rows.length + 3;
       drawSprite(sp, x, y, false);
@@ -1058,6 +1255,13 @@
 
     loadLocalSave();
     document.getElementById("playerName").value = state.playerName;
+    document.getElementById("mapOceanBtn").classList.toggle("active-map", state.map === "ocean");
+    document.getElementById("mapArcticBtn").classList.toggle("active-map", state.map === "arctic");
+    for (let i = 0; i < 14; i++) {
+      spawnFish();
+      state.fish[i].x = Math.random() * canvas.width;
+    }
+    arcadeAudio.updateLabel();
     updateShopUI();
     fetchBoard();
     requestAnimationFrame(loop);

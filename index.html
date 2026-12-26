@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.8</title>
+  <title>Pesca Pixel - MSP · V.4.9</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -32,6 +32,35 @@
     }
     .side-col { display: flex; flex-direction: column; gap: 10px; }
     .main-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+    /* Pestaña / acordeón lateral de mejoras del barco */
+    .side-tab-bar {
+      display: flex;
+      gap: 6px;
+      background: #0c1829;
+      border: 2px solid #38bdf8;
+      padding: 5px;
+    }
+    .side-tab-btn {
+      flex: 1;
+      min-height: 34px;
+      padding: 6px 8px;
+      font-size: 11px;
+      text-align: center;
+      background: #112036;
+      border: 1px solid #7dd3fc;
+      font-weight: 700;
+    }
+    .side-tab-btn.active {
+      background: #0284c7;
+      border-color: #fde047;
+      color: #fef08a;
+    }
+    .side-boats-panel { display: none; }
+    .side-boats-panel.active { display: flex; }
+    .side-col.boats-tab-active .side-default-panel { display: none; }
+    .side-boats-grid { display: flex; flex-direction: column; gap: 6px; }
+    .side-boats-grid button { width: 100%; }
 
     /* Modo AFK / Fondo de pantalla con terreno extendido */
     body.afk-mode .app-layout {
@@ -74,41 +103,31 @@
       object-fit: contain;
       aspect-ratio: auto;
     }
-    /* Evitar choque del HUD superior con ⛶, ❚❚, ⚙ y el popover en AFK */
-    body.afk-mode .stage-controls {
-      top: 64px;
-      right: 14px;
-      z-index: 30;
-    }
-    body.afk-mode .settings-popover {
-      top: 108px;
-      right: 14px;
-      z-index: 31;
-    }
-    body.afk-mode .toast {
-      top: 68px;
-    }
-    /* Selector de mapa flotante solo en AFK */
-    .afk-map-bar {
-      display: none;
-    }
-    body.afk-mode .afk-map-bar {
+    body.afk-mode .stage-controls { top: 64px; right: 14px; z-index: 30; }
+    body.afk-mode .settings-popover { top: 108px; right: 14px; z-index: 31; }
+    body.afk-mode .toast { top: 68px; }
+
+    /* Selector de mapa flotante en AFK y pantalla completa */
+    .afk-map-bar { display: none; }
+    body.afk-mode .afk-map-bar,
+    .stage:fullscreen .afk-map-bar,
+    .stage:-webkit-full-screen .afk-map-bar {
       position: fixed;
       left: 50%;
       bottom: max(12px, env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      z-index: 30;
+      z-index: 31;
       display: inline-flex;
       gap: 6px;
       padding: 6px 8px;
-      background: rgba(11, 19, 32, 0.88);
+      background: rgba(11, 19, 32, 0.9);
       border: 2px solid #38bdf8;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(6px);
-      opacity: 0.86;
+      opacity: 0.88;
       transition: opacity 0.2s ease;
     }
-    body.afk-mode .afk-map-bar:hover { opacity: 1; }
+    .afk-map-bar:hover { opacity: 1; }
     .afk-map-bar button {
       min-height: 32px;
       padding: 5px 10px;
@@ -116,6 +135,7 @@
       text-align: center;
       background: #0b1320;
       border: 1px solid #7dd3fc;
+      white-space: nowrap;
     }
     .afk-map-bar button.active-map {
       background: #0284c7;
@@ -125,9 +145,7 @@
     }
 
     /* Barra flotante de música en AFK y pantalla completa */
-    .stage-audio-bar {
-      display: none;
-    }
+    .stage-audio-bar { display: none; }
     body.afk-mode .stage-audio-bar,
     .stage:fullscreen .stage-audio-bar,
     .stage:-webkit-full-screen .stage-audio-bar {
@@ -159,8 +177,43 @@
       border-color: #fde047;
       color: #fef08a;
     }
-    @media (max-width: 780px) {
-      body.afk-mode .stage-audio-bar {
+
+    /* Reproductor embebido opcional para streaming */
+    .stream-embed-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #0b1320;
+      border: 1px solid #38bdf8;
+      padding: 6px;
+    }
+    .stream-embed-box.open { display: flex; }
+    .stream-embed-box iframe {
+      width: 100%;
+      height: 84px;
+      border: 0;
+      background: #040811;
+    }
+    .stream-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stream-controls select,
+    .stream-controls input {
+      background: #0b1320;
+      color: #f8fafc;
+      border: 1px solid #7dd3fc;
+      padding: 6px 8px;
+      font-size: 11px;
+      min-width: 0;
+    }
+    .stream-controls input { flex: 1 1 150px; }
+
+    @media (max-width: 960px) {
+      body.afk-mode .stage-audio-bar,
+      .stage:fullscreen .stage-audio-bar,
+      .stage:-webkit-full-screen .stage-audio-bar {
         bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
       }
     }
@@ -170,6 +223,8 @@
       .app-layout { grid-template-columns: 1fr; }
       .main-col { order: -1; }
       .side-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .side-tab-bar { grid-column: 1 / -1; }
+      .side-boats-panel.active { grid-column: 1 / -1; }
     }
     /* Celular */
     @media (max-width: 680px) {
@@ -343,8 +398,21 @@
 </head>
 <body>
   <div class="app-layout">
-    <aside class="side-col">
-      <section class="panel">
+    <aside class="side-col" id="sideCol">
+      <div class="side-tab-bar" role="tablist" aria-label="Pestañas laterales">
+        <button id="tabDefaultBtn" class="side-tab-btn active" type="button" role="tab">▾ Panel</button>
+        <button id="tabBoatsBtn" class="side-tab-btn" type="button" role="tab">▸ Mejoras barco</button>
+      </div>
+
+      <section class="panel side-boats-panel" id="sideBoatsPanel">
+        <div class="panel-head">
+          <strong>MEJORAS DEL BARCO</strong>
+          <span id="sideWalletLabel" class="meta">0m</span>
+        </div>
+        <div id="sideBoatsGrid" class="side-boats-grid"></div>
+      </section>
+
+      <section class="panel side-default-panel">
         <div class="panel-head">
           <strong>MISIONES</strong>
           <span id="questSummary" class="meta">0/3</span>
@@ -352,13 +420,27 @@
         <div id="questList" class="quest-list"></div>
       </section>
 
-      <section class="panel">
+      <section class="panel side-default-panel">
         <div class="panel-head">
           <strong>AUDIO Y MAPAS</strong>
         </div>
         <div class="audio-row">
           <button id="musicBtn" type="button">♪ Música: OFF</button>
           <button id="trackBtn" type="button">Pista: Cardumen</button>
+        </div>
+        <div class="stream-controls">
+          <select id="streamProviderSelect" aria-label="Servicio de streaming">
+            <option value="game">Fuente: Juego</option>
+            <option value="spotify">Spotify</option>
+            <option value="ytmusic">YouTube Music</option>
+            <option value="url">Enlace directo</option>
+          </select>
+          <input id="streamUrlInput" type="url" placeholder="Pega enlace de Spotify / YT Music..." />
+          <button id="streamOpenBtn" type="button">Abrir</button>
+        </div>
+        <div id="streamEmbedBox" class="stream-embed-box">
+          <iframe id="streamIframe" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          <div class="meta" id="streamStatusText">Listo para streaming externo.</div>
         </div>
         <div class="map-row">
           <button id="mapOceanBtn" type="button" class="active-map">Mar Abierto</button>
@@ -367,7 +449,7 @@
         </div>
       </section>
 
-      <section class="panel">
+      <section class="panel side-default-panel">
         <div class="panel-head">
           <strong id="dexTitle">BITÁCORA · MAR ABIERTO</strong>
           <span id="dexCount" class="meta">0/5</span>
@@ -376,7 +458,7 @@
         <button id="prestigeBtn" type="button">Expedición / Prestigio (0/15)</button>
       </section>
 
-      <section class="panel">
+      <section class="panel side-default-panel">
         <div class="panel-head">
           <strong>RELIQUIAS (MÁX 5)</strong>
           <span id="bonusSummary" class="meta">+0%</span>
@@ -389,7 +471,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.8</span>
+          <span class="ver-badge">V.4.9</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
@@ -416,6 +498,7 @@
         <div class="stage-audio-bar" role="group" aria-label="Música en AFK y pantalla completa">
           <button id="stageMusicBtn" type="button">♪ Música: OFF</button>
           <button id="stageTrackBtn" type="button">Pista: Cardumen</button>
+          <button id="stageStreamBtn" type="button">↗ Stream</button>
         </div>
         <div id="pauseOverlay" class="pause-overlay"><div id="pauseBox" class="pause-box">PAUSA</div></div>
         <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Ajustes">
@@ -450,7 +533,7 @@
         <div id="toast" class="toast"></div>
       </div>
 
-      <div class="afk-map-bar" role="group" aria-label="Mapa en modo AFK">
+      <div class="afk-map-bar" role="group" aria-label="Mapa en AFK y pantalla completa">
         <button id="afkMapOceanBtn" class="active-map" type="button">Mar Abierto</button>
         <button id="afkMapArcticBtn" type="button">Antártico</button>
         <button id="afkMapReefBtn" type="button">Arrecife</button>
@@ -495,15 +578,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.8";
+    const GAME_VERSION = "V.4.9";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v48";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v49";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -620,6 +703,7 @@
       trialCaught: 0,
       bestTrialScore: 0,
       map: "ocean", baitSkin: "classic", timeMode: "cycle", weatherMode: "auto",
+      streamProvider: "game", streamUrl: "",
       musicVol: 0.65, ambVol: 0.70,
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
@@ -741,30 +825,43 @@
       },
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
-        const active = this.enabled && !state.pausedByTab && !state.manualPause;
+        const active = this.enabled && state.streamProvider === "game" && !state.pausedByTab && !state.manualPause;
         this.ambGain.gain.setTargetAtTime((active ? (0.016 + intensity * 0.026) : 0) * state.ambVol, this.ctx.currentTime, 0.45);
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * state.ambVol : 0, this.ctx.currentTime, 0.45);
         this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.45);
       },
       updateLabel() {
-        const musicTxt = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
-        const trackTxt = `Pista: ${this.tracks[this.trackIdx].name}`;
+        const isStream = state.streamProvider !== "game";
+        const musicTxt = isStream
+          ? (this.enabled ? `♪ Stream: ON` : `♪ Stream: OFF`)
+          : (this.enabled ? "♪ Música: ON" : "♪ Música: OFF");
+        const trackTxt = isStream
+          ? `Fuente: ${{ spotify: "Spotify", ytmusic: "YT Music", url: "Enlace" }[state.streamProvider]}`
+          : `Pista: ${this.tracks[this.trackIdx].name}`;
         document.getElementById("musicBtn").textContent = musicTxt;
         document.getElementById("trackBtn").textContent = trackTxt;
         const stageMusicBtn = document.getElementById("stageMusicBtn");
         const stageTrackBtn = document.getElementById("stageTrackBtn");
-        if (stageMusicBtn) {
-          stageMusicBtn.textContent = musicTxt;
-          stageMusicBtn.classList.toggle("music-on", this.enabled);
-        }
+        if (stageMusicBtn) { stageMusicBtn.textContent = musicTxt; stageMusicBtn.classList.toggle("music-on", this.enabled); }
         if (stageTrackBtn) stageTrackBtn.textContent = trackTxt;
       },
-      toggle() { this.ensure(); this.enabled = !this.enabled; this.updateLabel(); if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); } else { this.stopLoop(); this.updateAmbient(0, state.map); } },
-      cycleTrack(announce = true) { this.trackIdx = (this.trackIdx + 1) % this.tracks.length; this.step = 0; this.updateLabel(); if (this.enabled) this.startLoop(); if (announce) showToast(`Ritmo: ${this.tracks[this.trackIdx].name}`); },
+      toggle() {
+        this.ensure();
+        this.enabled = !this.enabled;
+        this.updateLabel();
+        if (this.enabled && state.streamProvider === "game") { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
+        else { this.stopLoop(); this.updateAmbient(0, state.map); }
+      },
+      cycleTrack(announce = true) {
+        if (state.streamProvider !== "game") { openStreamSource(true); return; }
+        this.trackIdx = (this.trackIdx + 1) % this.tracks.length; this.step = 0; this.updateLabel();
+        if (this.enabled) this.startLoop();
+        if (announce) showToast(`Ritmo: ${this.tracks[this.trackIdx].name}`);
+      },
       startLoop() {
         this.stopLoop(); const track = this.tracks[this.trackIdx], maxSteps = track.notes.length * track.repeatCycles;
         this.timer = setInterval(() => {
-          if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx) return;
+          if (!this.enabled || state.streamProvider !== "game" || state.pausedByTab || state.manualPause || !this.ctx) return;
           const freq = track.notes[this.step % track.notes.length]; this.step++;
           if (this.step >= maxSteps) { this.cycleTrack(false); return; }
           if (!freq || state.musicVol <= 0.005) return;
@@ -784,6 +881,65 @@
         osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur + 0.01);
       }
     };
+
+    function buildEmbedUrl(provider, rawUrl) {
+      const val = (rawUrl || "").trim();
+      if (provider === "spotify") {
+        const m = val.match(/open\.spotify\.com\/(track|playlist|album|episode)\/([a-zA-Z0-9]+)/);
+        if (m) return `https://open.spotify.com/embed/${m[1]}/${m[2]}`;
+        return "https://open.spotify.com";
+      }
+      if (provider === "ytmusic") {
+        const listMatch = val.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+        const vidMatch = val.match(/(?:v=|youtu\.be\/|music\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]+)/);
+        if (listMatch) return `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}`;
+        if (vidMatch) return `https://www.youtube.com/embed/${vidMatch[1]}`;
+        return "https://music.youtube.com";
+      }
+      if (provider === "url" && /^https?:\/\//i.test(val)) return val;
+      return "";
+    }
+
+    function openStreamSource(preferNewTab = false) {
+      const provider = state.streamProvider;
+      const raw = document.getElementById("streamUrlInput").value.trim() || state.streamUrl;
+      state.streamUrl = raw;
+      saveLocalSave();
+      const box = document.getElementById("streamEmbedBox");
+      const iframe = document.getElementById("streamIframe");
+      const status = document.getElementById("streamStatusText");
+
+      if (provider === "game") {
+        box.classList.remove("open");
+        iframe.src = "";
+        arcadeAudio.updateLabel();
+        arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
+        return;
+      }
+
+      arcadeAudio.stopLoop();
+      arcadeAudio.updateAmbient(0, state.map);
+      const embedUrl = buildEmbedUrl(provider, raw);
+      const fallbackUrl = provider === "spotify"
+        ? (raw.startsWith("http") ? raw : "https://open.spotify.com")
+        : provider === "ytmusic"
+          ? (raw.startsWith("http") ? raw : "https://music.youtube.com")
+          : raw;
+
+      box.classList.add("open");
+      if (embedUrl && (provider === "spotify" || provider === "url" || embedUrl.includes("youtube.com/embed"))) {
+        iframe.src = embedUrl;
+        status.textContent = "Reproductor cargado. Si el servicio bloquea el marco, se abrirá en pestaña.";
+      } else {
+        iframe.src = "";
+        status.textContent = "Abriendo servicio externo...";
+      }
+      if (preferNewTab && fallbackUrl) {
+        window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+      }
+      arcadeAudio.updateLabel();
+      showToast(`Streaming: ${{ spotify: "Spotify", ytmusic: "YouTube Music", url: "Enlace" }[provider]}`);
+    }
 
     function formatClock(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
@@ -828,6 +984,8 @@
           if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
           if (typeof d.timeMode === "string" && ["cycle", "day", "sunset", "night"].includes(d.timeMode)) state.timeMode = d.timeMode;
           if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
+          if (typeof d.streamProvider === "string" && ["game", "spotify", "ytmusic", "url"].includes(d.streamProvider)) state.streamProvider = d.streamProvider;
+          if (typeof d.streamUrl === "string") state.streamUrl = d.streamUrl;
           if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
           if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
           if (d.dex && typeof d.dex === "object") state.dex = d.dex;
@@ -850,6 +1008,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
           map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
+          streamProvider: state.streamProvider, streamUrl: state.streamUrl,
           musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
         }));
       } catch (_) {}
@@ -1046,6 +1205,19 @@
 
     function getUpgradeCost(base, lvl) { return Math.round(base * Math.pow(1.42, lvl - 1)); }
 
+    function syncSideBoatButtons() {
+      const ids = ["upSpeed", "upHook", "upDepth", "upValue", "upMagnet", "upLure", "upBoat"];
+      const grid = document.getElementById("sideBoatsGrid");
+      if (!grid) return;
+      grid.innerHTML = ids.map(id => {
+        const src = document.getElementById(id);
+        return `<button type="button" data-mirror="${id}" ${src.disabled ? "disabled" : ""}>${src.textContent}</button>`;
+      }).join("");
+      grid.querySelectorAll("button[data-mirror]").forEach(btn => {
+        btn.onclick = () => document.getElementById(btn.getAttribute("data-mirror")).click();
+      });
+    }
+
     function updateShopUI() {
       const isAfk = state.gameMode === "afk", isTrial = state.gameMode === "trial45";
       document.getElementById("modeNormalBtn").classList.toggle("active", state.gameMode === "normal");
@@ -1066,6 +1238,7 @@
       document.getElementById("trialTimer").textContent = formatClock(state.trialRemainingMs);
 
       const wallet = isTrial ? state.trialScore : state.coins;
+      document.getElementById("sideWalletLabel").textContent = `${wallet}m`;
       const upgrades = [
         { id: "upSpeed", lvl: state.speedLvl, max: MAX_SPEED_LVL, cost: getUpgradeCost(65, state.speedLvl), label: (c) => `Bote vel. Nv.${state.speedLvl}/${MAX_SPEED_LVL} (${c}m)`, maxTxt: `Bote vel. MAX (Nv.${MAX_SPEED_LVL})` },
         { id: "upHook", lvl: state.hookLvl, max: MAX_HOOK_LVL, cost: getUpgradeCost(95, state.hookLvl), label: (c) => `Sedal Nv.${state.hookLvl}/${MAX_HOOK_LVL} · máx ${hookCapacity()} (${c}m)`, maxTxt: `Sedal MAX · ${hookCapacity()} peces` },
@@ -1086,6 +1259,7 @@
       document.getElementById("cycleLabel").textContent = getCycleBlend().label; document.getElementById("weatherLabel").textContent = getWeatherLabel();
       const evWrap = document.getElementById("eventWrap"); evWrap.style.display = state.event.active && !isAfk ? "inline" : "none";
       if (state.event.active && !isAfk) document.getElementById("eventLabel").textContent = `x2 PECES (${Math.ceil(state.event.timerMs / 1000)}s)`;
+      syncSideBoatButtons();
       renderDexAndRelics();
     }
 
@@ -1110,6 +1284,10 @@
       saveLocalSave(); updateShopUI(); showToast(`¡Prestigio ★${state.prestige}! +3 PTS (bitácora reiniciada)`);
     };
     document.getElementById("resetRunBtn").onclick = () => { state.coins = 0; state.trialScore = 0; state.trialCaught = 0; state.trialRemainingMs = TRIAL_DURATION_MS; state.trialFinished = false; state.streak = 1; state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.lureLvl = 1; state.boatIdx = 0; state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y; settingsPopover.classList.remove("open"); updateShopUI(); showToast("Mejoras de sesión reiniciadas"); };
+
+    const tabDefaultBtn = document.getElementById("tabDefaultBtn"), tabBoatsBtn = document.getElementById("tabBoatsBtn"), sideCol = document.getElementById("sideCol"), sideBoatsPanel = document.getElementById("sideBoatsPanel");
+    tabDefaultBtn.onclick = () => { sideCol.classList.remove("boats-tab-active"); sideBoatsPanel.classList.remove("active"); tabDefaultBtn.classList.add("active"); tabBoatsBtn.classList.remove("active"); };
+    tabBoatsBtn.onclick = () => { sideCol.classList.add("boats-tab-active"); sideBoatsPanel.classList.add("active"); tabBoatsBtn.classList.add("active"); tabDefaultBtn.classList.remove("active"); syncSideBoatButtons(); };
 
     document.getElementById("modeNormalBtn").onclick = () => setGameMode("normal");
     document.getElementById("modeAfkBtn").onclick = () => setGameMode("afk");
@@ -1139,6 +1317,18 @@
     document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
     document.getElementById("stageMusicBtn").onclick = () => arcadeAudio.toggle();
     document.getElementById("stageTrackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
+    document.getElementById("stageStreamBtn").onclick = () => {
+      if (state.streamProvider === "game") state.streamProvider = "spotify";
+      document.getElementById("streamProviderSelect").value = state.streamProvider;
+      openStreamSource(true);
+    };
+    document.getElementById("streamProviderSelect").onchange = (e) => {
+      state.streamProvider = e.target.value;
+      saveLocalSave();
+      openStreamSource(false);
+    };
+    document.getElementById("streamOpenBtn").onclick = () => openStreamSource(true);
+
     document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("mapReefBtn").onclick = () => setMap("reef");
     document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapReefBtn").onclick = () => setMap("reef");
 
@@ -1623,6 +1813,7 @@
 
     loadLocalSave();
     document.getElementById("timeModeSelect").value = state.timeMode; document.getElementById("weatherModeSelect").value = state.weatherMode;
+    document.getElementById("streamProviderSelect").value = state.streamProvider; document.getElementById("streamUrlInput").value = state.streamUrl;
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`;
     setBaitSkin(state.baitSkin || "classic");

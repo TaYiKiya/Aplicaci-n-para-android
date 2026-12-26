@@ -151,7 +151,6 @@
     .dex-sub { color: #94a3b8; font-size: 10px; }
     .relic-list { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
     .relic-row { display: flex; justify-content: space-between; background: #0b1320; border: 1px solid rgba(253, 224, 71, 0.35); padding: 5px 7px; }
-    #aquariumCanvas { width: 100%; height: auto; aspect-ratio: 280 / 90; border: 2px solid #38bdf8; background: #06213a; display: block; }
     .toast {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
       background: rgba(11, 19, 32, 0.92); border: 2px solid #fde047; color: #fde047;
@@ -193,19 +192,11 @@
 
       <section class="panel">
         <div class="panel-head">
-          <strong>ACUARIO DEL CAPITÁN</strong>
-          <span id="prestigeLabel" class="meta">★ 0</span>
-        </div>
-        <canvas id="aquariumCanvas" width="280" height="90"></canvas>
-        <button id="prestigeBtn" type="button">Expedición / Prestigio (0/10)</button>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
           <strong id="dexTitle">BITÁCORA · MAR ABIERTO</strong>
           <span id="dexCount" class="meta">0/5</span>
         </div>
         <div id="dexGrid" class="dex-grid"></div>
+        <button id="prestigeBtn" type="button">Expedición / Prestigio (0/10)</button>
       </section>
 
       <section class="panel">
@@ -281,16 +272,12 @@
     const MAX_RELIC_COUNT = 5;
     const DAY_CYCLE_MS = 6 * 60 * 1000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v11";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10"];
+    const STORAGE_KEY = "pesca_pixel_msp_v12";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
-
-    const aqCanvas = document.getElementById("aquariumCanvas");
-    const aqCtx = aqCanvas.getContext("2d");
-    aqCtx.imageSmoothingEnabled = false;
 
     const WATER_Y = 64;
     const BOATS = [
@@ -301,10 +288,10 @@
     ];
 
     const BAIT_SKINS = {
-      classic: { name: "Clásico", line: "#f8fafc", hook: "#ffffff", ring: null, glow: null, sparkles: false },
-      cyan: { name: "Cian", line: "#a5f3fc", hook: "#06b6d4", ring: "#082f49", glow: "rgba(165,243,252,0.45)", sparkles: false },
-      ruby: { name: "Rubí", line: "#fda4af", hook: "#e11d48", ring: "#4c0519", glow: "rgba(251,113,133,0.38)", sparkles: false },
-      gold: { name: "Dorado", line: "#fde047", hook: "#eab308", ring: "#422006", glow: "rgba(250,204,21,0.35)", sparkles: true }
+      classic: { name: "Clásico", line: "#f8fafc", hook: "#ffffff", glow: null, sparkles: false },
+      cyan: { name: "Cian", line: "#67e8f9", hook: "#22d3ee", glow: "rgba(103,232,249,0.28)", sparkles: false },
+      ruby: { name: "Rubí", line: "#fda4af", hook: "#fb7185", glow: "rgba(253,164,175,0.28)", sparkles: false },
+      gold: { name: "Dorado", line: "#fde047", hook: "#facc15", glow: "rgba(253,224,71,0.26)", sparkles: true }
     };
 
     const BOAT_SPRITES = {
@@ -381,7 +368,6 @@
       linterna: { palette: { ".": null, "y": "#fef08a", "i": "#1e3a8a", "c": "#67e8f9", "e": "#0f172a" }, rows: ["...yy.....", "..iiiyy...", ".iiccciy..", "iicceciyyi", ".iiccciy..", "..iiiyy...", "...yy....."] },
       merluza: { palette: { ".": null, "i": "#0369a1", "c": "#7dd3fc", "p": "#e0f2fe", "e": "#0f172a" }, rows: ["....ii......", "..iiiicc....", ".iccpppc....", "icccpeccpppi", ".iccpppc....", "..iiiicc....", "....cc......"] },
       dragon: { palette: { ".": null, "v": "#6366f1", "c": "#67e8f9", "w": "#f8fafc", "e": "#0f172a" }, rows: [".....cc.......", "....vvvv......", "...vccccv.....", "..vcccecvvwwww", "...vccccv.....", "....vvvv......", ".....cc......."] },
-      // Reliquias rediseñadas con más detalle y silueta limpia
       bota: { palette: { ".": null, "d": "#451a03", "b": "#92400e", "l": "#b45309", "s": "#cbd5e1" }, rows: [".dd..", ".bb..", ".bb..", ".bb..", "dbbll", "sssss"] },
       lata: { palette: { ".": null, "s": "#cbd5e1", "r": "#dc2626", "w": "#f8fafc", "d": "#334155" }, rows: [".dddd.", "srrrrs", "srwwrs", "srrrrs", ".ssss."] },
       brujula: { palette: { ".": null, "y": "#eab308", "l": "#fde047", "w": "#f8fafc", "r": "#ef4444" }, rows: ["..yy..", ".ywwy.", "ylrwy.", "ywwly.", ".ywwy.", "..yy.."] },
@@ -601,9 +587,8 @@
 
       const allFish = [...FISH_BY_MAP.ocean, ...FISH_BY_MAP.arctic];
       const unlockedAll = allFish.filter(f => (state.dex[f.id]?.count || 0) > 0).length;
-      document.getElementById("prestigeLabel").textContent = `★ ${state.prestige}`;
       const pBtn = document.getElementById("prestigeBtn");
-      pBtn.textContent = `Expedición / Prestigio (${unlockedAll}/${allFish.length} dex)`;
+      pBtn.textContent = `Expedición / Prestigio ★${state.prestige} (${unlockedAll}/${allFish.length} dex)`;
       pBtn.disabled = unlockedAll < allFish.length;
     }
 
@@ -665,7 +650,7 @@
     function spawnFish() {
       const blend = getCycleBlend();
       const shinyChance = blend.night > 0.5 ? 0.12 : 0.06;
-      const relicAttachChance = 0.035; // baja probabilidad para que sean especiales
+      const relicAttachChance = 0.035;
       const dir = Math.random() < 0.5 ? 1 : -1;
       const pool = FISH_BY_MAP[state.map];
       const type = pool[Math.floor(Math.random() * pool.length)];
@@ -957,15 +942,32 @@
       }
     }
 
-    function drawMoon(sx, sy, isArctic, nightWeight) {
+    function drawAurora(t, blend) {
+      const strength = 0.22 + blend.night * 0.45 + blend.sunset * 0.12;
+      ctx.save();
+      for (let x = 76; x < 248; x += 2) {
+        const wave = Math.sin(x * 0.045 + t * 0.0012) * 5 + Math.cos(x * 0.09 - t * 0.0007) * 2;
+        const baseY = 12 + wave;
+        const height = 14 + Math.round((Math.sin(x * 0.06 + t * 0.0015) + 1) * 6);
+        const edgeFade = Math.sin(((x - 76) / 172) * Math.PI);
+        const a = Math.max(0, edgeFade) * strength;
+        ctx.fillStyle = `rgba(74, 222, 128, ${(a * 0.45).toFixed(3)})`;
+        ctx.fillRect(x, baseY, 2, Math.max(3, Math.round(height * 0.55)));
+        ctx.fillStyle = `rgba(45, 212, 191, ${(a * 0.35).toFixed(3)})`;
+        ctx.fillRect(x, baseY + Math.round(height * 0.45), 2, Math.max(2, Math.round(height * 0.4)));
+        ctx.fillStyle = `rgba(167, 139, 250, ${(a * 0.22).toFixed(3)})`;
+        ctx.fillRect(x, baseY - 2, 2, 3);
+      }
+      ctx.restore();
+    }
+
+    function drawMoon(sx, sy, nightWeight) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, nightWeight * 1.15);
-      // Halo suave de luna llena pixelada
       ctx.fillStyle = "rgba(226, 232, 240, 0.12)";
       ctx.fillRect(sx - 7, sy - 7, 26, 26);
       ctx.fillStyle = "rgba(248, 250, 252, 0.2)";
       ctx.fillRect(sx - 3, sy - 3, 18, 18);
-      // Disco lunar con sombra lateral y cráteres finos
       ctx.fillStyle = "#cbd5e1";
       ctx.fillRect(sx + 1, sy + 1, 11, 11);
       ctx.fillStyle = "#f8fafc";
@@ -977,10 +979,6 @@
       ctx.fillStyle = "#cbd5e1";
       ctx.fillRect(sx + 5, sy + 2, 2, 1);
       ctx.fillRect(sx + 3, sy + 8, 1, 2);
-      if (isArctic) {
-        ctx.fillStyle = "rgba(74, 222, 128, 0.22)"; ctx.fillRect(110, 8, 130, 12);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.18)"; ctx.fillRect(130, 16, 110, 10);
-      }
       ctx.restore();
     }
 
@@ -1001,7 +999,7 @@
         ctx.fillRect(sx + 3, sy - 9, 2, 4); ctx.fillRect(sx + 3, sy + 13, 2, 4); ctx.fillRect(sx - 9, sy + 3, 4, 2); ctx.fillRect(sx + 13, sy + 3, 4, 2);
         ctx.restore();
       }
-      if (blend.night > 0.05) drawMoon(sx, sy, isArctic, blend.night);
+      if (blend.night > 0.05) drawMoon(sx, sy, blend.night);
     }
 
     function drawLighthouseOrGlacier(t, blend) {
@@ -1062,6 +1060,7 @@
       sky.addColorStop(0, skyTop); sky.addColorStop(1, skyBot);
       ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, WATER_Y);
 
+      if (isArctic) drawAurora(t, blend);
       drawSun(t, isArctic, blend);
       drawLighthouseOrGlacier(t, blend);
       drawBgShips();
@@ -1094,14 +1093,13 @@
       }
     }
 
-    function drawFishWithShiny(f, t) {
+    function drawFishWithShiny(f) {
       const fx = Math.round(f.x), fy = Math.round(f.y), sc = f.scale || 1;
       drawSprite(ctx, SPRITES[f.id], fx, fy, f.dir === -1, sc);
       if (f.relicId && SPRITES[f.relicId]) {
         const rx = fx + Math.round(f.w * 0.55), ry = fy - 5;
         drawSprite(ctx, SPRITES[f.relicId], rx, ry, false, 1);
       }
-      // Destello shiny pequeño y fijo (como antes, sin parpadeo)
       if (f.isShiny) {
         const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 3);
         ctx.fillStyle = "#fde047";
@@ -1112,27 +1110,13 @@
       }
     }
 
-    function drawAquarium(t) {
-      aqCtx.clearRect(0, 0, aqCanvas.width, aqCanvas.height);
-      aqCtx.fillStyle = state.map === "arctic" ? "#0c4a6e" : "#075985";
-      aqCtx.fillRect(0, 0, aqCanvas.width, aqCanvas.height);
-      FISH_BY_MAP[state.map].forEach((f, idx) => {
-        const entry = state.dex[f.id];
-        if (!entry || entry.count <= 0) return;
-        const x = Math.round(24 + ((t * (0.018 + idx * 0.004) + idx * 52) % (aqCanvas.width - 48)));
-        const y = 14 + idx * 14 + Math.round(Math.sin(t * 0.003 + idx) * 2);
-        drawSprite(aqCtx, SPRITES[f.id], x, y, false, 1);
-        if (entry.shiny) { aqCtx.fillStyle = "#fde047"; aqCtx.fillRect(x + 4, y - 2, 2, 2); }
-      });
-    }
-
     function draw() {
       const t = performance.now();
       drawScenery(t);
       ctx.fillStyle = "rgba(240,249,255,0.25)"; ctx.fillRect(0, maxDepthY(), canvas.width, 1);
 
       for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), false, 1);
-      for (const f of state.fish) drawFishWithShiny(f, t);
+      for (const f of state.fish) drawFishWithShiny(f);
 
       const boatSp = BOAT_SPRITES[state.map][state.boatIdx];
       drawSprite(ctx, boatSp, Math.round(state.boatX), WATER_Y - boatSp.rows.length + 3, false, 1);
@@ -1140,23 +1124,18 @@
       if (state.hook.state !== "idle") {
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
         const hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
-        if (skin.ring) {
-          ctx.fillStyle = skin.ring;
-          ctx.fillRect(hx - 1, WATER_Y - 2, 3, Math.max(1, hy - (WATER_Y - 2)));
-        }
         ctx.fillStyle = state.hook.struggle ? "#fde047" : skin.line;
         ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
         if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(hx - 4, hy - 3, 9, 9); }
-        if (skin.ring) { ctx.fillStyle = skin.ring; ctx.fillRect(hx - 2, hy - 1, 5, 5); }
         ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 3);
         if (skin.sparkles) {
-          const pulse = 0.55 + 0.45 * Math.sin(t * 0.004);
+          const pulse = 0.5 + 0.5 * Math.sin(t * 0.004);
           ctx.fillStyle = `rgba(254, 240, 138, ${pulse.toFixed(2)})`;
           ctx.fillRect(hx, hy - 5, 1, 3);
           ctx.fillRect(hx - 5, hy + 1, 3, 1);
           ctx.fillRect(hx + 3, hy + 1, 3, 1);
         }
-        for (const f of state.hook.caughtList) drawFishWithShiny(f, t);
+        for (const f of state.hook.caughtList) drawFishWithShiny(f);
       }
 
       if (state.hook.struggle) {
@@ -1165,7 +1144,6 @@
         ctx.fillStyle = "#4ade80"; ctx.fillRect(bx + bw * 0.28, by + 1, bw * 0.44, bh - 2);
         ctx.fillStyle = "#fde047"; ctx.fillRect(bx + st.cursor * (bw - 4), by - 1, 4, bh + 2);
       }
-      drawAquarium(t);
     }
 
     function loop(now) { const dtMs = Math.min(100, now - lastTime); lastTime = now; update(dtMs); draw(); requestAnimationFrame(loop); }

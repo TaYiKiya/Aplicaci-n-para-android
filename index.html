@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Pesca Pixel - MSP · V.2.9</title>
+  <title>Pesca Pixel - MSP · V.3.0</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: #0b1320;
+      background: #070d17;
       color: #f8fafc;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       display: flex;
@@ -18,9 +18,9 @@
     }
     .app-layout {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1200px;
       display: grid;
-      grid-template-columns: 310px minmax(0, 1fr);
+      grid-template-columns: 315px minmax(0, 1fr);
       gap: 12px;
       align-items: start;
     }
@@ -35,10 +35,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: #132238;
+      background: linear-gradient(180deg, #13253f 0%, #0f1c30 100%);
       border: 3px solid #38bdf8;
       padding: 8px 12px;
       font-size: 12px;
+      box-shadow: 0 4px 0 #081220;
     }
     .hud-brand {
       display: inline-flex;
@@ -46,14 +47,15 @@
       gap: 6px;
       margin-right: 4px;
     }
-    .hud-brand .title-tag { color: #f8fafc; font-weight: 700; }
+    .hud-brand .title-tag { color: #f8fafc; font-weight: 700; letter-spacing: 0.03em; }
     .ver-badge {
       font-size: 10px;
-      color: #7dd3fc;
+      color: #fde047;
       background: #0b1320;
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      padding: 1px 5px;
-      letter-spacing: 0.04em;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      padding: 1px 6px;
+      letter-spacing: 0.05em;
+      font-weight: 700;
     }
     .hud strong { color: #fde047; }
     .hud .event-active { color: #4ade80; }
@@ -63,6 +65,7 @@
       border: 4px solid #38bdf8;
       background: #07192d;
       overflow: hidden;
+      box-shadow: 0 6px 0 #06101d;
     }
     canvas {
       display: block;
@@ -72,35 +75,40 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
-    .gear-btn {
+    .stage-controls {
       position: absolute;
       top: 8px;
       right: 8px;
       z-index: 5;
+      display: flex;
+      gap: 6px;
+    }
+    .icon-btn {
       width: 34px;
       height: 34px;
       padding: 0;
       display: grid;
       place-items: center;
-      font-size: 16px;
-      background: rgba(11, 19, 32, 0.88);
+      font-size: 15px;
+      background: rgba(11, 19, 32, 0.9);
       border: 2px solid #7dd3fc;
       color: #fde047;
     }
-    .gear-btn:hover { background: #1e3a5f; }
+    .icon-btn:hover { background: #1e3a5f; }
+    .icon-btn.active { border-color: #4ade80; color: #4ade80; }
     .settings-popover {
       position: absolute;
       top: 48px;
       right: 8px;
       z-index: 6;
-      width: 235px;
-      background: rgba(19, 34, 56, 0.97);
+      width: 245px;
+      background: rgba(19, 34, 56, 0.98);
       border: 2px solid #fde047;
       padding: 10px;
       display: none;
       flex-direction: column;
       gap: 9px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
     .settings-popover.open { display: flex; }
     .settings-popover label { font-size: 11px; color: #bae6fd; display: flex; flex-direction: column; gap: 4px; }
@@ -135,24 +143,27 @@
     }
     button, input { font-family: inherit; font-size: 12px; }
     button {
-      background: #1e3a5f;
+      background: #1a3558;
       color: #f8fafc;
       border: 2px solid #7dd3fc;
       padding: 8px 10px;
       cursor: pointer;
       text-align: left;
+      transition: transform 0.06s ease, background 0.12s ease;
     }
     button:hover:not(:disabled) { background: #2563eb; }
+    button:active:not(:disabled) { transform: translateY(1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .touch-controls { display: flex; justify-content: space-between; gap: 8px; }
     .touch-controls button { text-align: center; font-weight: 700; padding: 12px 16px; flex: 1; }
     .panel {
-      background: #132238;
+      background: #112036;
       border: 3px solid #38bdf8;
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      box-shadow: 0 3px 0 #081220;
     }
     .panel-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
     .owner-badge { background: #fde047; color: #0b1320; font-weight: 700; padding: 2px 6px; font-size: 10px; }
@@ -170,26 +181,38 @@
     .dex-item.found { border-color: #4ade80; }
     .dex-sub { color: #94a3b8; font-size: 10px; }
     .xl-tag { color: #fde047; font-size: 9px; font-weight: 700; margin-left: 4px; }
-    .relic-list, .quest-list { display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
+    .relic-list, .quest-list { display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
     .relic-row { display: flex; justify-content: space-between; background: #0b1320; border: 1px solid rgba(253, 224, 71, 0.35); padding: 5px 7px; }
     .quest-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      gap: 4px;
       background: #0b1320;
       border: 1px solid rgba(125, 211, 252, 0.35);
       padding: 6px 7px;
     }
     .quest-row.done { border-color: #4ade80; }
-    .quest-btn { padding: 4px 7px; font-size: 10px; text-align: center; white-space: nowrap; }
+    .quest-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .quest-bar { height: 4px; background: #1e293b; overflow: hidden; }
+    .quest-bar > i { display: block; height: 100%; background: #38bdf8; transition: width 0.2s ease; }
+    .quest-row.done .quest-bar > i { background: #4ade80; }
+    .quest-btn { padding: 3px 7px; font-size: 10px; text-align: center; white-space: nowrap; }
     .toast {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      background: rgba(11, 19, 32, 0.92); border: 2px solid #fde047; color: #fde047;
+      background: rgba(11, 19, 32, 0.94); border: 2px solid #fde047; color: #fde047;
       padding: 4px 10px; font-size: 12px; opacity: 0; transition: opacity 0.2s;
-      pointer-events: none; white-space: nowrap;
+      pointer-events: none; white-space: nowrap; z-index: 4;
     }
     .toast.show { opacity: 1; }
+    .pause-overlay {
+      position: absolute; inset: 0; display: none; place-items: center;
+      background: rgba(7, 13, 23, 0.65); z-index: 3; pointer-events: none;
+    }
+    .pause-overlay.show { display: grid; }
+    .pause-box {
+      background: #132238; border: 3px solid #fde047; color: #fde047;
+      padding: 10px 18px; font-weight: 700; letter-spacing: 0.08em; font-size: 14px;
+    }
   </style>
 </head>
 <body>
@@ -253,7 +276,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.2.9</span>
+          <span class="ver-badge">V.3.0</span>
         </div>
         <div>MONEDAS: <strong id="coins">0</strong></div>
         <div>RÉCORD: <strong id="bestScore">0</strong></div>
@@ -266,7 +289,11 @@
 
       <div class="stage">
         <canvas id="game" width="320" height="256"></canvas>
-        <button id="gearBtn" class="gear-btn" type="button" title="Ajustes" aria-label="Ajustes">⚙</button>
+        <div class="stage-controls">
+          <button id="pauseBtn" class="icon-btn" type="button" title="Pausar (P)" aria-label="Pausar">❚❚</button>
+          <button id="gearBtn" class="icon-btn" type="button" title="Ajustes" aria-label="Ajustes">⚙</button>
+        </div>
+        <div id="pauseOverlay" class="pause-overlay"><div class="pause-box">PAUSA</div></div>
         <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Ajustes">
           <label>
             Modo de hora
@@ -285,6 +312,7 @@
             Ambiente: <span id="ambVolVal">70%</span>
             <input id="ambVolSlider" type="range" min="0" max="100" value="70" />
           </label>
+          <button id="resetRunBtn" type="button" style="text-align:center;border-color:#fda4af;color:#fecdd3;">Reiniciar mejoras de sesión</button>
         </div>
         <div id="toast" class="toast"></div>
       </div>
@@ -313,7 +341,7 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.2.9";
+    const GAME_VERSION = "V.3.0";
     const GLOBAL_SCORE_ENDPOINT = "";
     const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
@@ -328,8 +356,8 @@
     const WEATHER_DURATION_MS = 50000;
     const WEATHER_COOLDOWN_MS = 38000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v29";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17", "pesca_pixel_msp_v18", "pesca_pixel_msp_v19", "pesca_pixel_msp_v20", "pesca_pixel_msp_v21", "pesca_pixel_msp_v22", "pesca_pixel_msp_v23", "pesca_pixel_msp_v24", "pesca_pixel_msp_v25", "pesca_pixel_msp_v26", "pesca_pixel_msp_v27", "pesca_pixel_msp_v28"];
+    const STORAGE_KEY = "pesca_pixel_msp_v30";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v29"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -626,9 +654,9 @@
       speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, boatIdx: 0, boatX: 145, prevBoatX: 145,
       playerName: OWNER_CANONICAL, dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
       questsByMap: { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() },
-      shakeTimerMs: 0, hitFlashMs: 0,
+      shakeTimerMs: 0, hitFlashMs: 0, catchFlashMs: 0, manualPause: false,
       hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
-      keys: {}, fish: [], hazards: [], bgShips: [], bubbles: [], weatherDrops: [], splashes: [], boatWake: [],
+      keys: {}, fish: [], hazards: [], bgShips: [], bubbles: [], weatherDrops: [], splashes: [], boatWake: [], floatTexts: [],
       floorPlants: createFloorPlants(),
       iceChunks: [
         { x: 16, y: 224, w: 26, h: 12, phase: 0, kind: "shard" },
@@ -669,6 +697,10 @@
       lastBoardSyncAt: Date.now(),
       pausedByTab: false
     };
+
+    function spawnFloatText(text, x, y, color = "#fde047") {
+      state.floatTexts.push({ text, x, y, vy: -0.35, life: 1, color });
+    }
 
     const arcadeAudio = {
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0,
@@ -731,7 +763,7 @@
       },
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
-        const active = this.enabled && !state.pausedByTab;
+        const active = this.enabled && !state.pausedByTab && !state.manualPause;
         const base = active ? (0.016 + intensity * 0.026) : 0;
         const targetGain = base * state.ambVol;
         const targetFreq = mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380);
@@ -740,7 +772,7 @@
         this.ambFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.25);
       },
       thunder() {
-        if (!this.enabled || state.pausedByTab || !this.ctx) return;
+        if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
         osc.type = "sine"; osc.frequency.setValueAtTime(72, now); osc.frequency.exponentialRampToValueAtTime(26, now + 0.6);
@@ -764,7 +796,7 @@
         const track = this.tracks[this.trackIdx];
         const maxSteps = track.notes.length * track.repeatCycles;
         this.timer = setInterval(() => {
-          if (!this.enabled || state.pausedByTab || !this.ctx) return;
+          if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx) return;
           const freq = track.notes[this.step % track.notes.length];
           this.step++;
           if (this.step >= maxSteps) { this.cycleTrack(false); return; }
@@ -781,7 +813,7 @@
       },
       stopLoop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
       sfx(freq, dur = 0.08) {
-        if (!this.enabled || state.pausedByTab || !this.ctx || state.musicVol <= 0.005) return;
+        if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx || state.musicVol <= 0.005) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
         osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
@@ -885,12 +917,16 @@
       const claimedCount = entries.filter(([, q]) => q.claimed).length;
       document.getElementById("questSummary").textContent = `${claimedCount}/${entries.length}`;
       document.getElementById("questList").innerHTML = entries.map(([key, q]) => {
+        const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
         const done = q.progress >= q.target;
         const btnText = q.claimed ? "✓" : (done ? `+${q.reward}m` : `${q.progress}/${q.target}`);
         const disabled = !done || q.claimed ? "disabled" : "";
         return `<div class="quest-row ${q.claimed ? "done" : ""}">
-          <span>${q.label}</span>
-          <button class="quest-btn" type="button" data-quest="${key}" ${disabled}>${btnText}</button>
+          <div class="quest-top">
+            <span>${q.label}</span>
+            <button class="quest-btn" type="button" data-quest="${key}" ${disabled}>${btnText}</button>
+          </div>
+          <div class="quest-bar"><i style="width:${pct}%"></i></div>
         </div>`;
       }).join("");
       document.querySelectorAll(".quest-btn[data-quest]").forEach(btn => {
@@ -907,6 +943,7 @@
       syncBestScore();
       saveLocalSave();
       arcadeAudio.sfx(880, 0.14);
+      spawnFloatText(`+${q.reward}m`, state.boatX + 12, WATER_Y - 14, "#4ade80");
       showToast(`¡Misión cumplida! +${q.reward}m`);
       updateShopUI();
     }
@@ -1050,6 +1087,14 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
     }
 
+    function togglePause() {
+      state.manualPause = !state.manualPause;
+      document.getElementById("pauseOverlay").classList.toggle("show", state.manualPause);
+      document.getElementById("pauseBtn").classList.toggle("active", state.manualPause);
+      arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
+      showToast(state.manualPause ? "Juego en pausa" : "Reanudado");
+    }
+
     function spawnFish(override = null) {
       const blend = getCycleBlend();
       const weatherBoost = state.weather.active ? 0.04 : 0;
@@ -1099,7 +1144,9 @@
       const id = state.map === "arctic" ? "tempano" : (state.map === "reef" ? "erizo" : "medusa");
       const size = getSpriteSize(id, 1);
       const dir = Math.random() < 0.5 ? 1 : -1;
-      state.hazards.push({ id, w: size.w, h: size.h, dir, x: dir === 1 ? -12 : canvas.width + 12, y: WATER_Y + 34 + Math.random() * Math.max(40, maxDepthY() - WATER_Y - 50), speed: 0.22 + Math.random() * 0.16, phase: Math.random() * Math.PI * 2 });
+      let y = WATER_Y + 34 + Math.random() * Math.max(40, maxDepthY() - WATER_Y - 50);
+      if (state.hook.state !== "idle" && Math.abs(y - state.hook.y) < 18) y = Math.min(maxDepthY() - 8, y + 26);
+      state.hazards.push({ id, w: size.w, h: size.h, dir, x: dir === 1 ? -12 : canvas.width + 12, y, speed: 0.22 + Math.random() * 0.16, phase: Math.random() * Math.PI * 2 });
     }
 
     function spawnBgShip() {
@@ -1160,6 +1207,7 @@
       state.weatherDrops = [];
       state.splashes = [];
       state.boatWake = [];
+      state.floatTexts = [];
       state.lightning.flash = 0;
       for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
       for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
@@ -1177,6 +1225,7 @@
     spawnBgShip(); state.bgShips[0].x = 70;
 
     function startCast() {
+      if (state.manualPause) return;
       arcadeAudio.ensure();
       if (state.hook.state === "idle") {
         arcadeAudio.sfx(330, 0.06);
@@ -1237,11 +1286,25 @@
     document.getElementById("upBoat").onclick = () => { const nb = BOATS[state.boatIdx + 1]; if (nb && state.coins >= nb.price) { state.coins -= nb.price; state.boatIdx++; showToast(`¡Nueva embarcación: ${nb.name}!`); updateShopUI(); } };
 
     document.getElementById("prestigeBtn").onclick = () => {
-      state.prestige += 1; state.coins = 0; state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.boatIdx = 0;
-      state.mapMastery = { ocean: 0, arctic: 0, reef: 0 }; saveLocalSave(); updateShopUI();
-      showToast(`¡Prestigio ★${state.prestige}! +15% valor base`);
+      state.prestige += 1;
+      state.coins = 0;
+      state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.boatIdx = 0;
+      state.mapMastery = { ocean: 0, arctic: 0, reef: 0 };
+      state.questsByMap = { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() };
+      saveLocalSave();
+      updateShopUI();
+      showToast(`¡Prestigio ★${state.prestige}! +15% valor y misiones renovadas`);
     };
 
+    document.getElementById("resetRunBtn").onclick = () => {
+      state.coins = 0; state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.boatIdx = 0;
+      state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y;
+      settingsPopover.classList.remove("open");
+      updateShopUI();
+      showToast("Mejoras de sesión reiniciadas");
+    };
+
+    document.getElementById("pauseBtn").onclick = togglePause;
     document.getElementById("skinClassic").onclick = () => setBaitSkin("classic");
     document.getElementById("skinCyan").onclick = () => setBaitSkin("cyan");
     document.getElementById("skinRuby").onclick = () => setBaitSkin("ruby");
@@ -1282,8 +1345,10 @@
     });
 
     window.addEventListener("keydown", (e) => {
-      state.keys[e.key.toLowerCase()] = true;
-      if (e.code === "Space" || e.key === "ArrowDown" || e.key.toLowerCase() === "s") startCast();
+      const k = e.key.toLowerCase();
+      state.keys[k] = true;
+      if (k === "p") { togglePause(); return; }
+      if (e.code === "Space" || e.key === "ArrowDown" || k === "s") startCast();
     });
     window.addEventListener("keyup", (e) => { state.keys[e.key.toLowerCase()] = false; });
 
@@ -1302,11 +1367,15 @@
     let lastTime = performance.now(), uiTick = 0;
 
     function update(dtMs) {
-      if (state.pausedByTab) return;
+      if (state.pausedByTab || state.manualPause) return;
       if (state.shakeTimerMs > 0) state.shakeTimerMs = Math.max(0, state.shakeTimerMs - dtMs);
       if (state.hitFlashMs > 0) state.hitFlashMs = Math.max(0, state.hitFlashMs - dtMs);
+      if (state.catchFlashMs > 0) state.catchFlashMs = Math.max(0, state.catchFlashMs - dtMs);
       if (state.timeMode === "cycle") state.dayPhaseMs += dtMs;
       if (Date.now() - state.lastBoardSyncAt >= BOARD_SYNC_INTERVAL_MS) fetchBoard();
+
+      for (const ft of state.floatTexts) { ft.y += ft.vy; ft.life -= dtMs / 1050; }
+      state.floatTexts = state.floatTexts.filter(ft => ft.life > 0);
 
       if (state.event.active) { state.event.timerMs -= dtMs; if (state.event.timerMs <= 0) { state.event.active = false; state.event.cooldownMs = 42000; updateShopUI(); } }
       else { state.event.cooldownMs -= dtMs; if (state.event.cooldownMs <= 0) { state.event.active = true; state.event.timerMs = 10000; showToast("¡EVENTO! x2 peces en el mar"); updateShopUI(); } }
@@ -1439,6 +1508,7 @@
             state.shakeTimerMs = 260;
             state.hitFlashMs = 300;
             arcadeAudio.sfx(185, 0.16);
+            spawnFloatText("¡ESTORBO!", state.hook.x, state.hook.y - 6, "#ef4444");
             showToast("¡Estorbo! El sedal subió antes");
             break;
           }
@@ -1448,7 +1518,10 @@
             const f = state.fish[i];
             if (hitsHook(f, state.hook.x, state.hook.y)) {
               state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling";
-              arcadeAudio.sfx(523, 0.07); updateShopUI(); break;
+              state.catchFlashMs = 180;
+              arcadeAudio.sfx(523, 0.07);
+              if (f.isShiny) spawnFloatText("SHINY!", f.x + f.w / 2, f.y - 6, "#fef08a");
+              updateShopUI(); break;
             }
           }
         }
@@ -1462,6 +1535,7 @@
             const f = state.fish[i];
             if (hitsHook(f, state.hook.x, state.hook.y)) {
               state.hook.caughtList.push(f); state.fish.splice(i, 1);
+              state.catchFlashMs = 180;
               arcadeAudio.sfx(587, 0.07); updateShopUI();
               if (state.hook.caughtList.length >= cap) break;
             }
@@ -1504,7 +1578,8 @@
             }
             totalGain += schoolBonus;
             state.coins += totalGain; syncBestScore(); saveLocalSave();
-            arcadeAudio.sfx(659, 0.12);
+            arcadeAudio.sfx(schoolBonus > 0 ? 784 : 659, 0.13);
+            spawnFloatText(`+${totalGain}m`, state.boatX + 12, WATER_Y - 14, "#fde047");
             showToast(`+${totalGain}m (${names.join(" · ")})`);
           }
           state.hook.caughtList = []; state.hook.state = "idle"; updateShopUI();
@@ -1656,12 +1731,8 @@
       if (state.cloudAlpha <= 0.02) return;
       ctx.save();
       ctx.globalAlpha = state.cloudAlpha;
-      const baseColor = state.map === "arctic"
-        ? "#cbd5e1"
-        : (state.map === "reef" ? "#e2e8f0" : (blend.night > 0.5 ? "#1e293b" : "#475569"));
-      const highlightColor = state.map === "arctic"
-        ? "#f1f5f9"
-        : (state.map === "reef" ? "#f8fafc" : (blend.night > 0.5 ? "#334155" : "#64748b"));
+      const baseColor = state.map === "arctic" ? "#cbd5e1" : (state.map === "reef" ? "#e2e8f0" : (blend.night > 0.5 ? "#1e293b" : "#475569"));
+      const highlightColor = state.map === "arctic" ? "#f1f5f9" : (state.map === "reef" ? "#f8fafc" : (blend.night > 0.5 ? "#334155" : "#64748b"));
       for (const c of state.clouds) {
         const x = Math.round(c.x), y = Math.round(c.y);
         ctx.fillStyle = baseColor;
@@ -1766,11 +1837,15 @@
         ctx.fillStyle = col;
         ctx.fillRect(f === 1 ? x + ox : x + (38 - ox - w), y + oy, w, h);
       };
+      // Burbujas suaves de estela
+      ctx.globalAlpha = 0.35;
+      px(f === 1 ? -7 : 39, 6, 3, 2, "#e0f2fe");
+      px(f === 1 ? -12 : 44, 5, 2, 2, "#bae6fd");
       // Sombra inferior suave para separar del fondo
       ctx.globalAlpha = 0.25;
       px(3, 12, 24, 2, "#020617");
       // Cuerpo y aleta dorsal nítida
-      ctx.globalAlpha = 0.84;
+      ctx.globalAlpha = 0.86;
       px(1, 3, 30, 8, "#020617");
       px(6, 2, 19, 2, "#1e293b");
       px(15, -6, 4, 9, "#020617");
@@ -1780,7 +1855,7 @@
       px(-5, 7, 10, 3, "#020617");
       px(11, 10, 6, 3, "#0f172a");
       // Vientre, mancha ocular y brillo dorsal
-      ctx.globalAlpha = 0.92;
+      ctx.globalAlpha = 0.94;
       px(8, 8, 17, 3, "#f8fafc");
       px(26, 5, 4, 2, "#f8fafc");
       px(10, 3, 10, 1, "#7dd3fc");
@@ -2139,6 +2214,21 @@
       }
     }
 
+    function drawDepthGauge() {
+      const maxY = maxDepthY();
+      const gaugeTop = WATER_Y + 4;
+      const gaugeH = Math.max(10, maxY - gaugeTop);
+      const x = canvas.width - 6;
+      ctx.fillStyle = "rgba(11, 19, 32, 0.45)";
+      ctx.fillRect(x, gaugeTop, 2, gaugeH);
+      if (state.hook.state !== "idle") {
+        const ratio = Math.max(0, Math.min(1, (state.hook.y - WATER_Y) / Math.max(1, maxY - WATER_Y)));
+        const py = Math.round(gaugeTop + ratio * gaugeH);
+        ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : "#fde047";
+        ctx.fillRect(x - 1, py - 1, 4, 3);
+      }
+    }
+
     function draw() {
       const t = performance.now();
       const shakeX = state.shakeTimerMs > 0 ? Math.round(Math.sin(t * 0.09) * 2.5) : 0;
@@ -2147,6 +2237,7 @@
       ctx.translate(shakeX, shakeY);
       drawScenery(t);
       ctx.fillStyle = "rgba(240,249,255,0.25)"; ctx.fillRect(0, maxDepthY(), canvas.width, 1);
+      drawDepthGauge();
 
       for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), false, 1);
       for (const f of state.fish) drawFishWithShiny(f);
@@ -2162,11 +2253,14 @@
         ctx.fillStyle = skin.line;
         ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
         if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(hx - 4, hy - 3, 9, 9); }
-        ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : skin.hook;
+        ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : (state.catchFlashMs > 0 ? "#4ade80" : skin.hook);
         ctx.fillRect(hx - 1, hy, 3, 3);
         if (state.hitFlashMs > 0) {
           ctx.fillStyle = "rgba(239, 68, 68, 0.45)";
           ctx.fillRect(hx - 5, hy - 4, 11, 11);
+        } else if (state.catchFlashMs > 0) {
+          ctx.fillStyle = "rgba(74, 222, 128, 0.35)";
+          ctx.fillRect(hx - 4, hy - 3, 9, 9);
         }
         if (skin.sparkles) {
           const pulse = 0.5 + 0.5 * Math.sin(t * 0.004);
@@ -2177,6 +2271,18 @@
         }
         for (const f of state.hook.caughtList) drawFishWithShiny(f);
       }
+
+      ctx.font = "bold 7px monospace";
+      ctx.textAlign = "center";
+      for (const ft of state.floatTexts) {
+        ctx.fillStyle = `rgba(11, 19, 32, ${Math.max(0, ft.life * 0.85).toFixed(2)})`;
+        ctx.fillRect(Math.round(ft.x - 16), Math.round(ft.y - 6), 32, 8);
+        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+        ctx.globalAlpha = 1;
+      }
+
       ctx.restore();
     }
 

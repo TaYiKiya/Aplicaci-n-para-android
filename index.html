@@ -62,7 +62,7 @@
       display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 320 / 220;
+      aspect-ratio: 320 / 256;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -254,14 +254,14 @@
       <section class="panel">
         <div class="panel-head">
           <strong id="dexTitle">BITÁCORA · MAR ABIERTO</strong>
-          <span id="dexCount" class="meta">0/4</span>
+          <span id="dexCount" class="meta">0/5</span>
         </div>
         <div id="dexGrid" class="dex-grid"></div>
       </section>
 
       <section class="panel">
         <div class="panel-head">
-          <strong>RELIQUIAS Y BASURA</strong>
+          <strong>RELIQUIAS (MÁX 5)</strong>
           <span id="bonusSummary" class="meta">+0%</span>
         </div>
         <div id="relicList" class="relic-list"></div>
@@ -280,7 +280,7 @@
       </div>
 
       <div class="stage">
-        <canvas id="game" width="320" height="220"></canvas>
+        <canvas id="game" width="320" height="256"></canvas>
         <div id="toast" class="toast"></div>
       </div>
 
@@ -306,12 +306,13 @@
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
 
     const MAX_SPEED_LVL = 10;
-    const MAX_HOOK_LVL = 4;
-    const MAX_DEPTH_LVL = 6;
+    const MAX_HOOK_LVL = 6;
+    const MAX_DEPTH_LVL = 7;
     const MAX_VALUE_LVL = 15;
+    const MAX_RELIC_COUNT = 5;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v5";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4"];
+    const STORAGE_KEY = "pesca_pixel_msp_v6";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -325,22 +326,22 @@
       { name: "Barco", price: 220 }
     ];
 
-    // Embarcaciones rediseñadas con mejor silueta y detalle
+    // Embarcaciones rediseñadas con mejor proa, cabina y detalles
     const BOAT_SPRITES = {
       ocean: [
         {
-          palette: { ".": null, "r": "#ef4444", "s": "#fde68a", "b": "#1d4ed8", "m": "#d97706", "d": "#78350f", "l": "#fbbf24", "k": "#451a03", "w": "#f8fafc" },
+          palette: { ".": null, "r": "#ef4444", "s": "#fde68a", "b": "#2563eb", "m": "#d97706", "d": "#78350f", "l": "#fbbf24", "k": "#451a03", "w": "#f8fafc" },
           rows: [
             ".........rr.........",
             ".........ss.........",
             "........wbbw........",
-            "........bbbb........",
+            ".......wbbbbw.......",
             ".......lddddl.......",
-            "..ll...mmmmmm...ll..",
-            ".dmmmmmmmmmmmmmmmmd.",
-            "..dmmmmmmmmmmmmmmmd.",
-            "...kddddddddddddddk.",
-            "....kkkkkkkkkkkkkk.."
+            ".ll....mmmmmm....ll.",
+            "dmmmmmmmmmmmmmmmmmd.",
+            ".dmmmmmmmmmmmmmmmd..",
+            "..kddddddddddddddk..",
+            "...kkkkkkkkkkkkkk..."
           ]
         },
         {
@@ -348,9 +349,9 @@
           rows: [
             "..........rr........",
             "..........ss........",
-            "........wwwwww......",
-            ".....ccccwwwwww.....",
-            "....cwwwwwwwwwww....",
+            ".......wwwwwww......",
+            ".....cccwwwwwww.....",
+            "....ccwwwwwwwwww....",
             "...wwwwwwrrrrwwww...",
             "..knnnnnnnnnnnnnnnk.",
             ".kdddddddddddddddddk",
@@ -358,7 +359,7 @@
           ]
         },
         {
-          palette: { ".": null, "k": "#451a03", "w": "#f8fafc", "c": "#e0f2fe", "r": "#ef4444", "s": "#fde68a", "m": "#b45309", "d": "#78350f", "y": "#fde047" },
+          palette: { ".": null, "y": "#fde047", "k": "#451a03", "w": "#f8fafc", "c": "#e0f2fe", "r": "#ef4444", "s": "#fde68a", "m": "#b45309", "d": "#78350f" },
           rows: [
             "..........yy........",
             "........cckk........",
@@ -379,7 +380,7 @@
             ".....dd.....dd......",
             "...wwwwww.wwwwww....",
             "..wwwwwww.wwwwwww...",
-            "....cdddd...rr......",
+            "...ccdddd...rr......",
             ".....dd.....ss......",
             "..kmmmmmmmmmmmmmmk..",
             ".kdddddddddddddddddk",
@@ -395,13 +396,13 @@
             ".........oo.........",
             ".........ss.........",
             "........wnnw........",
-            "........nnnn........",
+            ".......wwnnww.......",
             ".......yccccy.......",
-            "..ww...iiiiii...ww..",
-            ".ciiiiiiiiiiiiiiiic.",
-            "..cwwwwwwwwwwwwwwc..",
-            "...niiiiiiiiiiiiin..",
-            "....nnnnnnnnnnnnn..."
+            ".ww....iiiiii....ww.",
+            "ciiiiiiiiiiiiiiiiic.",
+            ".cwwwwwwwwwwwwwwc..",
+            "..niiiiiiiiiiiiin..",
+            "...nnnnnnnnnnnnn..."
           ]
         },
         {
@@ -409,9 +410,9 @@
           rows: [
             "..........oo........",
             "..........ss........",
-            "........wwwwww......",
-            ".....ccccwwwwww.....",
-            "....cwwwwwwwwwww....",
+            ".......wwwwwww......",
+            ".....cccwwwwwww.....",
+            "....ccwwwwwwwwww....",
             "...wwwwwwrrrrwwww...",
             "..niiiiiiiiiiiiiiin.",
             ".nccccccccccccccccn.",
@@ -419,7 +420,7 @@
           ]
         },
         {
-          palette: { ".": null, "n": "#0f172a", "w": "#f8fafc", "c": "#e0f2fe", "o": "#f97316", "s": "#fde68a", "i": "#0284c7", "y": "#fde047" },
+          palette: { ".": null, "y": "#fde047", "n": "#0f172a", "w": "#f8fafc", "c": "#e0f2fe", "o": "#f97316", "s": "#fde68a", "i": "#0284c7" },
           rows: [
             "..........yy........",
             "........ccnn........",
@@ -440,7 +441,7 @@
             ".....nn.....nn......",
             "...wwwwww.wwwwww....",
             "..wwwwwww.wwwwwww...",
-            "....ciiii...oo......",
+            "...cciiii...oo......",
             ".....nn.....ss......",
             "..nccccccccccccccn..",
             ".niiiiiiiiiiiiiiiin.",
@@ -452,6 +453,7 @@
     };
 
     const SPRITES = {
+      // Mar abierto
       sardina: {
         palette: { ".": null, "b": "#2563eb", "s": "#cbd5e1", "w": "#f8fafc", "e": "#0f172a" },
         rows: ["..b.....", ".bbbsss.", "bsssswes", ".bbbsss.", "..b....."]
@@ -459,6 +461,10 @@
       salmon: {
         palette: { ".": null, "r": "#e11d48", "p": "#fb7185", "l": "#fecdd3", "e": "#0f172a" },
         rows: ["...rr.....", "..rrrrp...", ".rpppppl..", "rrpppelppr", ".rpppppl..", "..rrrrp...", "...rr....."]
+      },
+      jurel: {
+        palette: { ".": null, "y": "#facc15", "b": "#0284c7", "s": "#e2e8f0", "e": "#0f172a" },
+        rows: ["...yy.....", "..bbbyy...", ".bbssssy..", "bbssseysyb", ".bbssssy..", "..bbbyy...", "...yy....."]
       },
       atun: {
         palette: { ".": null, "d": "#1d4ed8", "m": "#38bdf8", "y": "#fde047", "e": "#0f172a" },
@@ -468,6 +474,7 @@
         palette: { ".": null, "n": "#0284c7", "c": "#7dd3fc", "s": "#e2e8f0", "e": "#0f172a" },
         rows: [".....cc.......", "....nnnn......", "...nccccn.....", "..ncccecnnssss", "...nccccn.....", "....nnnn......", ".....cc......."]
       },
+      // Mar antártico
       hielo: {
         palette: { ".": null, "c": "#bae6fd", "w": "#f8fafc", "b": "#38bdf8", "e": "#0f172a" },
         rows: ["..c.....", ".cccwww.", "cwwwwewc", ".cccwww.", "..c....."]
@@ -475,6 +482,10 @@
       bacalao: {
         palette: { ".": null, "g": "#475569", "s": "#cbd5e1", "w": "#f1f5f9", "e": "#0f172a" },
         rows: ["...gg.....", "..ggggs...", ".gssssw..", "ggssweswwg", ".gssssw..", "..ggggs...", "...gg....."]
+      },
+      linterna: {
+        palette: { ".": null, "y": "#fef08a", "i": "#1e3a8a", "c": "#67e8f9", "e": "#0f172a" },
+        rows: ["...yy.....", "..iiiyy...", ".iiccciy..", "iicceciyyi", ".iiccciy..", "..iiiyy...", "...yy....."]
       },
       merluza: {
         palette: { ".": null, "i": "#0369a1", "c": "#7dd3fc", "p": "#e0f2fe", "e": "#0f172a" },
@@ -506,23 +517,25 @@
     const FISH_BY_MAP = {
       ocean: [
         { id: "sardina", name: "Sardina", minY: 76, maxY: 118, value: 8, speed: 0.45 },
-        { id: "salmon", name: "Salmón", minY: 108, maxY: 158, value: 18, speed: 0.65 },
-        { id: "atun", name: "Atún", minY: 148, maxY: 192, value: 35, speed: 0.85 },
-        { id: "espada", name: "Pez Espada", minY: 178, maxY: 210, value: 75, speed: 1.08 }
+        { id: "salmon", name: "Salmón", minY: 106, maxY: 156, value: 18, speed: 0.65 },
+        { id: "jurel", name: "Jurel", minY: 136, maxY: 186, value: 28, speed: 0.78 },
+        { id: "atun", name: "Atún", minY: 162, maxY: 214, value: 38, speed: 0.88 },
+        { id: "espada", name: "Pez Espada", minY: 194, maxY: 244, value: 80, speed: 1.12 }
       ],
       arctic: [
-        { id: "hielo", name: "Pez Hielo", minY: 76, maxY: 118, value: 10, speed: 0.42 },
-        { id: "bacalao", name: "Bacalao Austral", minY: 108, maxY: 158, value: 22, speed: 0.62 },
-        { id: "merluza", name: "Merluza Negra", minY: 148, maxY: 192, value: 42, speed: 0.84 },
-        { id: "dragon", name: "Dragón Polar", minY: 178, maxY: 210, value: 88, speed: 1.05 }
+        { id: "hielo", name: "Pez Hielo", minY: 76, maxY: 118, value: 10, speed: 0.44 },
+        { id: "bacalao", name: "Bacalao Austral", minY: 106, maxY: 156, value: 22, speed: 0.64 },
+        { id: "linterna", name: "Linterna Polar", minY: 136, maxY: 186, value: 34, speed: 0.76 },
+        { id: "merluza", name: "Merluza Negra", minY: 162, maxY: 214, value: 46, speed: 0.86 },
+        { id: "dragon", name: "Dragón Polar", minY: 194, maxY: 244, value: 92, speed: 1.08 }
       ]
     };
 
     const RELICS = [
-      { id: "bota", name: "Bota Vieja", stat: "hookSpeed", pct: 6, label: "+6% sedal", value: 4 },
-      { id: "lata", name: "Lata Oxidada", stat: "boatSpeed", pct: 5, label: "+5% bote", value: 5 },
-      { id: "brujula", name: "Brújula Antigua", stat: "value", pct: 7, label: "+7% valor", value: 22 },
-      { id: "corona", name: "Corona Hundida", stat: "value", pct: 12, label: "+12% valor", value: 55 }
+      { id: "bota", name: "Bota Vieja", stat: "hookSpeed", pct: 6, label: "+6% sedal", value: 6 },
+      { id: "lata", name: "Lata Oxidada", stat: "boatSpeed", pct: 5, label: "+5% bote", value: 8 },
+      { id: "brujula", name: "Brújula Antigua", stat: "value", pct: 7, label: "+7% valor", value: 26 },
+      { id: "corona", name: "Corona Hundida", stat: "value", pct: 12, label: "+12% valor", value: 60 }
     ];
 
     const state = {
@@ -539,6 +552,7 @@
       playerName: OWNER_CANONICAL,
       dex: {},
       relics: {},
+      mapMastery: { ocean: 0, arctic: 0 }, // Pequeña progresión propia por zona
       hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
       keys: {},
       fish: [],
@@ -548,7 +562,7 @@
       lastBoardSyncAt: Date.now()
     };
 
-    // --- Música arcade: pistas estilo Cardumen (mismo tempo) + Arrecife + Oleaje ---
+    // --- Música arcade: mayor duración por pista manteniendo estilo Cardumen y Arrecife ---
     const arcadeAudio = {
       ctx: null,
       enabled: false,
@@ -560,35 +574,35 @@
           name: "Cardumen",
           tempoMs: 145,
           wave: "square",
-          repeatCycles: 4,
+          repeatCycles: 10,
           notes: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25, 0, 440, 523.25, 587.33, 659.25]
         },
         {
           name: "Cardumen Coral",
           tempoMs: 145,
           wave: "square",
-          repeatCycles: 4,
+          repeatCycles: 10,
           notes: [587.33, 659.25, 783.99, 0, 880, 783.99, 659.25, 523.25, 587.33, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 440]
         },
         {
           name: "Cardumen Brisa",
           tempoMs: 145,
           wave: "square",
-          repeatCycles: 4,
+          repeatCycles: 10,
           notes: [659.25, 0, 783.99, 880, 987.77, 880, 783.99, 659.25, 523.25, 659.25, 783.99, 0, 659.25, 587.33, 523.25, 587.33]
         },
         {
           name: "Arrecife",
           tempoMs: 150,
           wave: "square",
-          repeatCycles: 3,
+          repeatCycles: 8,
           notes: [440, 523.25, 659.25, 523.25, 587.33, 698.46, 880, 698.46, 659.25, 587.33, 523.25, 440, 392, 493.88, 587.33, 659.25]
         },
         {
           name: "Oleaje",
           tempoMs: 170,
           wave: "triangle",
-          repeatCycles: 3,
+          repeatCycles: 8,
           notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392]
         }
       ],
@@ -680,7 +694,12 @@
           if (typeof data.map === "string" && FISH_BY_MAP[data.map]) state.map = data.map;
           if (typeof data.playerName === "string" && data.playerName.trim()) state.playerName = normalizeDisplayName(data.playerName);
           if (data.dex && typeof data.dex === "object") state.dex = data.dex;
-          if (data.relics && typeof data.relics === "object") state.relics = data.relics;
+          if (data.relics && typeof data.relics === "object") {
+            for (const k of Object.keys(data.relics)) {
+              state.relics[k] = Math.min(MAX_RELIC_COUNT, Number(data.relics[k]) || 0);
+            }
+          }
+          if (data.mapMastery && typeof data.mapMastery === "object") state.mapMastery = data.mapMastery;
         }
         const merged = [];
         for (const key of LEGACY_KEYS) {
@@ -705,7 +724,8 @@
           playerName: state.playerName,
           map: state.map,
           dex: state.dex,
-          relics: state.relics
+          relics: state.relics,
+          mapMastery: state.mapMastery
         }));
       } catch (_) {}
     }
@@ -771,10 +791,10 @@
       const bonuses = getRelicBonuses();
       document.getElementById("bonusSummary").textContent = `+${bonuses.valuePct}% val · +${bonuses.hookPct}% sedal`;
       document.getElementById("relicList").innerHTML = RELICS.map(r => {
-        const cnt = state.relics[r.id] || 0;
+        const cnt = Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0);
         return `
           <div class="relic-row">
-            <span>${r.name} (x${cnt})</span>
+            <span>${r.name} (${cnt}/${MAX_RELIC_COUNT})</span>
             <span>${r.label}</span>
           </div>
         `;
@@ -784,7 +804,7 @@
     function getRelicBonuses() {
       let valuePct = 0, hookPct = 0, boatPct = 0;
       for (const r of RELICS) {
-        const cnt = state.relics[r.id] || 0;
+        const cnt = Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0);
         if (!cnt) continue;
         if (r.stat === "value") valuePct += cnt * r.pct;
         if (r.stat === "hookSpeed") hookPct += cnt * r.pct;
@@ -862,25 +882,33 @@
       const sp = SPRITES[id];
       return { w: sp.rows[0].length, h: sp.rows.length };
     }
-    function maxDepthY() { return Math.min(215, WATER_Y + 46 + (state.depthLvl - 1) * 21); }
+    function maxDepthY() { return Math.min(canvas.height - 6, WATER_Y + 52 + (state.depthLvl - 1) * 23); }
+
+    // Pequeño freno regional en Mar Antártico si vienes ya muy avanzado de Mar Abierto
+    function arcticScale() {
+      if (state.map !== "arctic") return 1;
+      const m = state.mapMastery.arctic || 0;
+      return Math.min(1, 0.72 + m * 0.02);
+    }
+
     function boatSpeed() {
       const b = getRelicBonuses();
-      return (1.1 + (state.speedLvl - 1) * 0.28) * (1 + b.boatPct / 100);
+      return (1.1 + (state.speedLvl - 1) * 0.28) * (1 + b.boatPct / 100) * arcticScale();
     }
     function hookDropSpeed() {
       const b = getRelicBonuses();
-      return (1.55 + (state.hookLvl - 1) * 0.42) * (1 + b.hookPct / 100);
+      return (1.55 + (state.hookLvl - 1) * 0.42) * (1 + b.hookPct / 100) * arcticScale();
     }
     function hookReelSpeed() {
       const b = getRelicBonuses();
-      return (1.35 + (state.hookLvl - 1) * 0.38) * (1 + b.hookPct / 100);
+      return (1.35 + (state.hookLvl - 1) * 0.38) * (1 + b.hookPct / 100) * arcticScale();
     }
-    function hookCapacity() { return Math.min(4, state.hookLvl); }
+    function hookCapacity() { return Math.min(MAX_HOOK_LVL, state.hookLvl); }
     function valueMultiplier() {
       const b = getRelicBonuses();
       return (1 + (state.valueLvl - 1) * 0.28) * (1 + b.valuePct / 100);
     }
-    function targetFishCount() { return state.event.active ? 36 : 18; }
+    function targetFishCount() { return state.event.active ? 42 : 22; }
 
     function showToast(text) {
       const el = document.getElementById("toast");
@@ -891,7 +919,7 @@
     }
 
     function spawnFish() {
-      const isRelic = Math.random() < 0.26;
+      const isRelic = Math.random() < 0.38;
       const dir = Math.random() < 0.5 ? 1 : -1;
       if (isRelic) {
         const relic = RELICS[Math.floor(Math.random() * RELICS.length)];
@@ -902,7 +930,7 @@
           w: size.w, h: size.h, dir,
           isShiny: false,
           x: dir === 1 ? -size.w - 6 : canvas.width + 6,
-          y: WATER_Y + 24 + Math.random() * Math.max(28, maxDepthY() - WATER_Y - 34),
+          y: WATER_Y + 26 + Math.random() * Math.max(30, maxDepthY() - WATER_Y - 38),
           phase: Math.random() * Math.PI * 2
         });
         return;
@@ -946,10 +974,10 @@
       document.getElementById("mapArcticBtn").classList.toggle("active-map", mapId === "arctic");
       saveLocalSave();
       updateShopUI();
-      showToast(mapId === "arctic" ? "Mapa: Mar Antártico" : "Mapa: Mar Abierto");
+      showToast(mapId === "arctic" ? "Mapa: Mar Antártico (corriente fría)" : "Mapa: Mar Abierto");
     }
 
-    for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 55; i++) {
       state.bubbles.push({
         x: Math.random() * canvas.width,
         y: WATER_Y + 8 + Math.random() * (canvas.height - WATER_Y - 12),
@@ -1164,9 +1192,15 @@
             let gotRelic = false;
             for (const f of list) {
               if (f.kind === "relic") {
-                state.relics[f.id] = (state.relics[f.id] || 0) + 1;
-                totalGain += f.value;
-                names.push(`${f.name} (${f.label})`);
+                const cur = state.relics[f.id] || 0;
+                if (cur < MAX_RELIC_COUNT) {
+                  state.relics[f.id] = cur + 1;
+                  totalGain += f.value;
+                  names.push(`${f.name} (${f.label})`);
+                } else {
+                  totalGain += f.value * 2;
+                  names.push(`${f.name} (MAX -> +${f.value * 2}m)`);
+                }
                 gotRelic = true;
               } else {
                 const entry = state.dex[f.id] || { count: 0, shiny: false };
@@ -1178,6 +1212,7 @@
                 names.push(f.isShiny ? `✨${f.name}` : f.name);
                 if (f.isShiny) gotShiny = true;
                 state.caught += 1;
+                state.mapMastery[state.map] = (state.mapMastery[state.map] || 0) + 1;
               }
             }
             state.coins += totalGain;
@@ -1314,37 +1349,34 @@
         else ctx.fillRect(x + 21, y + 1, 11, 2);
 
         if (isArctic) {
-          // Rompehielos polar con proa afilada y puente
           ctx.fillStyle = "#f97316";
           ctx.fillRect(x + 2, y - 3, 18, 3);
           ctx.fillRect(s.dir === 1 ? x + 19 : x, y - 2, 3, 2);
           ctx.fillStyle = "#0f172a";
           ctx.fillRect(x + 4, y, 14, 3);
           ctx.fillStyle = "#f8fafc";
-          ctx.fillRect(x + 7, y - 7, 7, 4);
-          ctx.fillStyle = "#7dd3fc";
+          ctx.fillRect(x + 7, y - 8, 7, 5);
+          ctx.fillStyle = "#38bdf8";
           ctx.fillRect(x + 8, y - 6, 5, 2);
         } else if (s.kind === "sail") {
-          // Velero con doble vela
           ctx.fillStyle = "#78350f";
-          ctx.fillRect(x + 9, y - 15, 2, 14);
-          ctx.fillRect(x + 15, y - 11, 1, 10);
+          ctx.fillRect(x + 9, y - 16, 2, 15);
+          ctx.fillRect(x + 15, y - 12, 1, 11);
           ctx.fillStyle = "#f8fafc";
-          ctx.fillRect(x + 11, y - 14, 2, 11);
-          ctx.fillRect(x + 13, y - 12, 2, 9);
+          ctx.fillRect(x + 11, y - 15, 2, 12);
+          ctx.fillRect(x + 13, y - 13, 2, 10);
           ctx.fillStyle = "#e0f2fe";
-          ctx.fillRect(x + 5, y - 11, 4, 8);
+          ctx.fillRect(x + 5, y - 12, 4, 9);
           ctx.fillStyle = "#92400e";
           ctx.fillRect(x + 2, y - 2, 18, 3);
           ctx.fillRect(x + 4, y + 1, 14, 2);
         } else {
-          // Carguero con puente y chimenea
           ctx.fillStyle = "#f8fafc";
-          ctx.fillRect(x + 5, y - 7, 8, 4);
+          ctx.fillRect(x + 5, y - 8, 8, 5);
           ctx.fillStyle = "#0284c7";
           ctx.fillRect(x + 6, y - 6, 6, 2);
           ctx.fillStyle = "#ef4444";
-          ctx.fillRect(x + 11, y - 11, 3, 4);
+          ctx.fillRect(x + 11, y - 12, 3, 4);
           ctx.fillStyle = "#334155";
           ctx.fillRect(x + 1, y - 3, 20, 3);
           ctx.fillStyle = "#e2e8f0";
@@ -1378,14 +1410,14 @@
       drawBgShips();
 
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
-      if (isArctic) { sea.addColorStop(0, "#e0f2fe"); sea.addColorStop(0.18, "#7dd3fc"); sea.addColorStop(0.55, "#0369a1"); sea.addColorStop(1, "#0c4a6e"); }
-      else { sea.addColorStop(0, "#67e8f9"); sea.addColorStop(0.18, "#38bdf8"); sea.addColorStop(0.55, "#0284c7"); sea.addColorStop(1, "#0369a1"); }
+      if (isArctic) { sea.addColorStop(0, "#e0f2fe"); sea.addColorStop(0.18, "#7dd3fc"); sea.addColorStop(0.55, "#0369a1"); sea.addColorStop(1, "#082f49"); }
+      else { sea.addColorStop(0, "#67e8f9"); sea.addColorStop(0.18, "#38bdf8"); sea.addColorStop(0.55, "#0284c7"); sea.addColorStop(1, "#082f49"); }
       ctx.fillStyle = sea;
       ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
       const shift = t * 0.0016;
-      for (let row = 0; row < 4; row++) {
-        const yBase = WATER_Y + 11 + row * 28;
+      for (let row = 0; row < 5; row++) {
+        const yBase = WATER_Y + 12 + row * 34;
         ctx.fillStyle = row === 0 ? "rgba(224, 242, 254, 0.34)" : "rgba(186, 230, 253, 0.16)";
         for (let x = 0; x < canvas.width; x += 12) {
           const waveY = Math.round(Math.sin(x * 0.05 + shift + row * 1.7) * 2);
@@ -1411,8 +1443,7 @@
       const fx = Math.round(f.x);
       const fy = Math.round(f.y);
       if (f.kind === "relic") {
-        // Halo sutil para que las reliquias se distingan de un vistazo
-        ctx.fillStyle = "rgba(253, 224, 71, 0.25)";
+        ctx.fillStyle = "rgba(253, 224, 71, 0.28)";
         ctx.fillRect(fx - 1, fy - 1, f.w + 2, f.h + 2);
       }
       drawSprite(SPRITES[f.id], fx, fy, f.kind === "fish" && f.dir === -1);

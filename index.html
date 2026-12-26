@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.7</title>
+  <title>Pesca Pixel - MSP · V.4.8</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -122,6 +122,47 @@
       border-color: #fde047;
       color: #fef08a;
       font-weight: 700;
+    }
+
+    /* Barra flotante de música en AFK y pantalla completa */
+    .stage-audio-bar {
+      display: none;
+    }
+    body.afk-mode .stage-audio-bar,
+    .stage:fullscreen .stage-audio-bar,
+    .stage:-webkit-full-screen .stage-audio-bar {
+      position: fixed;
+      left: 14px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 32;
+      display: inline-flex;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(11, 19, 32, 0.9);
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      opacity: 0.88;
+      transition: opacity 0.2s ease;
+    }
+    .stage-audio-bar:hover { opacity: 1; }
+    .stage-audio-bar button {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 11px;
+      text-align: center;
+      background: #13253f;
+      border: 1px solid #7dd3fc;
+      white-space: nowrap;
+    }
+    .stage-audio-bar button.music-on {
+      border-color: #fde047;
+      color: #fef08a;
+    }
+    @media (max-width: 780px) {
+      body.afk-mode .stage-audio-bar {
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
+      }
     }
 
     /* Tablet */
@@ -348,7 +389,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.7</span>
+          <span class="ver-badge">V.4.8</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
@@ -371,6 +412,10 @@
           <button id="fullscreenBtn" class="icon-btn" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
           <button id="pauseBtn" class="icon-btn" type="button" title="Pausar (P)" aria-label="Pausar">❚❚</button>
           <button id="gearBtn" class="icon-btn" type="button" title="Ajustes" aria-label="Ajustes">⚙</button>
+        </div>
+        <div class="stage-audio-bar" role="group" aria-label="Música en AFK y pantalla completa">
+          <button id="stageMusicBtn" type="button">♪ Música: OFF</button>
+          <button id="stageTrackBtn" type="button">Pista: Cardumen</button>
         </div>
         <div id="pauseOverlay" class="pause-overlay"><div id="pauseBox" class="pause-box">PAUSA</div></div>
         <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Ajustes">
@@ -450,15 +495,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.7";
+    const GAME_VERSION = "V.4.8";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v47";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v48";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -701,7 +746,19 @@
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * state.ambVol : 0, this.ctx.currentTime, 0.45);
         this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.45);
       },
-      updateLabel() { document.getElementById("musicBtn").textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF"; document.getElementById("trackBtn").textContent = `Pista: ${this.tracks[this.trackIdx].name}`; },
+      updateLabel() {
+        const musicTxt = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
+        const trackTxt = `Pista: ${this.tracks[this.trackIdx].name}`;
+        document.getElementById("musicBtn").textContent = musicTxt;
+        document.getElementById("trackBtn").textContent = trackTxt;
+        const stageMusicBtn = document.getElementById("stageMusicBtn");
+        const stageTrackBtn = document.getElementById("stageTrackBtn");
+        if (stageMusicBtn) {
+          stageMusicBtn.textContent = musicTxt;
+          stageMusicBtn.classList.toggle("music-on", this.enabled);
+        }
+        if (stageTrackBtn) stageTrackBtn.textContent = trackTxt;
+      },
       toggle() { this.ensure(); this.enabled = !this.enabled; this.updateLabel(); if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); } else { this.stopLoop(); this.updateAmbient(0, state.map); } },
       cycleTrack(announce = true) { this.trackIdx = (this.trackIdx + 1) % this.tracks.length; this.step = 0; this.updateLabel(); if (this.enabled) this.startLoop(); if (announce) showToast(`Ritmo: ${this.tracks[this.trackIdx].name}`); },
       startLoop() {
@@ -1078,7 +1135,10 @@
     musicSlider.oninput = (e) => { state.musicVol = Number(e.target.value) / 100; document.getElementById("musicVolVal").textContent = `${e.target.value}%`; saveLocalSave(); };
     ambSlider.oninput = (e) => { state.ambVol = Number(e.target.value) / 100; document.getElementById("ambVolVal").textContent = `${e.target.value}%`; arcadeAudio.updateAmbient(state.weatherIntensity, state.map); saveLocalSave(); };
 
-    document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle(); document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
+    document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle();
+    document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
+    document.getElementById("stageMusicBtn").onclick = () => arcadeAudio.toggle();
+    document.getElementById("stageTrackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
     document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("mapReefBtn").onclick = () => setMap("reef");
     document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapReefBtn").onclick = () => setMap("reef");
 
@@ -1188,7 +1248,6 @@
               ? Math.max(WATER_Y + 14, Math.min(canvas.height - 16, bestFish.y + bestFish.h * 0.5))
               : Math.min(canvas.height - 24, WATER_Y + 115);
             state.afkHook.caught = null;
-            // ~72% de chance de enganchar al cruzar (no 100%, mantiene realismo)
             state.afkHook.willCatch = Math.random() < 0.72;
             state.afkCastCooldownMs = 4200 + Math.random() * 3400;
           }

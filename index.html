@@ -281,8 +281,8 @@
     const MAX_RELIC_COUNT = 5;
     const DAY_CYCLE_MS = 6 * 60 * 1000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v10";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9"];
+    const STORAGE_KEY = "pesca_pixel_msp_v11";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -301,10 +301,10 @@
     ];
 
     const BAIT_SKINS = {
-      classic: { name: "Clásico", line: "#f8fafc", hook: "#ffffff", glow: null, sparkles: false },
-      cyan: { name: "Cian", line: "#67e8f9", hook: "#22d3ee", glow: "rgba(34,211,238,0.35)", sparkles: false },
-      ruby: { name: "Rubí", line: "#fda4af", hook: "#f43f5e", glow: "rgba(244,63,94,0.35)", sparkles: false },
-      gold: { name: "Dorado", line: "#fde047", hook: "#facc15", glow: "rgba(250,204,21,0.42)", sparkles: true }
+      classic: { name: "Clásico", line: "#f8fafc", hook: "#ffffff", ring: null, glow: null, sparkles: false },
+      cyan: { name: "Cian", line: "#a5f3fc", hook: "#06b6d4", ring: "#082f49", glow: "rgba(165,243,252,0.45)", sparkles: false },
+      ruby: { name: "Rubí", line: "#fda4af", hook: "#e11d48", ring: "#4c0519", glow: "rgba(251,113,133,0.38)", sparkles: false },
+      gold: { name: "Dorado", line: "#fde047", hook: "#eab308", ring: "#422006", glow: "rgba(250,204,21,0.35)", sparkles: true }
     };
 
     const BOAT_SPRITES = {
@@ -381,10 +381,11 @@
       linterna: { palette: { ".": null, "y": "#fef08a", "i": "#1e3a8a", "c": "#67e8f9", "e": "#0f172a" }, rows: ["...yy.....", "..iiiyy...", ".iiccciy..", "iicceciyyi", ".iiccciy..", "..iiiyy...", "...yy....."] },
       merluza: { palette: { ".": null, "i": "#0369a1", "c": "#7dd3fc", "p": "#e0f2fe", "e": "#0f172a" }, rows: ["....ii......", "..iiiicc....", ".iccpppc....", "icccpeccpppi", ".iccpppc....", "..iiiicc....", "....cc......"] },
       dragon: { palette: { ".": null, "v": "#6366f1", "c": "#67e8f9", "w": "#f8fafc", "e": "#0f172a" }, rows: [".....cc.......", "....vvvv......", "...vccccv.....", "..vcccecvvwwww", "...vccccv.....", "....vvvv......", ".....cc......."] },
-      bota: { palette: { ".": null, "b": "#92400e", "d": "#451a03", "s": "#cbd5e1" }, rows: ["..bb..", "..bb..", "..bb..", ".bbbb.", "bbbbbb", "ssssss"] },
-      lata: { palette: { ".": null, "r": "#ef4444", "s": "#e2e8f0", "w": "#f8fafc" }, rows: [".ssss.", "srrrrs", "srwwrs", "srrrrs", ".ssss."] },
-      brujula: { palette: { ".": null, "y": "#fde047", "n": "#ef4444", "w": "#f8fafc" }, rows: ["..yy..", ".ywwy.", "ywnnwy", "ywwnwy", ".ywwy.", "..yy.."] },
-      corona: { palette: { ".": null, "y": "#fde047", "c": "#38bdf8", "r": "#ef4444" }, rows: ["y.c..r.y", "yy.cc.yy", "yyyyyyyy", ".yyyyyy."] },
+      // Reliquias rediseñadas con más detalle y silueta limpia
+      bota: { palette: { ".": null, "d": "#451a03", "b": "#92400e", "l": "#b45309", "s": "#cbd5e1" }, rows: [".dd..", ".bb..", ".bb..", ".bb..", "dbbll", "sssss"] },
+      lata: { palette: { ".": null, "s": "#cbd5e1", "r": "#dc2626", "w": "#f8fafc", "d": "#334155" }, rows: [".dddd.", "srrrrs", "srwwrs", "srrrrs", ".ssss."] },
+      brujula: { palette: { ".": null, "y": "#eab308", "l": "#fde047", "w": "#f8fafc", "r": "#ef4444" }, rows: ["..yy..", ".ywwy.", "ylrwy.", "ywwly.", ".ywwy.", "..yy.."] },
+      corona: { palette: { ".": null, "y": "#facc15", "l": "#fef08a", "r": "#ef4444", "c": "#38bdf8" }, rows: ["y.r..c.y", "yl.yy.ly", "yyyyyyyy", ".yccccy."] },
       medusa: { palette: { ".": null, "p": "#e879f9", "l": "#f5d0fe", "w": "#fae8ff" }, rows: ["..pppp..", ".pllllp.", "pppppppp", ".p.p.p.p"] },
       tempano: { palette: { ".": null, "w": "#f8fafc", "c": "#bae6fd", "b": "#38bdf8" }, rows: ["..ww..", ".wccw.", "wccccw", "bbbbbb"] }
     };
@@ -502,9 +503,7 @@
     }
 
     function blendPalette(blend, dayHex, sunsetHex, nightHex) {
-      if (blend.sunset >= blend.day && blend.sunset >= blend.night) {
-        return lerpHex(dayHex, sunsetHex, Math.min(1, blend.sunset + blend.night * 0.4));
-      }
+      if (blend.sunset >= blend.day && blend.sunset >= blend.night) return lerpHex(dayHex, sunsetHex, Math.min(1, blend.sunset + blend.night * 0.4));
       if (blend.night > blend.day) return lerpHex(sunsetHex, nightHex, blend.night);
       return lerpHex(nightHex, dayHex, blend.day);
     }
@@ -665,8 +664,8 @@
 
     function spawnFish() {
       const blend = getCycleBlend();
-      const shinyChance = (blend.night > 0.5 ? 0.14 : 0.07);
-      const relicAttachChance = 0.14;
+      const shinyChance = blend.night > 0.5 ? 0.12 : 0.06;
+      const relicAttachChance = 0.035; // baja probabilidad para que sean especiales
       const dir = Math.random() < 0.5 ? 1 : -1;
       const pool = FISH_BY_MAP[state.map];
       const type = pool[Math.floor(Math.random() * pool.length)];
@@ -961,24 +960,23 @@
     function drawMoon(sx, sy, isArctic, nightWeight) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, nightWeight * 1.15);
-      // Halo suave
-      ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
-      ctx.fillRect(sx - 6, sy - 6, 24, 24);
-      // Borde iluminado
+      // Halo suave de luna llena pixelada
+      ctx.fillStyle = "rgba(226, 232, 240, 0.12)";
+      ctx.fillRect(sx - 7, sy - 7, 26, 26);
+      ctx.fillStyle = "rgba(248, 250, 252, 0.2)";
+      ctx.fillRect(sx - 3, sy - 3, 18, 18);
+      // Disco lunar con sombra lateral y cráteres finos
       ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(sx + 2, sy - 1, 8, 1); ctx.fillRect(sx + 2, sy + 11, 8, 1);
-      ctx.fillRect(sx - 1, sy + 2, 1, 8); ctx.fillRect(sx + 11, sy + 2, 1, 8);
-      // Cuerpo lunar pixelado
+      ctx.fillRect(sx + 1, sy + 1, 11, 11);
       ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(sx + 1, sy + 1, 10, 10);
-      ctx.fillRect(sx + 2, sy, 8, 12);
-      ctx.fillRect(sx, sy + 2, 12, 8);
-      // Cráteres sutiles
+      ctx.fillRect(sx, sy + 1, 10, 10);
+      ctx.fillRect(sx + 1, sy, 8, 12);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(sx + 2, sy + 3, 2, 2);
+      ctx.fillRect(sx + 6, sy + 7, 2, 2);
       ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(sx + 3, sy + 3, 2, 2);
-      ctx.fillRect(sx + 7, sy + 6, 2, 2);
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(sx + 4, sy + 8, 2, 1);
+      ctx.fillRect(sx + 5, sy + 2, 2, 1);
+      ctx.fillRect(sx + 3, sy + 8, 1, 2);
       if (isArctic) {
         ctx.fillStyle = "rgba(74, 222, 128, 0.22)"; ctx.fillRect(110, 8, 130, 12);
         ctx.fillStyle = "rgba(56, 189, 248, 0.18)"; ctx.fillRect(130, 16, 110, 10);
@@ -1100,16 +1098,17 @@
       const fx = Math.round(f.x), fy = Math.round(f.y), sc = f.scale || 1;
       drawSprite(ctx, SPRITES[f.id], fx, fy, f.dir === -1, sc);
       if (f.relicId && SPRITES[f.relicId]) {
-        const rx = fx + Math.round(f.w * 0.45), ry = fy - 4;
-        ctx.fillStyle = "rgba(253,224,71,0.32)"; ctx.fillRect(rx - 1, ry - 1, 8, 8);
+        const rx = fx + Math.round(f.w * 0.55), ry = fy - 5;
         drawSprite(ctx, SPRITES[f.relicId], rx, ry, false, 1);
       }
-      // Cruz shiny fija (sin parpadeo)
+      // Destello shiny pequeño y fijo (como antes, sin parpadeo)
       if (f.isShiny) {
-        const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 4);
+        const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 3);
         ctx.fillStyle = "#fde047";
-        ctx.fillRect(sx, sy, 1, 5);
-        ctx.fillRect(sx - 2, sy + 2, 5, 1);
+        ctx.fillRect(sx, sy - 1, 1, 3);
+        ctx.fillRect(sx - 1, sy, 3, 1);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(sx, sy, 1, 1);
       }
     }
 
@@ -1141,17 +1140,21 @@
       if (state.hook.state !== "idle") {
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
         const hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
+        if (skin.ring) {
+          ctx.fillStyle = skin.ring;
+          ctx.fillRect(hx - 1, WATER_Y - 2, 3, Math.max(1, hy - (WATER_Y - 2)));
+        }
         ctx.fillStyle = state.hook.struggle ? "#fde047" : skin.line;
         ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
         if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(hx - 4, hy - 3, 9, 9); }
+        if (skin.ring) { ctx.fillStyle = skin.ring; ctx.fillRect(hx - 2, hy - 1, 5, 5); }
         ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 3);
         if (skin.sparkles) {
-          const ang = t * 0.005;
-          for (let k = 0; k < 3; k++) {
-            const spx = Math.round(hx + Math.cos(ang + k * 2.1) * 6);
-            const spy = Math.round(hy + Math.sin(ang + k * 2.1) * 6);
-            ctx.fillStyle = "#fef08a"; ctx.fillRect(spx, spy, 1, 3); ctx.fillRect(spx - 1, spy + 1, 3, 1);
-          }
+          const pulse = 0.55 + 0.45 * Math.sin(t * 0.004);
+          ctx.fillStyle = `rgba(254, 240, 138, ${pulse.toFixed(2)})`;
+          ctx.fillRect(hx, hy - 5, 1, 3);
+          ctx.fillRect(hx - 5, hy + 1, 3, 1);
+          ctx.fillRect(hx + 3, hy + 1, 3, 1);
         }
         for (const f of state.hook.caughtList) drawFishWithShiny(f, t);
       }

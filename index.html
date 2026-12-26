@@ -12,15 +12,30 @@
       color: #f8fafc;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      justify-content: center;
       min-height: 100vh;
-      padding: 8px;
+      padding: 10px;
+    }
+    .app-layout {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .main-col {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
+      min-width: 0;
     }
     .hud {
-      width: 100%;
-      max-width: 780px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -29,14 +44,13 @@
       background: #132238;
       border: 3px solid #38bdf8;
       padding: 8px 12px;
-      font-size: 13px;
+      font-size: 12px;
     }
     .hud strong { color: #fde047; }
     .hud .event-active { color: #4ade80; }
     .stage {
       position: relative;
       width: 100%;
-      max-width: 780px;
       border: 4px solid #38bdf8;
       background: #07192d;
       overflow: hidden;
@@ -50,8 +64,6 @@
       image-rendering: crisp-edges;
     }
     .shop {
-      width: 100%;
-      max-width: 780px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
@@ -71,8 +83,6 @@
     button:hover:not(:disabled) { background: #2563eb; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .touch-controls {
-      width: 100%;
-      max-width: 780px;
       display: flex;
       justify-content: space-between;
       gap: 8px;
@@ -84,8 +94,6 @@
       flex: 1;
     }
     .leaderboard {
-      width: 100%;
-      max-width: 780px;
       background: #132238;
       border: 3px solid #38bdf8;
       padding: 10px 12px;
@@ -96,32 +104,38 @@
     .leaderboard-head {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       justify-content: space-between;
     }
     .leaderboard-form {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 6px;
-      align-items: center;
     }
     .leaderboard-form input {
       background: #0b1320;
       color: #f8fafc;
       border: 2px solid #7dd3fc;
-      padding: 6px 8px;
-      width: 160px;
+      padding: 7px 8px;
+      width: 100%;
     }
-    .leaderboard-form button { text-align: center; }
-    .leaderboard-meta { font-size: 11px; color: #bae6fd; }
+    .leaderboard-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .leaderboard-actions button {
+      flex: 1;
+      text-align: center;
+    }
+    .leaderboard-meta { font-size: 11px; color: #bae6fd; line-height: 1.35; }
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
     }
     th, td {
-      padding: 5px 8px;
+      padding: 5px 6px;
       border-bottom: 1px solid rgba(125, 211, 252, 0.25);
       text-align: left;
     }
@@ -145,63 +159,72 @@
   </style>
 </head>
 <body>
-  <div class="hud">
-    <div>MONEDAS: <strong id="coins">0</strong></div>
-    <div>RÉCORD: <strong id="bestScore">0</strong></div>
-    <div>PECES: <strong id="caught">0</strong></div>
-    <div>SEDAL: <strong id="lineCap">0/1</strong></div>
-    <div>EMBARCACIÓN: <strong id="boatLabel">Bote</strong></div>
-    <div>EVENTO: <strong id="eventLabel">Normal</strong></div>
-  </div>
-
-  <div class="stage">
-    <canvas id="game" width="320" height="220"></canvas>
-    <div id="toast" class="toast"></div>
-  </div>
-
-  <div class="shop">
-    <button id="upSpeed"></button>
-    <button id="upHook"></button>
-    <button id="upDepth"></button>
-    <button id="upValue"></button>
-    <button id="upBoat"></button>
-  </div>
-
-  <div class="touch-controls">
-    <button id="btnLeft" type="button">◄ IZQ</button>
-    <button id="btnCast" type="button">ANZUELO</button>
-    <button id="btnRight" type="button">DER ►</button>
-  </div>
-
-  <section class="leaderboard">
-    <div class="leaderboard-head">
-      <strong>RANKING MUNDIAL</strong>
+  <div class="app-layout">
+    <aside class="leaderboard">
+      <div class="leaderboard-head">
+        <strong>RANKING MUNDIAL</strong>
+        <button id="musicBtn" type="button">♪ Música: OFF</button>
+      </div>
       <div class="leaderboard-form">
-        <input id="playerName" type="text" maxlength="16" placeholder="Tu apodo" />
-        <button id="submitScoreBtn" type="button">Guardar score</button>
-        <button id="refreshBoardBtn" type="button">Actualizar</button>
+        <input id="playerName" type="text" maxlength="16" placeholder="Escribe tu apodo..." />
+        <div class="leaderboard-actions">
+          <button id="submitScoreBtn" type="button">Guardar score</button>
+          <button id="refreshBoardBtn" type="button">Actualizar</button>
+        </div>
+      </div>
+      <div id="boardStatus" class="leaderboard-meta">
+        Solo se registra cuando tú aprietas "Guardar score".
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Jugador</th>
+            <th>Score</th>
+            <th>Peces</th>
+          </tr>
+        </thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </aside>
+
+    <div class="main-col">
+      <div class="hud">
+        <div>MONEDAS: <strong id="coins">0</strong></div>
+        <div>RÉCORD: <strong id="bestScore">0</strong></div>
+        <div>PECES: <strong id="caught">0</strong></div>
+        <div>SEDAL: <strong id="lineCap">0/1</strong></div>
+        <div>EMBARCACIÓN: <strong id="boatLabel">Bote</strong></div>
+        <div>EVENTO: <strong id="eventLabel">Normal</strong></div>
+      </div>
+
+      <div class="stage">
+        <canvas id="game" width="320" height="220"></canvas>
+        <div id="toast" class="toast"></div>
+      </div>
+
+      <div class="shop">
+        <button id="upSpeed"></button>
+        <button id="upHook"></button>
+        <button id="upDepth"></button>
+        <button id="upValue"></button>
+        <button id="upBoat"></button>
+      </div>
+
+      <div class="touch-controls">
+        <button id="btnLeft" type="button">◄ IZQ</button>
+        <button id="btnCast" type="button">ANZUELO</button>
+        <button id="btnRight" type="button">DER ►</button>
       </div>
     </div>
-    <div id="boardStatus" class="leaderboard-meta">Modo local activo (conecta GLOBAL_SCORE_ENDPOINT para ranking global real).</div>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Jugador</th>
-          <th>Mejor score</th>
-          <th>Peces</th>
-        </tr>
-      </thead>
-      <tbody id="boardBody"></tbody>
-    </table>
-  </section>
+  </div>
 
   <script>
-    // Opcional: pega aquí la URL de tu API/Edge Function (ej. Supabase/Cloudflare Worker)
-    // Debe aceptar GET (devuelve [{ name, score, caught }]) y POST ({ name, score, caught }).
+    // Opcional: URL de tu backend global (GET -> [{ name, score, caught }], POST -> { name, score, caught })
     const GLOBAL_SCORE_ENDPOINT = "";
 
-    const STORAGE_KEY = "pesca_pixel_msp_v1";
+    const STORAGE_KEY = "pesca_pixel_msp_v2";
+    const LEGACY_BOARD_KEY = "pesca_pixel_msp_v1_board";
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
@@ -214,7 +237,6 @@
       { name: "Barco", price: 220 }
     ];
 
-    // Embarcaciones detalladas con quilla/casco bien asentado en el agua
     const BOAT_SPRITES = [
       {
         palette: {
@@ -325,7 +347,7 @@
       valueLvl: 1,
       boatIdx: 0,
       boatX: 145,
-      playerName: "Pescador",
+      playerName: "",
       hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
       keys: {},
       fish: [],
@@ -334,14 +356,94 @@
       event: { active: false, timerMs: 0, cooldownMs: 16000 }
     };
 
+    // --- Música arcade (Web Audio API, sin archivos externos) ---
+    const arcadeAudio = {
+      ctx: null,
+      enabled: false,
+      timer: null,
+      step: 0,
+      notes: [392, 440, 523.25, 659.25, 587.33, 523.25, 440, 392, 329.63, 392, 493.88, 587.33, 523.25, 493.88, 440, 392],
+      ensure() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      toggle() {
+        this.ensure();
+        this.enabled = !this.enabled;
+        const btn = document.getElementById("musicBtn");
+        btn.textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
+        if (this.enabled) {
+          this.startLoop();
+        } else {
+          this.stopLoop();
+        }
+      },
+      startLoop() {
+        this.stopLoop();
+        this.timer = setInterval(() => {
+          if (!this.enabled || !this.ctx) return;
+          const freq = this.notes[this.step % this.notes.length];
+          this.step++;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.025, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }, 210);
+      },
+      stopLoop() {
+        if (this.timer) {
+          clearInterval(this.timer);
+          this.timer = null;
+        }
+      },
+      sfx(freq, dur = 0.08) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      }
+    };
+
     function loadLocalSave() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (typeof data.bestScore === "number") state.bestScore = data.bestScore;
-        if (typeof data.playerName === "string" && data.playerName.trim()) {
-          state.playerName = data.playerName.trim().slice(0, 16);
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (typeof data.bestScore === "number") state.bestScore = data.bestScore;
+          if (typeof data.playerName === "string") state.playerName = data.playerName.slice(0, 16);
+        }
+        // Limpia el registro automático antiguo de "Pescador" si existía
+        const legacy = JSON.parse(localStorage.getItem(LEGACY_BOARD_KEY) || "[]");
+        if (Array.isArray(legacy) && legacy.length) {
+          const currentBoard = getLocalBoard();
+          for (const item of legacy) {
+            if (item && item.name && item.name.toLowerCase() !== "pescador") {
+              upsertLocalBoard(item);
+            }
+          }
+          if (currentBoard.length === 0 && legacy.every(x => x.name && x.name.toLowerCase() === "pescador")) {
+            localStorage.removeItem(LEGACY_BOARD_KEY);
+          }
         }
       } catch (_) {}
     }
@@ -382,7 +484,7 @@
     function renderBoard(entries) {
       const tbody = document.getElementById("boardBody");
       if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="4">Aún no hay puntuaciones registradas.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4">Aún no hay puntuaciones guardadas.</td></tr>';
         return;
       }
       tbody.innerHTML = entries.slice(0, 10).map((e, i) => `
@@ -403,7 +505,7 @@
       const statusEl = document.getElementById("boardStatus");
       if (!GLOBAL_SCORE_ENDPOINT) {
         renderBoard(getLocalBoard());
-        statusEl.textContent = "Ranking local en este navegador (sin backend global configurado).";
+        statusEl.textContent = "Ranking local (sin backend global). Solo guarda al pulsar Guardar score.";
         return;
       }
       try {
@@ -420,16 +522,23 @@
 
     async function submitScore() {
       const input = document.getElementById("playerName");
-      const name = (input.value || state.playerName || "Pescador").trim().slice(0, 16) || "Pescador";
+      const name = (input.value || "").trim().slice(0, 16);
+      if (!name) {
+        showToast("Escribe tu apodo antes de guardar");
+        input.focus();
+        return;
+      }
       state.playerName = name;
       saveLocalSave();
 
-      const entry = { name, score: state.bestScore, caught: state.caught };
+      const scoreToSave = Math.max(state.bestScore, state.coins);
+      const entry = { name, score: scoreToSave, caught: state.caught };
       const localTop = upsertLocalBoard(entry);
       renderBoard(localTop);
+      arcadeAudio.sfx(784, 0.12);
 
       if (!GLOBAL_SCORE_ENDPOINT) {
-        showToast("Guardado en ranking local");
+        showToast(`Guardado como ${name}`);
         return;
       }
       try {
@@ -439,7 +548,7 @@
           body: JSON.stringify(entry)
         });
         await fetchBoard();
-        showToast("¡Score enviado al ranking mundial!");
+        showToast(`¡Score de ${name} enviado!`);
       } catch (_) {
         showToast("Guardado local (error de red)");
       }
@@ -449,8 +558,6 @@
       if (state.coins > state.bestScore) {
         state.bestScore = state.coins;
         saveLocalSave();
-        upsertLocalBoard({ name: state.playerName, score: state.bestScore, caught: state.caught });
-        renderBoard(getLocalBoard());
       }
     }
 
@@ -490,11 +597,11 @@
     function spawnBgShip() {
       const dir = Math.random() < 0.5 ? 1 : -1;
       state.bgShips.push({
-        x: dir === 1 ? -28 : canvas.width + 28,
+        x: dir === 1 ? -34 : canvas.width + 34,
         y: WATER_Y,
         dir,
         kind: Math.random() < 0.5 ? "sail" : "cargo",
-        speed: 0.18 + Math.random() * 0.12
+        speed: 0.18 + Math.random() * 0.11
       });
     }
 
@@ -511,10 +618,12 @@
       });
     }
     spawnBgShip();
-    state.bgShips[0].x = 65;
+    state.bgShips[0].x = 70;
 
     function startCast() {
       if (state.hook.state === "idle") {
+        arcadeAudio.ensure();
+        arcadeAudio.sfx(330, 0.06);
         state.hook.state = "dropping";
         state.hook.caughtList = [];
         state.hook.x = state.boatX + 12;
@@ -597,6 +706,7 @@
       }
     };
 
+    document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle();
     document.getElementById("submitScoreBtn").onclick = submitScore;
     document.getElementById("refreshBoardBtn").onclick = fetchBoard;
 
@@ -681,6 +791,7 @@
             state.hook.caughtList.push(f);
             state.fish.splice(i, 1);
             state.hook.state = "reeling";
+            arcadeAudio.sfx(523, 0.07);
             updateShopUI();
             break;
           }
@@ -696,6 +807,7 @@
             if (hitsHook(f, state.hook.x, state.hook.y)) {
               state.hook.caughtList.push(f);
               state.fish.splice(i, 1);
+              arcadeAudio.sfx(587, 0.07);
               updateShopUI();
               if (state.hook.caughtList.length >= cap) break;
             }
@@ -718,6 +830,7 @@
             state.coins += totalGain;
             state.caught += list.length;
             syncBestScore();
+            arcadeAudio.sfx(gotShiny ? 987 : 659, 0.12);
             showToast(gotShiny ? `¡SHINY! +${totalGain}m (${names.join(" + ")})` : `+${totalGain}m (${names.join(" + ")})`);
           }
           state.hook.caughtList = [];
@@ -743,7 +856,7 @@
       }
 
       for (const s of state.bgShips) s.x += s.dir * s.speed;
-      state.bgShips = state.bgShips.filter(s => s.x > -44 && s.x < canvas.width + 44);
+      state.bgShips = state.bgShips.filter(s => s.x > -48 && s.x < canvas.width + 48);
       if (state.bgShips.length < 2 && Math.random() < 0.0035) spawnBgShip();
     }
 
@@ -763,20 +876,17 @@
 
     function drawLighthouseAndIsland(t) {
       const baseX = 250;
-      const waterLine = WATER_Y + 2; // Hundido en el agua para no flotar
+      const waterLine = WATER_Y + 2;
 
-      // Base rocosa pegada al mar
       ctx.fillStyle = "#57534e";
       ctx.fillRect(baseX, waterLine - 3, 46, 7);
       ctx.fillStyle = "#78716c";
       ctx.fillRect(baseX + 4, waterLine - 5, 38, 3);
-      // Césped de la isla
       ctx.fillStyle = "#15803d";
       ctx.fillRect(baseX + 7, waterLine - 7, 32, 3);
       ctx.fillStyle = "#22c55e";
       ctx.fillRect(baseX + 10, waterLine - 8, 24, 2);
 
-      // Torre cónica escalonada del faro
       const towerX = baseX + 20;
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(towerX, waterLine - 13, 12, 6);
@@ -787,14 +897,12 @@
       ctx.fillStyle = "#ef4444";
       ctx.fillRect(towerX + 3, waterLine - 24, 6, 3);
 
-      // Linterna y techo
       ctx.fillStyle = "#fef08a";
       ctx.fillRect(towerX + 4, waterLine - 27, 4, 3);
       ctx.fillStyle = "#991b1b";
       ctx.fillRect(towerX + 3, waterLine - 29, 6, 2);
       ctx.fillRect(towerX + 5, waterLine - 31, 2, 2);
 
-      // Haz de luz suave barriendo hacia la izquierda
       const sweep = Math.sin(t * 0.0022);
       if (sweep > -0.3) {
         const alpha = 0.08 + Math.max(0, sweep) * 0.16;
@@ -810,44 +918,53 @@
     function drawBgShips() {
       for (const s of state.bgShips) {
         const x = Math.round(s.x);
-        const y = WATER_Y + 1; // Quilla metida en el agua
+        const y = WATER_Y + 1;
 
-        // Estela blanca detrás
-        ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
-        if (s.dir === 1) ctx.fillRect(x - 8, y + 1, 8, 1);
-        else ctx.fillRect(x + 18, y + 1, 8, 1);
-
-        // Casco curvo
-        ctx.fillStyle = "#334155";
-        ctx.fillRect(x + 1, y - 2, 16, 3);
-        ctx.fillRect(x + 3, y + 1, 12, 2);
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(x + 2, y - 2, 14, 1);
+        // Estela de espuma trasera
+        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+        if (s.dir === 1) ctx.fillRect(x - 10, y + 1, 10, 2);
+        else ctx.fillRect(x + 20, y + 1, 10, 2);
 
         if (s.kind === "sail") {
+          // Velero lejano con vela triangular bien definida
           ctx.fillStyle = "#78350f";
-          ctx.fillRect(x + 8, y - 11, 1, 9);
-          ctx.fillStyle = "#fffbeb";
-          ctx.fillRect(x + 9, y - 10, 5, 6);
-          ctx.fillRect(x + 9, y - 12, 3, 2);
-        } else {
+          ctx.fillRect(x + 9, y - 14, 2, 13);
           ctx.fillStyle = "#f8fafc";
-          ctx.fillRect(x + 4, y - 6, 7, 4);
+          ctx.fillRect(x + 11, y - 13, 2, 10);
+          ctx.fillRect(x + 13, y - 11, 2, 8);
+          ctx.fillRect(x + 15, y - 8, 2, 5);
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(x + 6, y - 10, 3, 7);
+          // Casco
+          ctx.fillStyle = "#92400e";
+          ctx.fillRect(x + 2, y - 2, 17, 3);
+          ctx.fillRect(x + 4, y + 1, 13, 2);
+        } else {
+          // Barco mercante/pesquero lejano con puente y chimenea
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(x + 5, y - 7, 8, 4);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(x + 6, y - 6, 6, 2);
           ctx.fillStyle = "#ef4444";
-          ctx.fillRect(x + 11, y - 5, 3, 3);
+          ctx.fillRect(x + 10, y - 10, 3, 3);
+          // Casco
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(x + 1, y - 3, 19, 3);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(x + 2, y - 3, 17, 1);
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(x + 3, y, 15, 3);
         }
       }
     }
 
     function drawScenery(t) {
-      // Cielo celeste
       const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
       sky.addColorStop(0, "#7dd3fc");
       sky.addColorStop(1, "#e0f2fe");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, WATER_Y);
 
-      // Nubes
       ctx.fillStyle = "#f8fafc";
       const cloudShift = Math.floor(t * 0.0035) % (canvas.width + 60);
       for (let i = 0; i < 3; i++) {
@@ -860,7 +977,6 @@
       drawLighthouseAndIsland(t);
       drawBgShips();
 
-      // Mar celeste con textura orgánica (sin bloques saltando)
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
       sea.addColorStop(0, "#67e8f9");
       sea.addColorStop(0.18, "#38bdf8");
@@ -869,7 +985,6 @@
       ctx.fillStyle = sea;
       ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
-      // Ondas suaves en capas (curvas pixeladas cortas, no rectángulos duros)
       const shift = t * 0.0016;
       for (let row = 0; row < 4; row++) {
         const yBase = WATER_Y + 11 + row * 28;
@@ -881,13 +996,11 @@
         }
       }
 
-      // Burbujas subiendo en el agua
       for (const b of state.bubbles) {
         ctx.fillStyle = "rgba(240, 249, 255, 0.38)";
         ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r);
       }
 
-      // Espuma blanca/celeste en la superficie
       const foamShift = Math.floor(t * 0.01);
       for (let x = 0; x < canvas.width; x += 2) {
         const w = Math.sin((x + foamShift) * 0.14);
@@ -910,7 +1023,7 @@
     function drawBoat() {
       const sp = BOAT_SPRITES[state.boatIdx];
       const x = Math.round(state.boatX);
-      const y = WATER_Y - sp.rows.length + 3; // Quilla metida en la espuma
+      const y = WATER_Y - sp.rows.length + 3;
       drawSprite(sp, x, y, false);
     }
 

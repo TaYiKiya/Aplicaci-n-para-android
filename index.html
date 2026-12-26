@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Pesca Pixel - MSP · V.3.9</title>
+  <title>Pesca Pixel - MSP · V.4.0</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -199,7 +199,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.3.9</span>
+          <span class="ver-badge">V.4.0</span>
         </div>
         <div>MONEDAS: <strong id="coins">0</strong></div>
         <div>RÉCORD: <strong id="bestScore">0</strong></div>
@@ -289,15 +289,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.3.9";
+    const GAME_VERSION = "V.4.0";
     const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v39";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v38", "pesca_pixel_msp_v37", "pesca_pixel_msp_v36", "pesca_pixel_msp_v35", "pesca_pixel_msp_v34", "pesca_pixel_msp_v33", "pesca_pixel_msp_v32", "pesca_pixel_msp_v31", "pesca_pixel_msp_v30", "pesca_pixel_msp_v29"];
+    const STORAGE_KEY = "pesca_pixel_msp_v40";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v39", "pesca_pixel_msp_v38", "pesca_pixel_msp_v37", "pesca_pixel_msp_v36", "pesca_pixel_msp_v35", "pesca_pixel_msp_v34", "pesca_pixel_msp_v33", "pesca_pixel_msp_v32", "pesca_pixel_msp_v31", "pesca_pixel_msp_v30", "pesca_pixel_msp_v29"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -316,25 +316,25 @@
       gold: { name: "Dorado", line: "#fde047", hook: "#facc15", glow: "rgba(253,224,71,0.26)", sparkles: true }
     };
 
-    // Siluetas marcadamente distintas por mapa y nivel
+    // Embarcaciones rediseñadas y con más detalle por mapa y nivel
     const BOAT_SPRITES = {
       ocean: [
-        { palette: { ".": null, "d": "#78350f", "m": "#b45309", "l": "#d97706", "k": "#451a03", "o": "#f59e0b" }, rows: ["....................", "....................", "......o......o......", "......m......m......", ".....kmk....kmk.....", ".ll..mmmmmmmmmmmm..ll.", "..kddddddddddddddk..", "...kllllllllllllk...", "....kkkkkkkkkkkk...."] },
-        { palette: { ".": null, "r": "#ef4444", "w": "#f8fafc", "c": "#cbd5e1", "m": "#92400e", "k": "#292524" }, rows: ["..........rr........", ".........www........", "........wwwww.......", ".......ccwwwww......", "......cccwwwwww.....", ".....ccccwwwwwww....", "....kmmmmmmmmmmmk...", "...kmmmmmmmmmmmmmk..", "....kkkkkkkkkkkkk..."] },
-        { palette: { ".": null, "y": "#fde047", "d": "#334155", "m": "#64748b", "w": "#f8fafc", "k": "#0f172a", "r": "#ef4444" }, rows: [".....yy......yy.....", ".....dd......dd.....", "....wwww....wwww....", "...wwwdd....wwwrr...", "..kmmmmmmmmmmmmmmk..", ".kddddddddddddddddk.", "..kmmmmmmmmmmmmmmk..", "...kkkkkkkkkkkkkkk.."] },
-        { palette: { ".": null, "y": "#fde047", "g": "#ca8a04", "d": "#78350f", "w": "#fef9c3", "k": "#451a03", "r": "#dc2626" }, rows: ["....yy...yy...yy....", "...www..www..www....", "..wwww..www..wwww...", ".kggggggggggggggggk.", ".kddddddddddddddddk.", "..kyyyyyyyyyyyyyyyk.", "...kdddddddddddddk..", "....kkkkkkkkkkkkk..."] }
+        { palette: { ".": null, "d": "#78350f", "m": "#b45309", "l": "#d97706", "y": "#fbbf24", "k": "#451a03", "w": "#f8fafc" }, rows: ["........................", "........................", "........w...w...........", ".......d....d...........", "......kd...dk...........", ".l...mmmmmmmmmm...l.....", ".l.dmmmmlllmmmmmd.l.....", "..kddddddddddddddk......", "...kllllllllllllk.......", "....kkkkkkkkkkkk........"] },
+        { palette: { ".": null, "r": "#ef4444", "w": "#f8fafc", "c": "#cbd5e1", "m": "#92400e", "l": "#d97706", "k": "#292524", "y": "#fde047" }, rows: ["............rr..........", "...........wrr..........", "..........wwwww.........", "........cccwwwww........", ".......ccccwwwwww.......", "......cccccwwwwwww......", "....kmmmmmmmmmmmmmk.....", "...klllllyyyyylllllk....", "..kmmmmmmmmmmmmmmmmmk...", "...kkkkkkkkkkkkkkkkk...."] },
+        { palette: { ".": null, "y": "#fde047", "d": "#334155", "m": "#64748b", "c": "#94a3b8", "w": "#f8fafc", "k": "#0f172a", "r": "#ef4444" }, rows: ["......yy.......yy.......", "......dd.......dd.......", ".....wwww.....wwww......", "....wwwcc.....wwwrr.....", "...kmmmmmmmmmmmmmmmk....", "..kddddddccccccdddddk...", "..kmmmmmmrrrrrrmmmmmk...", "...kdddddddddddddddk....", "....kkkkkkkkkkkkkkk....."] },
+        { palette: { ".": null, "y": "#fde047", "g": "#ca8a04", "d": "#78350f", "w": "#fef9c3", "c": "#fde68a", "k": "#451a03", "r": "#dc2626" }, rows: ["...yy....yy....yy.......", "..www...wwww...www......", "..wwww..wwww..wwww......", ".wwccc..wwrr..wwccc.....", ".kgggggggggggggggggk....", ".kdddddyyyyyyydddddk....", "..kgggggggggggggggk.....", "...kdddddddddddddk......", "....kkkkkkkkkkkkk......."] }
       ],
       arctic: [
-        { palette: { ".": null, "o": "#f97316", "w": "#f8fafc", "c": "#7dd3fc", "n": "#0f172a" }, rows: ["...........oo.......", "..........www.......", "........ooiiiioo....", ".......nccccccccn...", "......nwwwwwwwwwwn..", ".......niiiiiiiiin..", "........nnnnnnnnn..."] },
-        { palette: { ".": null, "y": "#fde047", "c": "#38bdf8", "e": "#e0f2fe", "n": "#0f172a" }, rows: [".........yy.........", ".......ceeeec.......", "......nccccccn......", "....ccnnnnnnnncc....", "...nccccccccccccn...", "....nnnnnnnnnnnn...."] },
-        { palette: { ".": null, "r": "#ef4444", "w": "#f8fafc", "i": "#0369a1", "n": "#0f172a", "y": "#fde047" }, rows: ["......rr.....yy.....", ".....wwww...wwww....", "....niiiiiiiiiin....", "...nwwwwwwwwwwwwn...", "..niiiiiiiiiiiiiiin..", "...nnnnnnnnnnnnnnn.."] },
-        { palette: { ".": null, "y": "#fde047", "c": "#bae6fd", "i": "#0284c7", "n": "#020617", "o": "#fb923c" }, rows: ["....yy..yy..yy......", "...www..ww..www.....", "..niiiiiiiiiiiin....", ".nccccoooooooocccn..", ".niiiiiiiiiiiiiiiin.", "..nnnnnnnnnnnnnnnn.."] }
+        { palette: { ".": null, "o": "#f97316", "w": "#f8fafc", "c": "#7dd3fc", "i": "#0284c7", "n": "#0f172a", "y": "#fde047" }, rows: ["............oo..........", "...........wyyw.........", "..........wwwww.........", ".......oooiiiiiioo......", "......nccccccccccccn....", ".....nwwwwwwwwwwwwwwn...", "......niiiiiiiiiiiin....", ".......nnnnnnnnnnnn....."] },
+        { palette: { ".": null, "y": "#fde047", "c": "#38bdf8", "e": "#e0f2fe", "n": "#0f172a", "o": "#fb923c" }, rows: ["..........yy............", "........ceeeec..........", ".......ncooooocn........", ".....ccnnnnnnnnncc......", "...nccccccccccccccccn...", "...noooeeeeeeeeeoooon...", "....nnnnnnnnnnnnnnnn...."] },
+        { palette: { ".": null, "r": "#ef4444", "w": "#f8fafc", "i": "#0369a1", "c": "#7dd3fc", "n": "#0f172a", "y": "#fde047" }, rows: ["......rr......yy........", ".....wwww....wwww.......", "....niiiiiiiiiicin......", "...nwwwwwwwwwwwwwwn.....", "..niiiicccccccciiiin....", "..nrrrrwwwwwwwwrrrrn....", "...nnnnnnnnnnnnnnnn....."] },
+        { palette: { ".": null, "y": "#fde047", "c": "#bae6fd", "i": "#0284c7", "n": "#020617", "o": "#fb923c", "w": "#f8fafc" }, rows: ["....yy...yy...yy........", "...www..wwww..www.......", "..niiiiiiiiiiiiiiin.....", ".nccccoooooooooccccn....", ".nwwwwyyyyyyyywwwwwn....", ".niiiiiiiiiiiiiiiiin....", "..nnnnnnnnnnnnnnnnn....."] }
       ],
       reef: [
-        { palette: { ".": null, "y": "#fde047", "t": "#2dd4bf", "n": "#042f2e", "d": "#78350f" }, rows: ["..........yy........", ".........ttt........", "........ntttn.......", "....dd.ntttttn.dd...", "....ddnppppppndd....", ".....nnnnnnnnnn....."] },
-        { palette: { ".": null, "w": "#f8fafc", "t": "#14b8a6", "c": "#0e7490", "n": "#042f2e" }, rows: ["......ww....ww......", ".....tttt..tttt.....", "....ncccc..ccccn....", "...nttttttttttttn...", "....nnnnnnnnnnnn...."] },
-        { palette: { ".": null, "p": "#f472b6", "y": "#fde047", "t": "#2dd4bf", "n": "#042f2e" }, rows: ["........yy..........", "......pppppp........", ".....npttttpn.......", "....npppppppppn.....", ".....ntttttttn......", "......nnnnnnnn......"] },
-        { palette: { ".": null, "y": "#fde047", "p": "#ec4899", "t": "#5eead4", "c": "#0f766e", "n": "#042f2e" }, rows: [".....yy......yy.....", "....wwww....wwww....", "...nppppppppppppn...", "..nttttttttttttttn..", "...nyyyyyyyyyyyyn...", "....nnnnnnnnnnnn...."] }
+        { palette: { ".": null, "y": "#fde047", "t": "#2dd4bf", "c": "#0f766e", "n": "#042f2e", "d": "#78350f", "p": "#f472b6" }, rows: ["...........yy...........", "..........tttt..........", ".........nptttn.........", "....dd..nttttttn..dd....", "....ddnccppppppccndd....", ".....nnnnnnnnnnnnnn....."] },
+        { palette: { ".": null, "w": "#f8fafc", "t": "#14b8a6", "c": "#0e7490", "n": "#042f2e", "y": "#fde047" }, rows: ["......ww.....ww.........", ".....tttt...tttt........", "....ncccc...ccccn.......", "...nttttttyytttttn......", "...ncccccccccccccn......", "....nnnnnnnnnnnnn......."] },
+        { palette: { ".": null, "p": "#f472b6", "y": "#fde047", "t": "#2dd4bf", "c": "#0f766e", "n": "#042f2e", "w": "#f8fafc" }, rows: [".........yy.............", ".......pppppp...........", "......npwwwwpn..........", ".....npttttttpn.........", "....nppppppppppn........", ".....nccccccccn.........", "......nnnnnnnn.........."] },
+        { palette: { ".": null, "y": "#fde047", "p": "#ec4899", "t": "#5eead4", "c": "#0f766e", "n": "#042f2e", "w": "#f8fafc" }, rows: [".....yy......yy.........", "....wwww....wwww........", "...nppppw..wppppn.......", "..nttttttttttttttn......", "..nccccccccccccccn......", "...nyyyyyyyyyyyyn.......", "....nnnnnnnnnnnn........"] }
       ]
     };
 
@@ -762,7 +762,7 @@
         { id: "upHook", lvl: state.hookLvl, max: MAX_HOOK_LVL, cost: getUpgradeCost(95, state.hookLvl), label: (c) => `Sedal Nv.${state.hookLvl}/${MAX_HOOK_LVL} · máx ${hookCapacity()} (${c}m)`, maxTxt: `Sedal MAX · ${hookCapacity()} peces` },
         { id: "upDepth", lvl: state.depthLvl, max: MAX_DEPTH_LVL, cost: getUpgradeCost(85, state.depthLvl), label: (c) => `Profundidad Nv.${state.depthLvl}/${MAX_DEPTH_LVL} (${c}m)`, maxTxt: `Profundidad MAX (Nv.${MAX_DEPTH_LVL})` },
         { id: "upValue", lvl: state.valueLvl, max: MAX_VALUE_LVL, cost: getUpgradeCost(115, state.valueLvl), label: (c) => `Valor Nv.${state.valueLvl}/${MAX_VALUE_LVL} (${c}m)`, maxTxt: `Valor MAX (Nv.${MAX_VALUE_LVL})` },
-        { id: "upMagnet", lvl: state.magnetLvl, max: MAX_MAGNET_LVL, cost: getUpgradeCost(110, state.magnetLvl), label: (c) => `Ecosonda Nv.${state.magnetLvl}/${MAX_MAGNET_LVL} · +${state.magnetLvl * 2.2}px (${c}m)`, maxTxt: `Ecosonda MAX · +${(MAX_MAGNET_LVL * 2.2).toFixed(1)}px` },
+        { id: "upMagnet", lvl: state.magnetLvl, max: MAX_MAGNET_LVL, cost: getUpgradeCost(110, state.magnetLvl), label: (c) => `Ecosonda Nv.${state.magnetLvl}/${MAX_MAGNET_LVL} · +${(state.magnetLvl * 2.2).toFixed(1)}px (${c}m)`, maxTxt: `Ecosonda MAX · +${(MAX_MAGNET_LVL * 2.2).toFixed(1)}px` },
         { id: "upLure", lvl: state.lureLvl, max: MAX_LURE_LVL, cost: getUpgradeCost(125, state.lureLvl), label: (c) => `Anzuelo XL Nv.${state.lureLvl}/${MAX_LURE_LVL} · +${state.lureLvl * 18}% XL (${c}m)`, maxTxt: `Anzuelo XL MAX · +${MAX_LURE_LVL * 18}% XL` }
       ];
       for (const u of upgrades) {
@@ -923,7 +923,10 @@
         if (state.hook.state === "dropping") for (let i = state.fish.length - 1; i >= 0; i--) { const f = state.fish[i]; if (hitsHook(f, state.hook.x, state.hook.y)) { state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180; arcadeAudio.sfx(523, 0.07); updateShopUI(); break; } }
         if (state.hook.y >= maxDepthY()) state.hook.state = "reeling";
       } else if (state.hook.state === "reeling") {
-        const xlPenalty = state.hook.caughtList.some(f => f.scale > 1) ? Math.max(0.65, 1 - 0.18 * (state.lureLvl - 1) * 0.35) : 1;
+        const bigCount = state.hook.caughtList.filter(f => f.scale > 1).length;
+        const basePenalty = bigCount > 0 ? Math.max(0.42, 0.56 - (bigCount - 1) * 0.07) : 1;
+        const lureMitigation = bigCount > 0 ? (state.lureLvl - 1) * 0.08 : 0;
+        const xlPenalty = Math.min(0.92, basePenalty + lureMitigation);
         state.hook.x = hookAnchorX; state.hook.y -= hookReelSpeed() * xlPenalty;
         if (state.hook.caughtList.length < cap) for (let i = state.fish.length - 1; i >= 0; i--) { const f = state.fish[i]; if (hitsHook(f, state.hook.x, state.hook.y)) { state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180; arcadeAudio.sfx(587, 0.07); updateShopUI(); if (state.hook.caughtList.length >= cap) break; } }
         syncCaughtPositions();

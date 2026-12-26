@@ -284,18 +284,9 @@
     const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
 
-    const MAX_SPEED_LVL = 5;
-    const MAX_HOOK_LVL = 5;
-    const MAX_DEPTH_LVL = 7;
-    const MAX_VALUE_LVL = 10;
-    const MAX_MAGNET_LVL = 4;
-    const MAX_LURE_LVL = 4;
-    const MAX_RELIC_COUNT = 5;
-    const DAY_CYCLE_MS = 6 * 60 * 1000;
-
-    const WEATHER_DURATION_MS = 50000;
-    const WEATHER_COOLDOWN_MS = 38000;
-
+    const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
+    const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
+    const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
     const STORAGE_KEY = "pesca_pixel_msp_v30";
     const LEGACY_KEYS = ["pesca_pixel_msp_v29"];
 
@@ -304,13 +295,7 @@
     ctx.imageSmoothingEnabled = false;
 
     const WATER_Y = 64;
-    const BOATS = [
-      { name: "Bote", price: 0 },
-      { name: "Lancha", price: 45 },
-      { name: "Velero", price: 110 },
-      { name: "Barco", price: 220 }
-    ];
-
+    const BOATS = [{ name: "Bote", price: 0 }, { name: "Lancha", price: 45 }, { name: "Velero", price: 110 }, { name: "Barco", price: 220 }];
     const BAIT_SKINS = {
       classic: { name: "Clásico", line: "#f8fafc", hook: "#ffffff", glow: null, sparkles: false },
       cyan: { name: "Cian", line: "#67e8f9", hook: "#22d3ee", glow: "rgba(103,232,249,0.28)", sparkles: false },
@@ -405,19 +390,15 @@
     }
 
     function createFloorPlants() {
-      return Array.from({ length: 11 }, (_, i) => ({
-        x: 18 + i * 28 + ((i % 3) - 1) * 3, h: 15 + (i % 4) * 4, segs: 4, phase: i * 0.72, impulse: 0
-      }));
+      return Array.from({ length: 11 }, (_, i) => ({ x: 18 + i * 28 + ((i % 3) - 1) * 3, h: 15 + (i % 4) * 4, segs: 4, phase: i * 0.72, impulse: 0 }));
     }
 
     const state = {
-      map: "ocean", baitSkin: "classic", timeMode: "cycle",
-      musicVol: 0.65, ambVol: 0.70,
+      map: "ocean", baitSkin: "classic", timeMode: "cycle", musicVol: 0.65, ambVol: 0.70,
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
       speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, magnetLvl: 1, lureLvl: 1, boatIdx: 0,
-      boatX: 145, prevBoatX: 145,
-      playerName: OWNER_CANONICAL, dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
+      boatX: 145, prevBoatX: 145, playerName: OWNER_CANONICAL, dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
       questsByMap: { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() },
       shakeTimerMs: 0, hitFlashMs: 0, catchFlashMs: 0, manualPause: false,
       hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
@@ -449,44 +430,21 @@
         { x: 162, y: 249, color: "#fde047" },
         { x: 236, y: 248, color: "#f472b6" }
       ],
-      frozenBubbles: [
-        { x: 48, y: 218, r: 2 }, { x: 86, y: 212, r: 1 }, { x: 164, y: 226, r: 2 },
-        { x: 248, y: 216, r: 2 }, { x: 288, y: 224, r: 1 }
-      ],
-      seagulls: [
-        { x: 42, y: 22, dir: 1, speed: 0.21, phase: 0 },
-        { x: 192, y: 29, dir: -1, speed: 0.17, phase: 2.1 }
-      ],
+      frozenBubbles: [{ x: 48, y: 218, r: 2 }, { x: 86, y: 212, r: 1 }, { x: 164, y: 226, r: 2 }, { x: 248, y: 216, r: 2 }, { x: 288, y: 224, r: 1 }],
+      seagulls: [{ x: 42, y: 22, dir: 1, speed: 0.21, phase: 0 }, { x: 192, y: 29, dir: -1, speed: 0.17, phase: 2.1 }],
       dolphin: { active: false, x: -30, y: WATER_Y, dir: 1, t: 0, cooldownMs: 12500, splashedIn: false, splashedOut: false },
       orcaShadow: { x: 24, y: 112, dir: 1, speed: 0.17 },
-      arcticBgFauna: [
-        { x: 64, y: 94, dir: 1, speed: 0.14, kind: "fish" },
-        { x: 218, y: 158, dir: -1, speed: 0.12, kind: "seal" }
-      ],
+      arcticBgFauna: [{ x: 64, y: 94, dir: 1, speed: 0.14, kind: "fish" }, { x: 218, y: 158, dir: -1, speed: 0.12, kind: "seal" }],
       reefTurtle: { x: 24, y: 126, dir: 1, speed: 0.14, phase: 0 },
-      reefSilhouettes: [
-        { x: 55, y: 98, dir: 1, speed: 0.18 },
-        { x: 196, y: 168, dir: -1, speed: 0.13 },
-        { x: 120, y: 132, dir: 1, speed: 0.22 }
-      ],
-      clouds: [
-        { x: 10, y: 8, w: 62, h: 13, speed: 0.09 },
-        { x: 96, y: 15, w: 78, h: 14, speed: 0.07 },
-        { x: 196, y: 7, w: 66, h: 12, speed: 0.10 },
-        { x: 268, y: 16, w: 56, h: 11, speed: 0.08 }
-      ],
-      cloudAlpha: 0, weatherIntensity: 0,
-      lightning: { flash: 0, timerMs: 8500, x: 130, y0: 20, segments: [], branch: [] },
-      dayPhaseMs: 0, event: { active: false, timerMs: 0, cooldownMs: 38000 },
-      weather: { active: false, timerMs: 0, cooldownMs: 18000 },
-      schoolCooldownMs: 15000, schoolCounter: 0,
-      lastBoardSyncAt: Date.now(),
-      pausedByTab: false
+      reefSilhouettes: [{ x: 55, y: 98, dir: 1, speed: 0.18 }, { x: 196, y: 168, dir: -1, speed: 0.13 }, { x: 120, y: 132, dir: 1, speed: 0.22 }],
+      clouds: [{ x: 10, y: 8, w: 62, h: 13, speed: 0.09 }, { x: 96, y: 15, w: 78, h: 14, speed: 0.07 }, { x: 196, y: 7, w: 66, h: 12, speed: 0.10 }, { x: 268, y: 16, w: 56, h: 11, speed: 0.08 }],
+      cloudAlpha: 0, weatherIntensity: 0, lightning: { flash: 0, timerMs: 8500, x: 130, y0: 20, segments: [], branch: [] },
+      dayPhaseMs: 0, event: { active: false, timerMs: 0, cooldownMs: 38000 }, weather: { active: false, timerMs: 0, cooldownMs: 18000 },
+      schoolCooldownMs: 15000, schoolCounter: 0, lastBoardSyncAt: Date.now(), pausedByTab: false
     };
 
     const arcadeAudio = {
-      ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0,
-      ambGain: null, ambFilter: null, ambLfoGain: null,
+      ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0, ambGain: null, ambFilter: null, ambLfoGain: null,
       tracks: [
         { name: "Cardumen", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25, 0, 440, 523.25, 587.33, 659.25] },
         { name: "Cardumen Coral", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [587.33, 659.25, 783.99, 0, 880, 783.99, 659.25, 523.25, 587.33, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 440] },
@@ -496,75 +454,53 @@
       ],
       ensure() {
         try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
-          }
+          if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
           if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
           if (this.ctx && !this.ambGain) this.setupAmbient();
         } catch (_) {}
       },
       setupAmbient() {
-        const bufferSize = this.ctx.sampleRate * 3;
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
+        const bufferSize = this.ctx.sampleRate * 3, buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate), data = buffer.getChannelData(0);
         let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
         for (let i = 0; i < bufferSize; i++) {
           const white = Math.random() * 2 - 1;
-          b0 = 0.99886 * b0 + white * 0.0555179; b1 = 0.99332 * b1 + white * 0.0750759;
-          b2 = 0.96900 * b2 + white * 0.1538520; b3 = 0.86650 * b3 + white * 0.3104856;
-          b4 = 0.55000 * b4 + white * 0.5329522; b5 = -0.7616 * b5 - white * 0.0168980;
-          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035;
-          b6 = white * 0.115926;
+          b0 = 0.99886 * b0 + white * 0.0555179; b1 = 0.99332 * b1 + white * 0.0750759; b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856; b4 = 0.55000 * b4 + white * 0.5329522; b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035; b6 = white * 0.115926;
         }
         const src = this.ctx.createBufferSource(); src.buffer = buffer; src.loop = true;
         const filter = this.ctx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = 340; filter.Q.value = 0.65;
         const lfo = this.ctx.createOscillator(); lfo.type = "sine"; lfo.frequency.value = 0.14;
         const lfoGain = this.ctx.createGain(); lfoGain.gain.value = 0.008; lfo.connect(lfoGain);
         const gain = this.ctx.createGain(); gain.gain.value = 0; lfoGain.connect(gain.gain);
-        src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-        src.start(); lfo.start();
+        src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination); src.start(); lfo.start();
         this.ambFilter = filter; this.ambGain = gain; this.ambLfoGain = lfoGain;
       },
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
         const active = this.enabled && !state.pausedByTab && !state.manualPause;
-        const targetGain = (active ? (0.016 + intensity * 0.026) : 0) * state.ambVol;
-        const targetFreq = mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380);
-        this.ambGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.25);
+        this.ambGain.gain.setTargetAtTime((active ? (0.016 + intensity * 0.026) : 0) * state.ambVol, this.ctx.currentTime, 0.25);
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * state.ambVol : 0, this.ctx.currentTime, 0.25);
-        this.ambFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.25);
+        this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.25);
       },
       thunder() {
         if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
         osc.type = "sine"; osc.frequency.setValueAtTime(72, now); osc.frequency.exponentialRampToValueAtTime(26, now + 0.6);
         gain.gain.setValueAtTime(0.065 * Math.max(0.15, state.ambVol), now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
         osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.68);
       },
-      updateLabel() {
-        document.getElementById("musicBtn").textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
-        document.getElementById("trackBtn").textContent = `Pista: ${this.tracks[this.trackIdx].name}`;
-      },
-      toggle() {
-        this.ensure(); this.enabled = !this.enabled; this.updateLabel();
-        if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
-        else { this.stopLoop(); this.updateAmbient(0, state.map); }
-      },
+      updateLabel() { document.getElementById("musicBtn").textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF"; document.getElementById("trackBtn").textContent = `Pista: ${this.tracks[this.trackIdx].name}`; },
+      toggle() { this.ensure(); this.enabled = !this.enabled; this.updateLabel(); if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); } else { this.stopLoop(); this.updateAmbient(0, state.map); } },
       cycleTrack(announce = true) { this.trackIdx = (this.trackIdx + 1) % this.tracks.length; this.step = 0; this.updateLabel(); if (this.enabled) this.startLoop(); if (announce) showToast(`Ritmo: ${this.tracks[this.trackIdx].name}`); },
       startLoop() {
-        this.stopLoop();
-        const track = this.tracks[this.trackIdx];
-        const maxSteps = track.notes.length * track.repeatCycles;
+        this.stopLoop(); const track = this.tracks[this.trackIdx], maxSteps = track.notes.length * track.repeatCycles;
         this.timer = setInterval(() => {
           if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx) return;
-          const freq = track.notes[this.step % track.notes.length];
-          this.step++;
+          const freq = track.notes[this.step % track.notes.length]; this.step++;
           if (this.step >= maxSteps) { this.cycleTrack(false); return; }
           if (!freq || state.musicVol <= 0.005) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+          const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
           osc.type = track.wave; osc.frequency.setValueAtTime(freq, now);
           const vol = (track.wave === "square" ? 0.032 : 0.055) * state.musicVol;
           gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + (track.tempoMs / 1000) * 0.78);
@@ -574,8 +510,7 @@
       stopLoop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
       sfx(freq, dur = 0.08) {
         if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx || state.musicVol <= 0.005) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
         osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.06 * state.musicVol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur + 0.01);
@@ -586,15 +521,11 @@
       if (state.timeMode === "day") return { label: "Día", day: 1, sunset: 0, night: 0, p: 0.12 };
       if (state.timeMode === "sunset") return { label: "Atardecer", day: 0, sunset: 1, night: 0, p: 0.44 };
       if (state.timeMode === "night") return { label: "Noche", day: 0, sunset: 0, night: 1, p: 0.78 };
-      const p = (state.dayPhaseMs % DAY_CYCLE_MS) / DAY_CYCLE_MS;
-      const smooth = (t) => t * t * (3 - 2 * t);
+      const p = (state.dayPhaseMs % DAY_CYCLE_MS) / DAY_CYCLE_MS, smooth = (t) => t * t * (3 - 2 * t);
       let day = 0, sunset = 0, night = 0, label = "Día";
-      if (p < 0.22) { day = 1; label = "Día"; }
-      else if (p < 0.37) { const k = smooth((p - 0.22) / 0.15); day = 1 - k; sunset = k; label = "Atardecer"; }
-      else if (p < 0.55) { sunset = 1; label = "Atardecer"; }
-      else if (p < 0.71) { const k = smooth((p - 0.55) / 0.16); sunset = 1 - k; night = k; label = "Noche"; }
-      else if (p < 0.88) { night = 1; label = "Noche"; }
-      else { const k = smooth((p - 0.88) / 0.12); night = 1 - k; day = k; label = "Día"; }
+      if (p < 0.22) { day = 1; label = "Día"; } else if (p < 0.37) { const k = smooth((p - 0.22) / 0.15); day = 1 - k; sunset = k; label = "Atardecer"; }
+      else if (p < 0.55) { sunset = 1; label = "Atardecer"; } else if (p < 0.71) { const k = smooth((p - 0.55) / 0.16); sunset = 1 - k; night = k; label = "Noche"; }
+      else if (p < 0.88) { night = 1; label = "Noche"; } else { const k = smooth((p - 0.88) / 0.12); night = 1 - k; day = k; label = "Día"; }
       return { label, day, sunset, night, p };
     }
 
@@ -605,22 +536,13 @@
       const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
       return `rgb(${r},${g},${bl})`;
     }
-
     function blendPalette(blend, dayHex, sunsetHex, nightHex) {
       if (blend.sunset >= blend.day && blend.sunset >= blend.night) return lerpHex(dayHex, sunsetHex, Math.min(1, blend.sunset + blend.night * 0.35));
       if (blend.night > blend.day) return lerpHex(sunsetHex, nightHex, blend.night);
       return lerpHex(nightHex, dayHex, blend.day);
     }
-
-    function normalizePlayerKey(name) {
-      const clean = String(name || "").trim().toLowerCase();
-      if (clean.includes("owner") || clean.startsWith("tayiki") || clean.startsWith("tayii")) return "owner_tayikiya";
-      return clean;
-    }
-    function normalizeDisplayName(name) {
-      const clean = String(name || "").trim().slice(0, 24);
-      return normalizePlayerKey(clean) === "owner_tayikiya" ? OWNER_CANONICAL : clean;
-    }
+    function normalizePlayerKey(name) { const c = String(name || "").trim().toLowerCase(); return (c.includes("owner") || c.startsWith("tayiki") || c.startsWith("tayii")) ? "owner_tayikiya" : c; }
+    function normalizeDisplayName(name) { const c = String(name || "").trim().slice(0, 24); return normalizePlayerKey(c) === "owner_tayikiya" ? OWNER_CANONICAL : c; }
 
     function loadLocalSave() {
       try {
@@ -638,17 +560,13 @@
           if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
           if (typeof d.playerName === "string" && d.playerName.trim()) state.playerName = normalizeDisplayName(d.playerName);
           if (d.dex && typeof d.dex === "object") state.dex = d.dex;
-          if (d.relics && typeof d.relics === "object") {
-            for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Number(d.relics[k]) || 0);
-          }
+          if (d.relics && typeof d.relics === "object") for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Number(d.relics[k]) || 0);
           if (d.mapMastery && typeof d.mapMastery === "object") state.mapMastery = { ocean: 0, arctic: 0, reef: 0, ...d.mapMastery };
           if (d.questsByMap && typeof d.questsByMap === "object") {
-            for (const m of ["ocean", "arctic", "reef"]) {
-              if (d.questsByMap[m]) {
-                const base = createMapQuests();
-                for (const k of Object.keys(base)) if (d.questsByMap[m][k]) base[k] = { ...base[k], ...d.questsByMap[m][k] };
-                state.questsByMap[m] = base;
-              }
+            for (const m of ["ocean", "arctic", "reef"]) if (d.questsByMap[m]) {
+              const base = createMapQuests();
+              for (const k of Object.keys(base)) if (d.questsByMap[m][k]) base[k] = { ...base[k], ...d.questsByMap[m][k] };
+              state.questsByMap[m] = base;
             }
           }
         }
@@ -659,330 +577,138 @@
     function saveLocalSave() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          bestScore: state.bestScore, prestige: state.prestige, prestigePoints: state.prestigePoints,
-          prestigePerks: state.prestigePerks, playerName: state.playerName,
-          map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode,
-          musicVol: state.musicVol, ambVol: state.ambVol,
-          dex: state.dex, relics: state.relics, mapMastery: state.mapMastery,
-          questsByMap: state.questsByMap
+          bestScore: state.bestScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
+          playerName: state.playerName, map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode,
+          musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
         }));
       } catch (_) {}
     }
 
     function renderQuests() {
-      const qMap = state.questsByMap[state.map] || createMapQuests();
-      const entries = Object.entries(qMap);
-      const claimedCount = entries.filter(([, q]) => q.claimed).length;
-      document.getElementById("questSummary").textContent = `${claimedCount}/${entries.length}`;
+      const qMap = state.questsByMap[state.map] || createMapQuests(), entries = Object.entries(qMap);
+      document.getElementById("questSummary").textContent = `${entries.filter(([, q]) => q.claimed).length}/${entries.length}`;
       document.getElementById("questList").innerHTML = entries.map(([key, q]) => {
-        const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
-        const done = q.progress >= q.target;
-        const btnText = q.claimed ? "✓" : (done ? `+${q.reward}m` : `${q.progress}/${q.target}`);
-        const disabled = !done || q.claimed ? "disabled" : "";
-        return `<div class="quest-row ${q.claimed ? "done" : ""}">
-          <div class="quest-top"><span>${q.label}</span><button class="quest-btn" type="button" data-quest="${key}" ${disabled}>${btnText}</button></div>
-          <div class="quest-bar"><i style="width:${pct}%"></i></div>
-        </div>`;
+        const pct = Math.min(100, Math.round((q.progress / q.target) * 100)), done = q.progress >= q.target;
+        return `<div class="quest-row ${q.claimed ? "done" : ""}"><div class="quest-top"><span>${q.label}</span><button class="quest-btn" type="button" data-quest="${key}" ${!done || q.claimed ? "disabled" : ""}>${q.claimed ? "✓" : (done ? `+${q.reward}m` : `${q.progress}/${q.target}`)}</button></div><div class="quest-bar"><i style="width:${pct}%"></i></div></div>`;
       }).join("");
       document.querySelectorAll(".quest-btn[data-quest]").forEach(btn => { btn.onclick = () => claimQuest(btn.getAttribute("data-quest")); });
     }
-
-    function claimQuest(key) {
-      const q = state.questsByMap[state.map]?.[key];
-      if (!q || q.claimed || q.progress < q.target) return;
-      q.claimed = true; state.coins += q.reward; syncBestScore(); saveLocalSave();
-      arcadeAudio.sfx(880, 0.14); showToast(`¡Misión cumplida! +${q.reward}m`); updateShopUI();
-    }
-
+    function claimQuest(key) { const q = state.questsByMap[state.map]?.[key]; if (!q || q.claimed || q.progress < q.target) return; q.claimed = true; state.coins += q.reward; syncBestScore(); saveLocalSave(); arcadeAudio.sfx(880, 0.14); showToast(`¡Misión cumplida! +${q.reward}m`); updateShopUI(); }
     function getLocalBoard() { try { const list = JSON.parse(localStorage.getItem(STORAGE_KEY + "_board") || "[]"); return Array.isArray(list) ? list : []; } catch (_) { return []; } }
     function upsertLocalBoard(entry) {
-      const board = getLocalBoard();
-      const key = normalizePlayerKey(entry.name);
-      const displayName = normalizeDisplayName(entry.name);
-      const idx = board.findIndex(x => normalizePlayerKey(x.name) === key);
+      const board = getLocalBoard(), key = normalizePlayerKey(entry.name), displayName = normalizeDisplayName(entry.name), idx = board.findIndex(x => normalizePlayerKey(x.name) === key);
       if (idx >= 0) { board[idx].name = displayName; board[idx].score = Math.max(board[idx].score, entry.score); board[idx].caught = Math.max(board[idx].caught, entry.caught); }
       else board.push({ name: displayName, score: entry.score, caught: entry.caught });
-      board.sort((a, b) => b.score - a.score);
-      const top = board.slice(0, 10);
-      localStorage.setItem(STORAGE_KEY + "_board", JSON.stringify(top));
-      return top;
+      board.sort((a, b) => b.score - a.score); const top = board.slice(0, 10); localStorage.setItem(STORAGE_KEY + "_board", JSON.stringify(top)); return top;
     }
-
-    function renderBoard(entries) {
-      const tbody = document.getElementById("boardBody");
-      if (!entries.length) { tbody.innerHTML = '<tr><td colspan="4">Aún no hay puntuaciones guardadas.</td></tr>'; return; }
-      tbody.innerHTML = entries.slice(0, 10).map((e, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(e.name)}</td><td>${e.score}</td><td>${e.caught}</td></tr>`).join("");
-    }
-
-    function getRelicBonuses() {
-      let valuePct = 0, hookPct = 0, boatPct = 0;
-      for (const r of RELICS) {
-        const cnt = Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0);
-        if (!cnt) continue;
-        if (r.stat === "value") valuePct += cnt * r.pct;
-        if (r.stat === "hookSpeed") hookPct += cnt * r.pct;
-        if (r.stat === "boatSpeed") boatPct += cnt * r.pct;
-      }
-      return { valuePct, hookPct, boatPct };
-    }
+    function renderBoard(entries) { const tbody = document.getElementById("boardBody"); tbody.innerHTML = entries.length ? entries.slice(0, 10).map((e, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(e.name)}</td><td>${e.score}</td><td>${e.caught}</td></tr>`).join("") : '<tr><td colspan="4">Aún no hay puntuaciones guardadas.</td></tr>'; }
+    function getRelicBonuses() { let valuePct = 0, hookPct = 0, boatPct = 0; for (const r of RELICS) { const cnt = Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0); if (!cnt) continue; if (r.stat === "value") valuePct += cnt * r.pct; if (r.stat === "hookSpeed") hookPct += cnt * r.pct; if (r.stat === "boatSpeed") boatPct += cnt * r.pct; } return { valuePct, hookPct, boatPct }; }
 
     function renderDexAndRelics() {
-      const titles = { ocean: "BITÁCORA · MAR ABIERTO", arctic: "BITÁCORA · MAR ANTÁRTICO", reef: "BITÁCORA · ARRECIFE" };
-      const pool = FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean;
-      let found = 0;
-      document.getElementById("dexTitle").textContent = titles[state.map] || titles.ocean;
-      document.getElementById("dexGrid").innerHTML = pool.map(f => {
-        const entry = state.dex[f.id] || { count: 0, shiny: false };
-        if (entry.count > 0) found++;
-        const xlBadge = f.big ? '<span class="xl-tag">XL</span>' : "";
-        return `<div class="dex-item ${entry.count > 0 ? "found" : ""}"><strong>${entry.count > 0 ? f.name : "???"}${xlBadge}</strong><span class="dex-sub">${entry.count > 0 ? `x${entry.count}${entry.shiny ? " ✨" : ""}` : "Sin capturar"}</span></div>`;
-      }).join("");
+      const titles = { ocean: "BITÁCORA · MAR ABIERTO", arctic: "BITÁCORA · MAR ANTÁRTICO", reef: "BITÁCORA · ARRECIFE" }, pool = FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean;
+      let found = 0; document.getElementById("dexTitle").textContent = titles[state.map] || titles.ocean;
+      document.getElementById("dexGrid").innerHTML = pool.map(f => { const e = state.dex[f.id] || { count: 0, shiny: false }; if (e.count > 0) found++; return `<div class="dex-item ${e.count > 0 ? "found" : ""}"><strong>${e.count > 0 ? f.name : "???"}${f.big ? '<span class="xl-tag">XL</span>' : ""}</strong><span class="dex-sub">${e.count > 0 ? `x${e.count}${e.shiny ? " ✨" : ""}` : "Sin capturar"}</span></div>`; }).join("");
       document.getElementById("dexCount").textContent = `${found}/${pool.length}`;
-
-      const bonuses = getRelicBonuses();
-      document.getElementById("bonusSummary").textContent = `+${bonuses.valuePct}% val · +${bonuses.hookPct}% sedal`;
-      document.getElementById("relicList").innerHTML = RELICS.map(r => {
-        const cnt = Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0);
-        return `<div class="relic-row"><span>${r.name} (${cnt}/${MAX_RELIC_COUNT})</span><span>${r.label}</span></div>`;
-      }).join("");
-
-      const allFish = [...FISH_BY_MAP.ocean, ...FISH_BY_MAP.arctic, ...FISH_BY_MAP.reef];
-      const unlockedAll = allFish.filter(f => (state.dex[f.id]?.count || 0) > 0).length;
-      const pBtn = document.getElementById("prestigeBtn");
-      pBtn.textContent = `Expedición / Prestigio ★${state.prestige} (${unlockedAll}/${allFish.length} dex)`;
-      pBtn.disabled = unlockedAll < allFish.length;
+      const b = getRelicBonuses(); document.getElementById("bonusSummary").textContent = `+${b.valuePct}% val · +${b.hookPct}% sedal`;
+      document.getElementById("relicList").innerHTML = RELICS.map(r => `<div class="relic-row"><span>${r.name} (${Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0)}/${MAX_RELIC_COUNT})</span><span>${r.label}</span></div>`).join("");
+      const allFish = [...FISH_BY_MAP.ocean, ...FISH_BY_MAP.arctic, ...FISH_BY_MAP.reef], unlockedAll = allFish.filter(f => (state.dex[f.id]?.count || 0) > 0).length;
+      const pBtn = document.getElementById("prestigeBtn"); pBtn.textContent = `Expedición / Prestigio ★${state.prestige} (${unlockedAll}/${allFish.length} dex)`; pBtn.disabled = unlockedAll < allFish.length;
       renderQuests();
     }
 
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
-    function updateBoardStatus(msg) {
-      const minsLeft = Math.max(1, Math.ceil((BOARD_SYNC_INTERVAL_MS - (Date.now() - state.lastBoardSyncAt)) / 60000));
-      const mode = GLOBAL_SCORE_ENDPOINT ? "Ranking global activo" : "Modo local (sin servidor externo)";
-      document.getElementById("boardStatus").textContent = `${mode}. ${msg || ""} Auto-sync 15m (~${minsLeft}m).`.trim();
-    }
-
-    async function fetchBoard() {
-      state.lastBoardSyncAt = Date.now();
-      if (!GLOBAL_SCORE_ENDPOINT) { renderBoard(getLocalBoard()); updateBoardStatus("Guarda con tu botón."); return; }
-      try {
-        const res = await fetch(GLOBAL_SCORE_ENDPOINT);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        renderBoard(Array.isArray(data) ? data : []);
-        updateBoardStatus("Sincronizado.");
-      } catch (_) { renderBoard(getLocalBoard()); updateBoardStatus("Sin red; respaldo local."); }
-    }
-
+    function updateBoardStatus(msg) { const minsLeft = Math.max(1, Math.ceil((BOARD_SYNC_INTERVAL_MS - (Date.now() - state.lastBoardSyncAt)) / 60000)); document.getElementById("boardStatus").textContent = `Modo local (sin servidor externo). ${msg || ""} Auto-sync 15m (~${minsLeft}m).`.trim(); }
+    async function fetchBoard() { state.lastBoardSyncAt = Date.now(); renderBoard(getLocalBoard()); updateBoardStatus("Guarda con tu botón."); }
     async function submitScore() {
-      const input = document.getElementById("playerName");
-      const raw = (input.value || state.playerName || "").trim();
+      const input = document.getElementById("playerName"), raw = (input.value || state.playerName || "").trim();
       if (!raw) { showToast("Escribe tu apodo"); input.focus(); return; }
-      const name = normalizeDisplayName(raw);
-      state.playerName = name; input.value = name; saveLocalSave();
-      const scoreToSave = Math.max(state.bestScore, state.coins);
-      const entry = { name, score: scoreToSave, caught: state.caught };
-      renderBoard(upsertLocalBoard(entry));
-      arcadeAudio.sfx(784, 0.12);
-      if (!GLOBAL_SCORE_ENDPOINT) { updateBoardStatus(`Score de ${name} actualizado.`); showToast(`Score actualizado: ${scoreToSave}`); return; }
-      try {
-        const res = await fetch(GLOBAL_SCORE_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        await fetchBoard(); showToast(`¡Score de ${name} enviado!`);
-      } catch (_) { updateBoardStatus("Guardado local (error de red)."); showToast(`Score local: ${scoreToSave}`); }
+      const name = normalizeDisplayName(raw); state.playerName = name; input.value = name; saveLocalSave();
+      const scoreToSave = Math.max(state.bestScore, state.coins); renderBoard(upsertLocalBoard({ name, score: scoreToSave, caught: state.caught }));
+      arcadeAudio.sfx(784, 0.12); updateBoardStatus(`Score de ${name} actualizado.`); showToast(`Score actualizado: ${scoreToSave}`);
     }
 
     function syncBestScore() { if (state.coins > state.bestScore) { state.bestScore = state.coins; saveLocalSave(); } }
     function getSpriteSize(id, scale = 1) { const sp = SPRITES[id]; return { w: sp.rows[0].length * scale, h: sp.rows.length * scale }; }
     function maxDepthY() { return Math.min(canvas.height - 6, WATER_Y + 52 + (state.depthLvl - 1) * 23 + (state.prestigePerks.sonar || 0) * 14); }
-    function mapScale() {
-      if (state.map === "ocean") return 1;
-      return Math.min(1, 0.72 + (state.mapMastery[state.map] || 0) * 0.02);
-    }
+    function mapScale() { return state.map === "ocean" ? 1 : Math.min(1, 0.72 + (state.mapMastery[state.map] || 0) * 0.02); }
     function hookCapacity() { return [1, 2, 3, 5, 6][Math.min(MAX_HOOK_LVL, state.hookLvl) - 1] || 1; }
     function boatSpeed() { const b = getRelicBonuses(); return (1.1 + (state.speedLvl - 1) * 0.28) * (1 + b.boatPct / 100) * mapScale(); }
     function hookDropSpeed() { const b = getRelicBonuses(); return (1.55 + (state.hookLvl - 1) * 0.42) * (1 + b.hookPct / 100) * (1 + (state.prestigePerks.reel || 0) * 0.12) * mapScale(); }
     function hookReelSpeed() { const b = getRelicBonuses(); return (1.35 + (state.hookLvl - 1) * 0.38) * (1 + b.hookPct / 100) * (1 + (state.prestigePerks.reel || 0) * 0.12) * mapScale(); }
-    function valueMultiplier() {
-      const b = getRelicBonuses();
-      const streakMult = 1 + (Math.min(5, state.streak) - 1) * 0.08;
-      return (1 + (state.valueLvl - 1) * 0.32) * (1 + b.valuePct / 100) * (1 + state.prestige * 0.15 + (state.prestigePerks.current || 0) * 0.15) * streakMult;
-    }
+    function valueMultiplier() { const b = getRelicBonuses(), streakMult = 1 + (Math.min(5, state.streak) - 1) * 0.08; return (1 + (state.valueLvl - 1) * 0.32) * (1 + b.valuePct / 100) * (1 + state.prestige * 0.15 + (state.prestigePerks.current || 0) * 0.15) * streakMult; }
     function targetFishCount() { return state.event.active ? 44 : 24; }
     function getWeatherValueMult() { return state.map === "ocean" && state.weather.active ? (state.lightning.flash > 0.15 ? 1.25 : 1.15) : 1; }
     function getHazardSpeedMult() { return state.map === "arctic" && state.weather.active ? 0.7 : 1; }
     function getFishSpeedMult() { return state.map === "reef" && state.weather.active ? 1.22 : 1; }
-    function getWeatherLabel() {
-      if (!state.weather.active && state.weatherIntensity < 0.08) return "Despejado";
-      if (state.map === "arctic") return "Nieve (-30% estorbos)";
-      if (state.map === "reef") return "Brisa (+22% vel)";
-      return state.lightning.flash > 0.15 ? "Tormenta (+25%)" : "Lluvia (+15%)";
-    }
-    function showToast(text) {
-      const el = document.getElementById("toast"); el.textContent = text; el.classList.add("show");
-      clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
-    }
-    function togglePause() {
-      state.manualPause = !state.manualPause;
-      document.getElementById("pauseOverlay").classList.toggle("show", state.manualPause);
-      document.getElementById("pauseBtn").classList.toggle("active", state.manualPause);
-      arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
-      showToast(state.manualPause ? "Juego en pausa" : "Reanudado");
-    }
+    function getWeatherLabel() { if (!state.weather.active && state.weatherIntensity < 0.08) return "Despejado"; if (state.map === "arctic") return "Nieve (-30% estorbos)"; if (state.map === "reef") return "Brisa (+22% vel)"; return state.lightning.flash > 0.15 ? "Tormenta (+25%)" : "Lluvia (+15%)"; }
+    function showToast(text) { const el = document.getElementById("toast"); el.textContent = text; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 1900); }
+    function togglePause() { state.manualPause = !state.manualPause; document.getElementById("pauseOverlay").classList.toggle("show", state.manualPause); document.getElementById("pauseBtn").classList.toggle("active", state.manualPause); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); showToast(state.manualPause ? "Juego en pausa" : "Reanudado"); }
 
     function spawnFish(override = null) {
-      const blend = getCycleBlend();
-      const lureBoost = (state.lureLvl - 1) * 0.025;
+      const blend = getCycleBlend(), lureBoost = (state.lureLvl - 1) * 0.025;
       const shinyChance = (blend.night > 0.5 ? 0.12 : 0.06) + (state.weather.active ? 0.04 : 0) + lureBoost;
       const relicAttachChance = 0.012 * (1 + (state.prestigePerks.relic || 0) * 0.25);
-      const pool = FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean;
-      const type = override?.type || pool[Math.floor(Math.random() * pool.length)];
-      const dir = override?.dir ?? (Math.random() < 0.5 ? 1 : -1);
-      const xlChance = 0.45 + (state.lureLvl - 1) * 0.1;
-      const scale = override?.scale ?? (type.big && Math.random() < xlChance ? 2 : 1);
+      const pool = FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean, type = override?.type || pool[Math.floor(Math.random() * pool.length)];
+      const dir = override?.dir ?? (Math.random() < 0.5 ? 1 : -1), scale = override?.scale ?? (type.big && Math.random() < (0.45 + (state.lureLvl - 1) * 0.1) ? 2 : 1);
       const size = getSpriteSize(type.id, scale);
-      const relicId = override?.relicId ?? (Math.random() < relicAttachChance ? type.relicPool[Math.floor(Math.random() * type.relicPool.length)] : null);
-      state.fish.push({
-        ...type, kind: "fish", scale, w: size.w, h: size.h, dir, relicId,
-        schoolId: override?.schoolId || null,
-        isShiny: override?.isShiny ?? (Math.random() < shinyChance),
-        x: override?.x ?? (dir === 1 ? -size.w - 6 : canvas.width + 6),
-        y: override?.y ?? (type.minY + Math.random() * Math.max(4, type.maxY - type.minY - size.h)),
-        phase: override?.phase ?? (Math.random() * Math.PI * 2)
-      });
+      state.fish.push({ ...type, kind: "fish", scale, w: size.w, h: size.h, dir, relicId: override?.relicId ?? (Math.random() < relicAttachChance ? type.relicPool[Math.floor(Math.random() * type.relicPool.length)] : null), schoolId: override?.schoolId || null, isShiny: override?.isShiny ?? (Math.random() < shinyChance), x: override?.x ?? (dir === 1 ? -size.w - 6 : canvas.width + 6), y: override?.y ?? (type.minY + Math.random() * Math.max(4, type.maxY - type.minY - size.h)), phase: override?.phase ?? (Math.random() * Math.PI * 2) });
     }
-
     function spawnSchool() {
-      const pool = (FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean).filter(f => !f.big);
-      const type = pool[Math.floor(Math.random() * pool.length)];
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      const schoolId = "s_" + (++state.schoolCounter);
-      const baseY = type.minY + Math.random() * Math.max(12, type.maxY - type.minY - 34);
-      const startX = dir === 1 ? -14 : canvas.width + 14;
-      for (let i = 0; i < 10; i++) {
-        const col = i % 5, row = Math.floor(i / 5);
-        spawnFish({ type, dir, scale: 1, schoolId, relicId: null, isShiny: false, x: startX - dir * col * 11, y: baseY + row * 9 + (col % 2 === 0 ? -2 : 2), phase: i * 0.45 });
-      }
+      const pool = (FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean).filter(f => !f.big), type = pool[Math.floor(Math.random() * pool.length)], dir = Math.random() < 0.5 ? 1 : -1, schoolId = "s_" + (++state.schoolCounter);
+      const baseY = type.minY + Math.random() * Math.max(12, type.maxY - type.minY - 34), startX = dir === 1 ? -14 : canvas.width + 14;
+      for (let i = 0; i < 10; i++) spawnFish({ type, dir, scale: 1, schoolId, relicId: null, isShiny: false, x: startX - dir * (i % 5) * 11, y: baseY + Math.floor(i / 5) * 9 + ((i % 5) % 2 === 0 ? -2 : 2), phase: i * 0.45 });
       showToast(`¡Cardumen de ${type.name}!`);
     }
-
     function spawnHazard() {
-      const id = state.map === "arctic" ? "tempano" : (state.map === "reef" ? "erizo" : "medusa");
-      const size = getSpriteSize(id, 1);
-      const dir = Math.random() < 0.5 ? 1 : -1;
+      const id = state.map === "arctic" ? "tempano" : (state.map === "reef" ? "erizo" : "medusa"), size = getSpriteSize(id, 1), dir = Math.random() < 0.5 ? 1 : -1;
       let y = WATER_Y + 34 + Math.random() * Math.max(40, maxDepthY() - WATER_Y - 50);
       if (state.hook.state !== "idle" && Math.abs(y - state.hook.y) < 18) y = Math.min(maxDepthY() - 8, y + 26);
       state.hazards.push({ id, w: size.w, h: size.h, dir, x: dir === 1 ? -12 : canvas.width + 12, y, speed: 0.22 + Math.random() * 0.16, phase: Math.random() * Math.PI * 2 });
     }
-
-    function spawnBgShip() {
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      state.bgShips.push({ x: dir === 1 ? -34 : canvas.width + 34, y: WATER_Y, dir, kind: Math.random() < 0.5 ? "sail" : "cargo", speed: 0.17 + Math.random() * 0.1 });
-    }
-
+    function spawnBgShip() { const dir = Math.random() < 0.5 ? 1 : -1; state.bgShips.push({ x: dir === 1 ? -34 : canvas.width + 34, y: WATER_Y, dir, kind: Math.random() < 0.5 ? "sail" : "cargo", speed: 0.17 + Math.random() * 0.1 }); }
     function triggerLightning() {
-      const candidates = state.clouds.filter(c => c.x > 36 && c.x + c.w < 245);
-      const cloud = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : state.clouds[1];
-      let cx = Math.round(cloud.x + cloud.w * 0.52), cy = Math.round(cloud.y + cloud.h - 1);
-      const segs = [], branch = [];
-      for (let i = 0; i < 5; i++) {
-        const nx = cx + Math.round((Math.random() - 0.5) * 14);
-        const ny = Math.min(WATER_Y - 1, cy + 6 + Math.floor(Math.random() * 4));
-        segs.push([cx, cy, nx, ny]);
-        if (i === 2) { const bDir = Math.random() < 0.5 ? -1 : 1; branch.push([nx, ny, nx + bDir * 7, ny + 6]); branch.push([nx + bDir * 7, ny + 6, nx + bDir * 11, ny + 11]); }
-        cx = nx; cy = ny;
-      }
-      state.lightning = { flash: 1, timerMs: 9500 + Math.random() * 8500, x: Math.round(cloud.x + cloud.w * 0.52), y0: Math.round(cloud.y + cloud.h - 1), segments: segs, branch };
-      arcadeAudio.thunder();
+      const cands = state.clouds.filter(c => c.x > 36 && c.x + c.w < 245), cloud = cands.length ? cands[Math.floor(Math.random() * cands.length)] : state.clouds[1];
+      let cx = Math.round(cloud.x + cloud.w * 0.52), cy = Math.round(cloud.y + cloud.h - 1); const segs = [], branch = [];
+      for (let i = 0; i < 5; i++) { const nx = cx + Math.round((Math.random() - 0.5) * 14), ny = Math.min(WATER_Y - 1, cy + 6 + Math.floor(Math.random() * 4)); segs.push([cx, cy, nx, ny]); if (i === 2) { const bDir = Math.random() < 0.5 ? -1 : 1; branch.push([nx, ny, nx + bDir * 7, ny + 6], [nx + bDir * 7, ny + 6, nx + bDir * 11, ny + 11]); } cx = nx; cy = ny; }
+      state.lightning = { flash: 1, timerMs: 9500 + Math.random() * 8500, x: Math.round(cloud.x + cloud.w * 0.52), y0: Math.round(cloud.y + cloud.h - 1), segments: segs, branch }; arcadeAudio.thunder();
     }
-
-    function setBaitSkin(skinId) {
-      if (!BAIT_SKINS[skinId]) return;
-      state.baitSkin = skinId;
-      const mapBtn = { classic: "skinClassic", cyan: "skinCyan", ruby: "skinRuby", gold: "skinGold" };
-      for (const [k, id] of Object.entries(mapBtn)) document.getElementById(id).classList.toggle("active-skin", k === skinId);
-      saveLocalSave(); showToast(`Skin de cebo: ${BAIT_SKINS[skinId].name}`);
-    }
-
+    function setBaitSkin(skinId) { if (!BAIT_SKINS[skinId]) return; state.baitSkin = skinId; const m = { classic: "skinClassic", cyan: "skinCyan", ruby: "skinRuby", gold: "skinGold" }; for (const [k, id] of Object.entries(m)) document.getElementById(id).classList.toggle("active-skin", k === skinId); saveLocalSave(); showToast(`Skin de cebo: ${BAIT_SKINS[skinId].name}`); }
     function setMap(mapId) {
-      if (!FISH_BY_MAP[mapId]) return;
-      state.map = mapId; state.boatIdx = Math.max(0, Math.min(3, Number(state.boatIdx) || 0));
-      state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y;
-      state.dolphin.active = false; state.dolphin.t = 0; state.dolphin.cooldownMs = 12500;
-      state.fish = []; state.hazards = []; state.weatherDrops = []; state.splashes = []; state.boatWake = []; state.lightning.flash = 0;
+      if (!FISH_BY_MAP[mapId]) return; state.map = mapId; state.boatIdx = Math.max(0, Math.min(3, Number(state.boatIdx) || 0)); state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y;
+      state.dolphin.active = false; state.dolphin.t = 0; state.dolphin.cooldownMs = 12500; state.fish = []; state.hazards = []; state.weatherDrops = []; state.splashes = []; state.boatWake = []; state.lightning.flash = 0;
       for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
       for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
-      document.getElementById("mapOceanBtn").classList.toggle("active-map", mapId === "ocean");
-      document.getElementById("mapArcticBtn").classList.toggle("active-map", mapId === "arctic");
-      document.getElementById("mapReefBtn").classList.toggle("active-map", mapId === "reef");
-      arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
-      saveLocalSave(); updateShopUI();
-      const names = { ocean: "Mar Abierto", arctic: "Mar Antártico", reef: "Arrecife" };
-      showToast(`Mapa: ${names[mapId]}`);
+      document.getElementById("mapOceanBtn").classList.toggle("active-map", mapId === "ocean"); document.getElementById("mapArcticBtn").classList.toggle("active-map", mapId === "arctic"); document.getElementById("mapReefBtn").classList.toggle("active-map", mapId === "reef");
+      arcadeAudio.updateAmbient(state.weatherIntensity, state.map); saveLocalSave(); updateShopUI();
+      showToast(`Mapa: ${{ ocean: "Mar Abierto", arctic: "Mar Antártico", reef: "Arrecife" }[mapId]}`);
     }
 
     for (let i = 0; i < 42; i++) state.bubbles.push({ x: Math.random() * canvas.width, y: WATER_Y + 8 + Math.random() * (canvas.height - WATER_Y - 12), r: Math.random() < 0.35 ? 2 : 1, speed: 0.16 + Math.random() * 0.24 });
     spawnBgShip(); state.bgShips[0].x = 70;
 
-    function startCast() {
-      if (state.manualPause) return;
-      arcadeAudio.ensure();
-      if (state.hook.state === "idle") {
-        arcadeAudio.sfx(330, 0.06);
-        state.hook.state = "dropping"; state.hook.caughtList = [];
-        state.hook.x = state.boatX + 12; state.hook.y = WATER_Y - 4;
-      }
-    }
+    function startCast() { if (state.manualPause) return; arcadeAudio.ensure(); if (state.hook.state === "idle") { arcadeAudio.sfx(330, 0.06); state.hook.state = "dropping"; state.hook.caughtList = []; state.hook.x = state.boatX + 12; state.hook.y = WATER_Y - 4; } }
 
     function updateShopUI() {
-      const speedCost = 20 * state.speedLvl, hookCost = 28 * state.hookLvl, depthCost = 25 * state.depthLvl, valueCost = 35 * state.valueLvl, magnetCost = 32 * state.magnetLvl, lureCost = 36 * state.lureLvl;
-      const bSpeed = document.getElementById("upSpeed");
-      bSpeed.textContent = state.speedLvl >= MAX_SPEED_LVL ? `Bote vel. MAX (Nv.${MAX_SPEED_LVL})` : `Bote vel. Nv.${state.speedLvl}/${MAX_SPEED_LVL} (${speedCost}m)`;
-      bSpeed.disabled = state.speedLvl >= MAX_SPEED_LVL || state.coins < speedCost;
-      const bHook = document.getElementById("upHook");
-      const cap = hookCapacity();
-      bHook.textContent = state.hookLvl >= MAX_HOOK_LVL ? `Sedal MAX · ${cap} peces` : `Sedal Nv.${state.hookLvl}/${MAX_HOOK_LVL} · máx ${cap} (${hookCost}m)`;
-      bHook.disabled = state.hookLvl >= MAX_HOOK_LVL || state.coins < hookCost;
-      const bDepth = document.getElementById("upDepth");
-      bDepth.textContent = state.depthLvl >= MAX_DEPTH_LVL ? `Profundidad MAX (Nv.${MAX_DEPTH_LVL})` : `Profundidad Nv.${state.depthLvl}/${MAX_DEPTH_LVL} (${depthCost}m)`;
-      bDepth.disabled = state.depthLvl >= MAX_DEPTH_LVL || state.coins < depthCost;
-      const bValue = document.getElementById("upValue");
-      bValue.textContent = state.valueLvl >= MAX_VALUE_LVL ? `Valor MAX (Nv.${MAX_VALUE_LVL})` : `Valor Nv.${state.valueLvl}/${MAX_VALUE_LVL} (${valueCost}m)`;
-      bValue.disabled = state.valueLvl >= MAX_VALUE_LVL || state.coins < valueCost;
-      const bMagnet = document.getElementById("upMagnet");
-      bMagnet.textContent = state.magnetLvl >= MAX_MAGNET_LVL ? `Radar MAX (Nv.${MAX_MAGNET_LVL})` : `Radar Nv.${state.magnetLvl}/${MAX_MAGNET_LVL} (${magnetCost}m)`;
-      bMagnet.disabled = state.magnetLvl >= MAX_MAGNET_LVL || state.coins < magnetCost;
-      const bLure = document.getElementById("upLure");
-      bLure.textContent = state.lureLvl >= MAX_LURE_LVL ? `Cebo XL MAX (Nv.${MAX_LURE_LVL})` : `Cebo XL Nv.${state.lureLvl}/${MAX_LURE_LVL} (${lureCost}m)`;
-      bLure.disabled = state.lureLvl >= MAX_LURE_LVL || state.coins < lureCost;
-      const bBoat = document.getElementById("upBoat");
-      const nextBoat = BOATS[state.boatIdx + 1];
-      bBoat.textContent = nextBoat ? `Aspecto: ${nextBoat.name} (${nextBoat.price}m)` : "Aspecto: Máximo";
-      bBoat.disabled = !nextBoat || state.coins < nextBoat.price;
+      const sc = 20 * state.speedLvl, hc = 28 * state.hookLvl, dc = 25 * state.depthLvl, vc = 35 * state.valueLvl, mc = 32 * state.magnetLvl, lc = 36 * state.lureLvl;
+      const setUp = (id, cond, maxTxt, txt) => { const b = document.getElementById(id); b.textContent = cond ? maxTxt : txt; b.disabled = cond; };
+      setUp("upSpeed", state.speedLvl >= MAX_SPEED_LVL, `Bote vel. MAX (Nv.${MAX_SPEED_LVL})`, `Bote vel. Nv.${state.speedLvl}/${MAX_SPEED_LVL} (${sc}m)`);
+      setUp("upHook", state.hookLvl >= MAX_HOOK_LVL, `Sedal MAX · ${hookCapacity()} peces`, `Sedal Nv.${state.hookLvl}/${MAX_HOOK_LVL} · máx ${hookCapacity()} (${hc}m)`);
+      setUp("upDepth", state.depthLvl >= MAX_DEPTH_LVL, `Profundidad MAX (Nv.${MAX_DEPTH_LVL})`, `Profundidad Nv.${state.depthLvl}/${MAX_DEPTH_LVL} (${dc}m)`);
+      setUp("upValue", state.valueLvl >= MAX_VALUE_LVL, `Valor MAX (Nv.${MAX_VALUE_LVL})`, `Valor Nv.${state.valueLvl}/${MAX_VALUE_LVL} (${vc}m)`);
+      setUp("upMagnet", state.magnetLvl >= MAX_MAGNET_LVL, `Radar MAX (Nv.${MAX_MAGNET_LVL})`, `Radar Nv.${state.magnetLvl}/${MAX_MAGNET_LVL} (${mc}m)`);
+      setUp("upLure", state.lureLvl >= MAX_LURE_LVL, `Cebo XL MAX (Nv.${MAX_LURE_LVL})`, `Cebo XL Nv.${state.lureLvl}/${MAX_LURE_LVL} (${lc}m)`);
+      const nb = BOATS[state.boatIdx + 1], bBoat = document.getElementById("upBoat");
+      bBoat.textContent = nb ? `Aspecto: ${nb.name} (${nb.price}m)` : "Aspecto: Máximo"; bBoat.disabled = !nb || state.coins < nb.price;
 
       document.getElementById("prestigePtsBadge").textContent = `${state.prestigePoints} PTS ★`;
-      const perks = state.prestigePerks;
-      const setPerk = (id, label, key, cost) => {
-        const el = document.getElementById(id);
-        el.textContent = `${label} Nv.${perks[key]} (${cost}★)`;
-        el.disabled = state.prestigePoints < cost;
-      };
-      setPerk("pCurrent", "Corriente +15%", "current", 1 + perks.current);
-      setPerk("pReel", "Carrete +12%", "reel", 1 + perks.reel);
-      setPerk("pSonar", "Sonar +14px", "sonar", 1 + perks.sonar);
-      setPerk("pRelic", "Imán Reliquias", "relic", 2 + perks.relic);
+      const setPerk = (id, label, key, base) => { const cost = base + (state.prestigePerks[key] || 0), el = document.getElementById(id); el.textContent = `${label} Nv.${state.prestigePerks[key] || 0} (${cost}★)`; el.disabled = state.prestigePoints < cost; };
+      setPerk("pCurrent", "Corriente +15%", "current", 1); setPerk("pReel", "Carrete +12%", "reel", 1); setPerk("pSonar", "Sonar +14px", "sonar", 1); setPerk("pRelic", "Imán Reliquias", "relic", 2);
 
-      document.getElementById("coins").textContent = state.coins;
-      document.getElementById("bestScore").textContent = state.bestScore;
-      document.getElementById("caught").textContent = state.caught;
-      document.getElementById("streakLabel").textContent = `x${state.streak}`;
-      document.getElementById("lineCap").textContent = `${state.hook.caughtList.length}/${hookCapacity()}`;
-      document.getElementById("cycleLabel").textContent = getCycleBlend().label;
-      document.getElementById("weatherLabel").textContent = getWeatherLabel();
-
-      const evWrap = document.getElementById("eventWrap");
-      const evEl = document.getElementById("eventLabel");
-      if (state.event.active) { evWrap.style.display = "inline"; evEl.textContent = `x2 PECES (${Math.ceil(state.event.timerMs / 1000)}s)`; }
-      else evWrap.style.display = "none";
+      document.getElementById("coins").textContent = state.coins; document.getElementById("bestScore").textContent = state.bestScore; document.getElementById("caught").textContent = state.caught;
+      document.getElementById("streakLabel").textContent = `x${state.streak}`; document.getElementById("lineCap").textContent = `${state.hook.caughtList.length}/${hookCapacity()}`;
+      document.getElementById("cycleLabel").textContent = getCycleBlend().label; document.getElementById("weatherLabel").textContent = getWeatherLabel();
+      const evWrap = document.getElementById("eventWrap"); evWrap.style.display = state.event.active ? "inline" : "none";
+      if (state.event.active) document.getElementById("eventLabel").textContent = `x2 PECES (${Math.ceil(state.event.timerMs / 1000)}s)`;
       renderDexAndRelics();
     }
 
@@ -994,76 +720,42 @@
     document.getElementById("upLure").onclick = () => { const c = 36 * state.lureLvl; if (state.coins >= c && state.lureLvl < MAX_LURE_LVL) { state.coins -= c; state.lureLvl++; updateShopUI(); } };
     document.getElementById("upBoat").onclick = () => { const nb = BOATS[state.boatIdx + 1]; if (nb && state.coins >= nb.price) { state.coins -= nb.price; state.boatIdx++; showToast(`¡Nueva embarcación: ${nb.name}!`); updateShopUI(); } };
 
-    const buyPerk = (key, base) => {
-      const cost = base + (state.prestigePerks[key] || 0);
-      if (state.prestigePoints < cost) return;
-      state.prestigePoints -= cost; state.prestigePerks[key] = (state.prestigePerks[key] || 0) + 1;
-      saveLocalSave(); arcadeAudio.sfx(988, 0.14); showToast("Mejora de prestigio activada"); updateShopUI();
-    };
-    document.getElementById("pCurrent").onclick = () => buyPerk("current", 1);
-    document.getElementById("pReel").onclick = () => buyPerk("reel", 1);
-    document.getElementById("pSonar").onclick = () => buyPerk("sonar", 1);
-    document.getElementById("pRelic").onclick = () => buyPerk("relic", 2);
+    const buyPerk = (key, base) => { const cost = base + (state.prestigePerks[key] || 0); if (state.prestigePoints < cost) return; state.prestigePoints -= cost; state.prestigePerks[key] = (state.prestigePerks[key] || 0) + 1; saveLocalSave(); arcadeAudio.sfx(988, 0.14); showToast("Mejora de prestigio activada"); updateShopUI(); };
+    document.getElementById("pCurrent").onclick = () => buyPerk("current", 1); document.getElementById("pReel").onclick = () => buyPerk("reel", 1); document.getElementById("pSonar").onclick = () => buyPerk("sonar", 1); document.getElementById("pRelic").onclick = () => buyPerk("relic", 2);
 
     document.getElementById("prestigeBtn").onclick = () => {
-      state.prestige += 1; state.prestigePoints += 3;
-      state.coins = 0; state.streak = 1;
+      state.prestige += 1; state.prestigePoints += 3; state.coins = 0; state.streak = 1;
       state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.lureLvl = 1; state.boatIdx = 0;
-      state.mapMastery = { ocean: 0, arctic: 0, reef: 0 };
-      state.questsByMap = { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() };
-      saveLocalSave(); updateShopUI();
-      showToast(`¡Prestigio ★${state.prestige}! +3 PTS de prestigio`);
+      state.mapMastery = { ocean: 0, arctic: 0, reef: 0 }; state.questsByMap = { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() };
+      saveLocalSave(); updateShopUI(); showToast(`¡Prestigio ★${state.prestige}! +3 PTS de prestigio`);
     };
-
-    document.getElementById("resetRunBtn").onclick = () => {
-      state.coins = 0; state.streak = 1;
-      state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.lureLvl = 1; state.boatIdx = 0;
-      state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y;
-      settingsPopover.classList.remove("open"); updateShopUI(); showToast("Mejoras de sesión reiniciadas");
-    };
+    document.getElementById("resetRunBtn").onclick = () => { state.coins = 0; state.streak = 1; state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.lureLvl = 1; state.boatIdx = 0; state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y; settingsPopover.classList.remove("open"); updateShopUI(); showToast("Mejoras de sesión reiniciadas"); };
 
     document.getElementById("pauseBtn").onclick = togglePause;
-    document.getElementById("skinClassic").onclick = () => setBaitSkin("classic");
-    document.getElementById("skinCyan").onclick = () => setBaitSkin("cyan");
-    document.getElementById("skinRuby").onclick = () => setBaitSkin("ruby");
-    document.getElementById("skinGold").onclick = () => setBaitSkin("gold");
+    document.getElementById("skinClassic").onclick = () => setBaitSkin("classic"); document.getElementById("skinCyan").onclick = () => setBaitSkin("cyan"); document.getElementById("skinRuby").onclick = () => setBaitSkin("ruby"); document.getElementById("skinGold").onclick = () => setBaitSkin("gold");
 
-    const gearBtn = document.getElementById("gearBtn");
-    const settingsPopover = document.getElementById("settingsPopover");
+    const gearBtn = document.getElementById("gearBtn"), settingsPopover = document.getElementById("settingsPopover");
     gearBtn.onclick = (e) => { e.stopPropagation(); settingsPopover.classList.toggle("open"); };
     document.addEventListener("click", (e) => { if (!settingsPopover.contains(e.target) && e.target !== gearBtn) settingsPopover.classList.remove("open"); });
     document.getElementById("timeModeSelect").onchange = (e) => { state.timeMode = e.target.value; saveLocalSave(); updateShopUI(); showToast("Modo de hora actualizado"); };
 
-    const musicSlider = document.getElementById("musicVolSlider");
-    const ambSlider = document.getElementById("ambVolSlider");
+    const musicSlider = document.getElementById("musicVolSlider"), ambSlider = document.getElementById("ambVolSlider");
     musicSlider.oninput = (e) => { state.musicVol = Number(e.target.value) / 100; document.getElementById("musicVolVal").textContent = `${e.target.value}%`; saveLocalSave(); };
     ambSlider.oninput = (e) => { state.ambVol = Number(e.target.value) / 100; document.getElementById("ambVolVal").textContent = `${e.target.value}%`; arcadeAudio.updateAmbient(state.weatherIntensity, state.map); saveLocalSave(); };
 
-    document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle();
-    document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
-    document.getElementById("mapOceanBtn").onclick = () => setMap("ocean");
-    document.getElementById("mapArcticBtn").onclick = () => setMap("arctic");
-    document.getElementById("mapReefBtn").onclick = () => setMap("reef");
-    document.getElementById("submitScoreBtn").onclick = submitScore;
-    document.getElementById("refreshBoardBtn").onclick = fetchBoard;
+    document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle(); document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
+    document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("mapReefBtn").onclick = () => setMap("reef");
+    document.getElementById("submitScoreBtn").onclick = submitScore; document.getElementById("refreshBoardBtn").onclick = fetchBoard;
 
     document.addEventListener("visibilitychange", () => { state.pausedByTab = document.hidden; lastTime = performance.now(); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); });
     window.addEventListener("keydown", (e) => { const k = e.key.toLowerCase(); state.keys[k] = true; if (k === "p") { togglePause(); return; } if (e.code === "Space" || e.key === "ArrowDown" || k === "s") startCast(); });
     window.addEventListener("keyup", (e) => { state.keys[e.key.toLowerCase()] = false; });
 
-    function bindHold(id, key) {
-      const el = document.getElementById(id);
-      const on = (ev) => { ev.preventDefault(); state.keys[key] = true; };
-      const off = (ev) => { ev.preventDefault(); state.keys[key] = false; };
-      el.addEventListener("pointerdown", on); el.addEventListener("pointerup", off); el.addEventListener("pointerleave", off); el.addEventListener("pointercancel", off);
-    }
+    function bindHold(id, key) { const el = document.getElementById(id), on = (ev) => { ev.preventDefault(); state.keys[key] = true; }, off = (ev) => { ev.preventDefault(); state.keys[key] = false; }; el.addEventListener("pointerdown", on); el.addEventListener("pointerup", off); el.addEventListener("pointerleave", off); el.addEventListener("pointercancel", off); }
     bindHold("btnLeft", "arrowleft"); bindHold("btnRight", "arrowright");
     document.getElementById("btnCast").addEventListener("pointerdown", (e) => { e.preventDefault(); startCast(); });
 
-    function hitsHook(f, hx, hy) {
-      const pad = 1 + (state.magnetLvl - 1) * 1.4;
-      return hx >= f.x - pad && hx <= f.x + f.w + pad && hy >= f.y - pad && hy <= f.y + f.h + pad;
-    }
+    function hitsHook(f, hx, hy) { const pad = 1 + (state.magnetLvl - 1) * 1.4; return hx >= f.x - pad && hx <= f.x + f.w + pad && hy >= f.y - pad && hy <= f.y + f.h + pad; }
     function syncCaughtPositions() { state.hook.caughtList.forEach((f, idx) => { f.x = state.hook.x - f.w / 2; f.y = state.hook.y + idx * 8; }); }
 
     let lastTime = performance.now(), uiTick = 0;
@@ -1084,28 +776,16 @@
 
       state.weatherIntensity += ((state.weather.active ? 1 : 0) - state.weatherIntensity) * Math.min(1, dtMs / 4200);
       arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
-
       state.cloudAlpha += ((state.weather.active ? (state.map === "reef" ? 0.28 : 0.88) : 0) - state.cloudAlpha) * Math.min(1, dtMs / 3600);
-      for (const c of state.clouds) {
-        c.x += c.speed * (state.weather.active ? (state.map === "reef" ? 1.04 : 1.25) : 0.55);
-        if (c.x > canvas.width + 16) c.x = -c.w - 16;
-      }
+      for (const c of state.clouds) { c.x += c.speed * (state.weather.active ? (state.map === "reef" ? 1.04 : 1.25) : 0.55); if (c.x > canvas.width + 16) c.x = -c.w - 16; }
 
       for (const g of state.seagulls) { g.x += g.dir * g.speed; if (g.x > canvas.width + 20) g.x = -20; if (g.x < -20) g.x = canvas.width + 20; }
       for (const di of state.driftIce) { di.x += di.dir * di.speed; if (di.x > canvas.width + 24) di.x = -24; if (di.x < -24) di.x = canvas.width + 24; }
-      for (const v of state.arcticVents) {
-        if (v.activeMs > 0) v.activeMs = Math.max(0, v.activeMs - dtMs);
-        else { v.timerMs -= dtMs; if (v.timerMs <= 0) { v.activeMs = 1400; v.timerMs = 9500 + Math.random() * 5500; } }
-      }
+      for (const v of state.arcticVents) { if (v.activeMs > 0) v.activeMs = Math.max(0, v.activeMs - dtMs); else { v.timerMs -= dtMs; if (v.timerMs <= 0) { v.activeMs = 1400; v.timerMs = 9500 + Math.random() * 5500; } } }
 
       const dl = state.dolphin;
       if (!dl.active) { dl.cooldownMs -= dtMs; if (dl.cooldownMs <= 0 && state.map === "ocean") { dl.active = true; dl.dir = Math.random() < 0.5 ? 1 : -1; dl.x = dl.dir === 1 ? -22 : canvas.width + 22; dl.t = 0; dl.splashedIn = false; dl.splashedOut = false; } }
-      else {
-        dl.t += dtMs / 2700; dl.x += dl.dir * 0.84;
-        if (dl.t >= 0.16 && !dl.splashedIn) { dl.splashedIn = true; for (let i = -2; i <= 2; i++) state.splashes.push({ x: dl.x + i * 2.5, y: WATER_Y, life: 1 }); }
-        if (dl.t >= 0.84 && !dl.splashedOut) { dl.splashedOut = true; for (let i = -2; i <= 2; i++) state.splashes.push({ x: dl.x + i * 2.5, y: WATER_Y, life: 1 }); }
-        if (dl.t >= 1) { dl.active = false; dl.cooldownMs = 17000 + Math.random() * 14000; }
-      }
+      else { dl.t += dtMs / 2700; dl.x += dl.dir * 0.84; if (dl.t >= 0.16 && !dl.splashedIn) { dl.splashedIn = true; for (let i = -2; i <= 2; i++) state.splashes.push({ x: dl.x + i * 2.5, y: WATER_Y, life: 1 }); } if (dl.t >= 0.84 && !dl.splashedOut) { dl.splashedOut = true; for (let i = -2; i <= 2; i++) state.splashes.push({ x: dl.x + i * 2.5, y: WATER_Y, life: 1 }); } if (dl.t >= 1) { dl.active = false; dl.cooldownMs = 17000 + Math.random() * 14000; } }
 
       const os = state.orcaShadow; os.x += os.dir * os.speed; if (os.x > canvas.width + 44) os.x = -44; if (os.x < -44) os.x = canvas.width + 44;
       for (const af of state.arcticBgFauna) { af.x += af.dir * af.speed; if (af.x > canvas.width + 28) af.x = -28; if (af.x < -28) af.x = canvas.width + 28; }
@@ -1116,137 +796,82 @@
       else if (state.map === "ocean" && state.weather.active && state.weatherIntensity > 0.65) { state.lightning.timerMs -= dtMs; if (state.lightning.timerMs <= 0) triggerLightning(); }
 
       state.schoolCooldownMs -= dtMs; if (state.schoolCooldownMs <= 0) { state.schoolCooldownMs = 23000; spawnSchool(); }
-
       uiTick += dtMs; if (uiTick >= 600) { uiTick = 0; updateShopUI(); }
 
-      const moveLeft = state.keys["arrowleft"] || state.keys["a"];
-      const moveRight = state.keys["arrowright"] || state.keys["d"];
+      const moveLeft = state.keys["arrowleft"] || state.keys["a"], moveRight = state.keys["arrowright"] || state.keys["d"];
       state.prevBoatX = state.boatX;
-      if (state.hook.state === "idle") {
-        if (moveLeft) state.boatX -= boatSpeed();
-        if (moveRight) state.boatX += boatSpeed();
-        state.boatX = Math.max(6, Math.min(canvas.width - 30, state.boatX));
-      }
+      if (state.hook.state === "idle") { if (moveLeft) state.boatX -= boatSpeed(); if (moveRight) state.boatX += boatSpeed(); state.boatX = Math.max(6, Math.min(canvas.width - 30, state.boatX)); }
 
       const boatDeltaX = state.boatX - state.prevBoatX;
       if (Math.abs(boatDeltaX) > 0.05 && state.boatWake.length < 72) {
-        const wakeDir = boatDeltaX > 0 ? -1 : 1;
-        const sternX = wakeDir === -1 ? state.boatX + 1 : state.boatX + 22;
-        const extra = state.boatIdx >= 2 ? 3 : (state.boatIdx >= 1 ? 2 : 1);
-        for (let i = 0; i < extra; i++) {
-          state.boatWake.push({ x: sternX + i * wakeDir * 2.2, y: WATER_Y + (i % 2), vx: wakeDir * (0.34 + Math.random() * 0.28), vy: (i - (extra - 1) / 2) * 0.14, life: 1, size: state.boatIdx >= 2 && i === 0 ? 3 : (state.boatIdx >= 1 ? 2 : 1), kind: i === extra - 1 && Math.random() < 0.65 ? "foam" : "trail" });
-        }
+        const wakeDir = boatDeltaX > 0 ? -1 : 1, sternX = wakeDir === -1 ? state.boatX + 1 : state.boatX + 22, extra = state.boatIdx >= 2 ? 3 : (state.boatIdx >= 1 ? 2 : 1);
+        for (let i = 0; i < extra; i++) state.boatWake.push({ x: sternX + i * wakeDir * 2.2, y: WATER_Y + (i % 2), vx: wakeDir * (0.34 + Math.random() * 0.28), vy: (i - (extra - 1) / 2) * 0.14, life: 1, size: state.boatIdx >= 2 && i === 0 ? 3 : (state.boatIdx >= 1 ? 2 : 1), kind: i === extra - 1 && Math.random() < 0.65 ? "foam" : "trail" });
       }
       for (const w of state.boatWake) { w.x += w.vx; w.y += w.vy; w.vx *= 0.94; w.vy *= 0.9; w.life -= dtMs / 780; }
       state.boatWake = state.boatWake.filter(w => w.life > 0);
 
       const hookAnchorX = state.boatX + 12, cap = hookCapacity();
-
       if (state.hook.state === "dropping") {
         state.hook.x = hookAnchorX; state.hook.y += hookDropSpeed();
         if (moveLeft) state.hook.x -= 0.45; if (moveRight) state.hook.x += 0.45;
-        for (const h of state.hazards) {
-          if (hitsHook(h, state.hook.x, state.hook.y)) {
-            state.hook.state = "reeling"; state.shakeTimerMs = 260; state.hitFlashMs = 300; state.streak = 1;
-            arcadeAudio.sfx(185, 0.16); showToast("¡Estorbo! Racha reiniciada"); break;
-          }
-        }
-        if (state.hook.state === "dropping") {
-          for (let i = state.fish.length - 1; i >= 0; i--) {
-            const f = state.fish[i];
-            if (hitsHook(f, state.hook.x, state.hook.y)) {
-              state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling";
-              state.catchFlashMs = 180; arcadeAudio.sfx(523, 0.07); updateShopUI(); break;
-            }
-          }
-        }
+        for (const h of state.hazards) if (hitsHook(h, state.hook.x, state.hook.y)) { state.hook.state = "reeling"; state.shakeTimerMs = 260; state.hitFlashMs = 300; state.streak = 1; arcadeAudio.sfx(185, 0.16); showToast("¡Estorbo! Racha reiniciada"); break; }
+        if (state.hook.state === "dropping") for (let i = state.fish.length - 1; i >= 0; i--) { const f = state.fish[i]; if (hitsHook(f, state.hook.x, state.hook.y)) { state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180; arcadeAudio.sfx(523, 0.07); updateShopUI(); break; } }
         if (state.hook.y >= maxDepthY()) state.hook.state = "reeling";
       } else if (state.hook.state === "reeling") {
         state.hook.x = hookAnchorX; state.hook.y -= hookReelSpeed();
-        if (state.hook.caughtList.length < cap) {
-          for (let i = state.fish.length - 1; i >= 0; i--) {
-            const f = state.fish[i];
-            if (hitsHook(f, state.hook.x, state.hook.y)) {
-              state.hook.caughtList.push(f); state.fish.splice(i, 1); state.catchFlashMs = 180;
-              arcadeAudio.sfx(587, 0.07); updateShopUI(); if (state.hook.caughtList.length >= cap) break;
-            }
-          }
-        }
+        if (state.hook.caughtList.length < cap) for (let i = state.fish.length - 1; i >= 0; i--) { const f = state.fish[i]; if (hitsHook(f, state.hook.x, state.hook.y)) { state.hook.caughtList.push(f); state.fish.splice(i, 1); state.catchFlashMs = 180; arcadeAudio.sfx(587, 0.07); updateShopUI(); if (state.hook.caughtList.length >= cap) break; } }
         syncCaughtPositions();
         if (state.hook.y <= WATER_Y - 4) {
           const list = state.hook.caughtList;
           if (list.length > 0) {
             state.streak = Math.min(5, state.streak + 1);
-            let totalGain = 0; const schoolCounts = {}; const names = [];
-            const weatherMult = getWeatherValueMult(); const qMap = state.questsByMap[state.map];
+            let totalGain = 0; const schoolCounts = {}, names = []; const weatherMult = getWeatherValueMult(), qMap = state.questsByMap[state.map];
             for (const f of list) {
               if (f.schoolId) schoolCounts[f.schoolId] = (schoolCounts[f.schoolId] || 0) + 1;
               const entry = state.dex[f.id] || { count: 0, shiny: false }; entry.count += 1; if (f.isShiny) entry.shiny = true; state.dex[f.id] = entry;
               if (qMap) { qMap.catch.progress = Math.min(qMap.catch.target, qMap.catch.progress + 1); if (f.scale > 1) qMap.xl.progress = Math.min(qMap.xl.target, qMap.xl.progress + 1); if (f.isShiny) qMap.shiny.progress = Math.min(qMap.shiny.target, qMap.shiny.progress + 1); }
               totalGain += Math.round(f.value * valueMultiplier() * weatherMult * (f.scale > 1 ? 1.35 : 1) * (f.isShiny ? 3 : 1));
               let label = `${f.isShiny ? "✨" : ""}${f.scale > 1 ? "XL " : ""}${f.name}`;
-              if (f.relicId && RELIC_MAP[f.relicId]) {
-                const rel = RELIC_MAP[f.relicId]; const cur = state.relics[rel.id] || 0;
-                if (cur < MAX_RELIC_COUNT) { state.relics[rel.id] = cur + 1; totalGain += rel.value; label += ` + ${rel.name}`; }
-                else { totalGain += rel.value * 2; label += ` + ${rel.name} (+${rel.value * 2}m)`; }
-              }
+              if (f.relicId && RELIC_MAP[f.relicId]) { const rel = RELIC_MAP[f.relicId], cur = state.relics[rel.id] || 0; if (cur < MAX_RELIC_COUNT) { state.relics[rel.id] = cur + 1; totalGain += rel.value; label += ` + ${rel.name}`; } else { totalGain += rel.value * 2; label += ` + ${rel.name} (+${rel.value * 2}m)`; } }
               names.push(label); state.caught += 1; state.mapMastery[state.map] = (state.mapMastery[state.map] || 0) + 1;
             }
             for (const cnt of Object.values(schoolCounts)) if (cnt >= 2) totalGain += cnt * 14;
-            state.coins += totalGain; syncBestScore(); saveLocalSave();
-            arcadeAudio.sfx(784, 0.13); showToast(`+${totalGain}m · Racha x${state.streak} (${names.join(" · ")})`);
+            state.coins += totalGain; syncBestScore(); saveLocalSave(); arcadeAudio.sfx(784, 0.13); showToast(`+${totalGain}m · Racha x${state.streak} (${names.join(" · ")})`);
           }
           state.hook.caughtList = []; state.hook.state = "idle"; updateShopUI();
         }
       }
 
       const fishMult = getFishSpeedMult();
-      for (const f of state.fish) {
-        f.x += f.dir * f.speed * fishMult; f.y += Math.sin(performance.now() * 0.0035 + f.phase) * 0.09;
-        for (const p of state.floorPlants) { if (Math.abs(f.x - p.x) < 16 && f.y > canvas.height - p.h - 26) { p.impulse = Math.max(-1.5, Math.min(1.5, p.impulse + f.dir * 0.12)); } }
-      }
+      for (const f of state.fish) { f.x += f.dir * f.speed * fishMult; f.y += Math.sin(performance.now() * 0.0035 + f.phase) * 0.09; for (const p of state.floorPlants) if (Math.abs(f.x - p.x) < 16 && f.y > canvas.height - p.h - 26) p.impulse = Math.max(-1.5, Math.min(1.5, p.impulse + f.dir * 0.12)); }
       for (const p of state.floorPlants) p.impulse *= 0.94;
-      state.fish = state.fish.filter(f => f.x > -72 && f.x < canvas.width + 72);
-      while (state.fish.length < targetFishCount()) spawnFish();
+      state.fish = state.fish.filter(f => f.x > -72 && f.x < canvas.width + 72); while (state.fish.length < targetFishCount()) spawnFish();
 
       const hazMult = getHazardSpeedMult();
       for (const h of state.hazards) { h.x += h.dir * h.speed * hazMult; h.y += Math.cos(performance.now() * 0.002 + h.phase) * 0.08; }
-      state.hazards = state.hazards.filter(h => h.x > -24 && h.x < canvas.width + 24);
-      while (state.hazards.length < 4) spawnHazard();
+      state.hazards = state.hazards.filter(h => h.x > -24 && h.x < canvas.width + 24); while (state.hazards.length < 4) spawnHazard();
 
       for (const b of state.bubbles) { b.y -= b.speed; b.x += Math.sin(performance.now() * 0.002 + b.y) * 0.12; if (b.y < WATER_Y + 6) { b.y = canvas.height - 4; b.x = Math.random() * canvas.width; } }
       for (const s of state.bgShips) s.x += s.dir * s.speed;
-      state.bgShips = state.bgShips.filter(s => s.x > -48 && s.x < canvas.width + 48);
-      if (state.bgShips.length < 2 && Math.random() < 0.0035) spawnBgShip();
+      state.bgShips = state.bgShips.filter(s => s.x > -48 && s.x < canvas.width + 48); if (state.bgShips.length < 2 && Math.random() < 0.0035) spawnBgShip();
 
-      if (state.weatherIntensity > 0.15 && state.map !== "reef" && state.weatherDrops.length < 95 && Math.random() < state.weatherIntensity * 0.9) {
-        state.weatherDrops.push({ x: Math.random() * (canvas.width + 44), y: 12 + Math.random() * 8, vx: state.map === "arctic" ? -0.22 : -1.35, vy: state.map === "arctic" ? 0.95 : 4.5, kind: state.map });
-      }
+      if (state.weatherIntensity > 0.15 && state.map !== "reef" && state.weatherDrops.length < 95 && Math.random() < state.weatherIntensity * 0.9) state.weatherDrops.push({ x: Math.random() * (canvas.width + 44), y: 12 + Math.random() * 8, vx: state.map === "arctic" ? -0.22 : -1.35, vy: state.map === "arctic" ? 0.95 : 4.5, kind: state.map });
       for (const d of state.weatherDrops) { d.x += d.vx; d.y += d.vy; if (d.kind === "ocean" && d.y >= WATER_Y && Math.random() < 0.4) state.splashes.push({ x: d.x, y: WATER_Y, life: 1 }); }
       state.weatherDrops = state.weatherDrops.filter(d => d.y < WATER_Y + 14 && d.x > -24);
-      for (const sp of state.splashes) sp.life -= dtMs / 260;
-      state.splashes = state.splashes.filter(sp => sp.life > 0);
+      for (const sp of state.splashes) sp.life -= dtMs / 260; state.splashes = state.splashes.filter(sp => sp.life > 0);
     }
 
     function drawSprite(targetCtx, sp, baseX, baseY, flip = false, scale = 1) {
       for (let r = 0; r < sp.rows.length; r++) {
         const row = sp.rows[r];
-        for (let c = 0; c < row.length; c++) {
-          const color = sp.palette[flip ? row[row.length - 1 - c] : row[c]];
-          if (!color) continue;
-          targetCtx.fillStyle = color; targetCtx.fillRect(baseX + c * scale, baseY + r * scale, scale, scale);
-        }
+        for (let c = 0; c < row.length; c++) { const color = sp.palette[flip ? row[row.length - 1 - c] : row[c]]; if (color) { targetCtx.fillStyle = color; targetCtx.fillRect(baseX + c * scale, baseY + r * scale, scale, scale); } }
       }
     }
 
     function drawAurora(t, blend) {
-      const strength = blend.night * 0.72 + blend.sunset * 0.22;
-      if (strength <= 0.04) return;
-      ctx.save();
+      const strength = blend.night * 0.72 + blend.sunset * 0.22; if (strength <= 0.04) return; ctx.save();
       for (let x = 64; x < 260; x += 2) {
-        const wave = Math.sin(x * 0.045 + t * 0.0012) * 6 + Math.cos(x * 0.09 - t * 0.0007) * 2;
-        const baseY = 10 + wave, height = 16 + Math.round((Math.sin(x * 0.06 + t * 0.0015) + 1) * 7);
-        const a = Math.max(0, Math.sin(((x - 64) / 196) * Math.PI)) * strength;
+        const wave = Math.sin(x * 0.045 + t * 0.0012) * 6 + Math.cos(x * 0.09 - t * 0.0007) * 2, baseY = 10 + wave, height = 16 + Math.round((Math.sin(x * 0.06 + t * 0.0015) + 1) * 7), a = Math.max(0, Math.sin(((x - 64) / 196) * Math.PI)) * strength;
         ctx.fillStyle = `rgba(74, 222, 128, ${(a * 0.65).toFixed(3)})`; ctx.fillRect(x, baseY, 2, Math.max(4, Math.round(height * 0.6)));
         ctx.fillStyle = `rgba(45, 212, 191, ${(a * 0.48).toFixed(3)})`; ctx.fillRect(x, baseY + Math.round(height * 0.48), 2, Math.max(2, Math.round(height * 0.42)));
         ctx.fillStyle = `rgba(167, 139, 250, ${(a * 0.36).toFixed(3)})`; ctx.fillRect(x, baseY - 2, 2, 3);
@@ -1255,91 +880,96 @@
     }
 
     function drawCelestialArc(t, isArctic, blend) {
-      if (blend.night > 0.2) {
-        ctx.save(); ctx.globalAlpha = Math.min(0.85, (blend.night - 0.2) * 1.1) * (1 - state.cloudAlpha * 0.7); ctx.fillStyle = "#f8fafc";
-        const stars = [[22, 12], [78, 18], [134, 9], [188, 20], [236, 11], [295, 16]];
-        for (let i = 0; i < stars.length; i++) if (Math.sin(t * 0.004 + i * 1.9) > -0.3) ctx.fillRect(stars[i][0], stars[i][1], 1, 1);
-        ctx.restore();
-      }
-      const p = state.timeMode === "cycle" ? blend.p : (state.timeMode === "day" ? 0.12 : (state.timeMode === "sunset" ? 0.44 : 0.78));
-      const cloudFade = 1 - state.cloudAlpha * 0.65;
-      let sunProg = -1;
-      if (p <= 0.54) sunProg = p / 0.54; else if (p >= 0.95) sunProg = 1 + (p - 0.95) / 0.09;
+      if (blend.night > 0.2) { ctx.save(); ctx.globalAlpha = Math.min(0.85, (blend.night - 0.2) * 1.1) * (1 - state.cloudAlpha * 0.7); ctx.fillStyle = "#f8fafc"; const stars = [[22, 12], [78, 18], [134, 9], [188, 20], [236, 11], [295, 16]]; for (let i = 0; i < stars.length; i++) if (Math.sin(t * 0.004 + i * 1.9) > -0.3) ctx.fillRect(stars[i][0], stars[i][1], 1, 1); ctx.restore(); }
+      const p = state.timeMode === "cycle" ? blend.p : (state.timeMode === "day" ? 0.12 : (state.timeMode === "sunset" ? 0.44 : 0.78)), cloudFade = 1 - state.cloudAlpha * 0.65;
+      let sunProg = -1; if (p <= 0.54) sunProg = p / 0.54; else if (p >= 0.95) sunProg = 1 + (p - 0.95) / 0.09;
       if (sunProg >= 0 && sunProg <= 1.06) {
-        const sProg = Math.min(1, sunProg), sAngle = sProg * Math.PI;
-        const sx = Math.round(24 + sProg * 212), sy = Math.round(WATER_Y + 9 - Math.sin(sAngle) * (isArctic ? 42 : 48));
+        const sProg = Math.min(1, sunProg), sAngle = sProg * Math.PI, sx = Math.round(24 + sProg * 212), sy = Math.round(WATER_Y + 9 - Math.sin(sAngle) * (isArctic ? 42 : 48));
         if (sy < WATER_Y + 6) {
           ctx.save(); ctx.globalAlpha = cloudFade * Math.min(1, Math.sin(sAngle) * 1.45 + 0.15);
           ctx.fillStyle = blend.sunset > 0.35 ? "rgba(254, 215, 170, 0.24)" : "rgba(253, 224, 71, 0.22)"; ctx.fillRect(sx - 11, sy - 11, 30, 30);
           ctx.fillStyle = blend.sunset > 0.35 ? "#fb923c" : "#f59e0b"; ctx.fillRect(sx - 3, sy - 3, 14, 14);
           ctx.fillStyle = blend.sunset > 0.35 ? "#fde047" : "#fef9c3"; ctx.fillRect(sx, sy, 8, 8);
+          const pulse = Math.sin(t * 0.004) > 0; ctx.fillStyle = pulse ? "#ffffff" : "#fde047";
+          ctx.fillRect(sx + 3, sy - 8, 2, 3); ctx.fillRect(sx + 3, sy + 13, 2, 3); ctx.fillRect(sx - 8, sy + 3, 3, 2); ctx.fillRect(sx + 13, sy + 3, 3, 2);
           ctx.restore();
         }
       }
       if (p >= 0.52 && p <= 0.97) {
-        const mProg = (p - 0.52) / 0.45, mAngle = mProg * Math.PI;
-        const mx = Math.round(32 + mProg * 200), my = Math.round(WATER_Y + 9 - Math.sin(mAngle) * 45);
+        const mProg = (p - 0.52) / 0.45, mAngle = mProg * Math.PI, mx = Math.round(32 + mProg * 200), my = Math.round(WATER_Y + 9 - Math.sin(mAngle) * 45);
         if (my < WATER_Y + 6) {
           ctx.save(); ctx.globalAlpha = Math.max(0.2, (1 - state.cloudAlpha * 0.45) * Math.min(1, Math.sin(mAngle) * 1.4 + 0.25));
-          ctx.fillStyle = "#cbd5e1"; ctx.fillRect(mx + 1, my + 1, 11, 11);
-          ctx.fillStyle = "#f8fafc"; ctx.fillRect(mx, my + 1, 10, 10); ctx.fillRect(mx + 1, my, 8, 12);
-          ctx.restore();
+          ctx.fillStyle = "#cbd5e1"; ctx.fillRect(mx + 1, my + 1, 11, 11); ctx.fillStyle = "#f8fafc"; ctx.fillRect(mx, my + 1, 10, 10); ctx.fillRect(mx + 1, my, 8, 12);
+          ctx.fillStyle = "#e2e8f0"; ctx.fillRect(mx + 2, my + 3, 2, 2); ctx.fillRect(mx + 6, my + 7, 2, 2); ctx.restore();
         }
       }
     }
 
     function drawClouds(blend) {
-      if (state.cloudAlpha <= 0.02) return;
-      ctx.save(); ctx.globalAlpha = state.cloudAlpha;
+      if (state.cloudAlpha <= 0.02) return; ctx.save(); ctx.globalAlpha = state.cloudAlpha;
       const baseColor = state.map === "arctic" ? "#cbd5e1" : (state.map === "reef" ? "#e2e8f0" : (blend.night > 0.5 ? "#1e293b" : "#475569"));
       const highlightColor = state.map === "arctic" ? "#f1f5f9" : (state.map === "reef" ? "#f8fafc" : (blend.night > 0.5 ? "#334155" : "#64748b"));
-      for (const c of state.clouds) {
-        const x = Math.round(c.x), y = Math.round(c.y);
-        ctx.fillStyle = baseColor; ctx.fillRect(x, y + 4, c.w, c.h - 4); ctx.fillRect(x + 6, y + 1, Math.round(c.w * 0.72), 4);
-        ctx.fillStyle = highlightColor; ctx.fillRect(x + 10, y, Math.round(c.w * 0.48), 4);
-      }
+      for (const c of state.clouds) { const x = Math.round(c.x), y = Math.round(c.y); ctx.fillStyle = baseColor; ctx.fillRect(x, y + 4, c.w, c.h - 4); ctx.fillRect(x + 6, y + 1, Math.round(c.w * 0.72), 4); ctx.fillStyle = highlightColor; ctx.fillRect(x + 10, y, Math.round(c.w * 0.48), 4); }
       ctx.restore();
     }
 
     function drawLightning() {
       if (state.map !== "ocean" || state.lightning.flash <= 0.02) return;
       const f = state.lightning.flash; ctx.save();
+      ctx.fillStyle = `rgba(254, 249, 195, ${(f * 0.42).toFixed(3)})`; ctx.fillRect(state.lightning.x - 16, state.lightning.y0 - 4, 32, 11);
       ctx.strokeStyle = `rgba(254, 249, 195, ${(f * 0.98).toFixed(3)})`; ctx.lineWidth = 2;
       for (const [x1, y1, x2, y2] of state.lightning.segments) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
       ctx.strokeStyle = `rgba(186, 230, 253, ${(f * 0.75).toFixed(3)})`; ctx.lineWidth = 1;
       for (const [x1, y1, x2, y2] of state.lightning.branch) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-      ctx.restore();
+      ctx.fillStyle = `rgba(240, 249, 255, ${(f * 0.7).toFixed(3)})`; ctx.fillRect(state.lightning.x - 8, WATER_Y - 1, 16, 2); ctx.restore();
     }
 
     function drawSeagulls(t) {
       if (state.map !== "ocean") return;
       for (const g of state.seagulls) {
-        const x = Math.round(g.x), y = Math.round(g.y + Math.sin(t * 0.004 + g.phase) * 1.2);
-        const flap = Math.sin(t * 0.011 + g.phase), wingLift = flap > 0.35 ? -2 : (flap < -0.35 ? 1 : 0);
+        const x = Math.round(g.x), y = Math.round(g.y + Math.sin(t * 0.004 + g.phase) * 1.2), flap = Math.sin(t * 0.011 + g.phase), wingLift = flap > 0.35 ? -2 : (flap < -0.35 ? 1 : 0);
         ctx.fillStyle = "#f8fafc"; ctx.fillRect(x, y, 4, 2); ctx.fillRect(x - 4, y + wingLift, 4, 1); ctx.fillRect(x + 4, y + wingLift, 4, 1);
+        ctx.fillStyle = "#334155"; ctx.fillRect(x - 4, y + wingLift, 1, 1); ctx.fillRect(x + 7, y + wingLift, 1, 1);
+        ctx.fillStyle = "#f59e0b"; ctx.fillRect(g.dir === 1 ? x + 4 : x - 1, y, 1, 1);
       }
       const dl = state.dolphin;
       if (dl.active) {
         const arc = Math.sin(dl.t * Math.PI), tilt = Math.round(Math.cos(dl.t * Math.PI) * 2), dx = Math.round(dl.x), dy = Math.round(WATER_Y + 2 - arc * 15), f = dl.dir;
         const px = (ox, oy, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(f === 1 ? dx + ox : dx + (13 - ox - w), dy + oy + tilt, w, h); };
-        px(1, 2, 9, 2, "#0284c7"); px(2, 1, 8, 2, "#38bdf8"); px(5, -1, 2, 2, "#0369a1"); px(3, 4, 6, 1, "#e0f2fe");
+        px(1, 2, 9, 2, "#0284c7"); px(2, 1, 8, 2, "#38bdf8"); px(5, -1, 2, 2, "#0369a1"); px(10, 2, 3, 2, "#bae6fd"); px(9, 2, 1, 1, "#0f172a"); px(3, 4, 6, 1, "#e0f2fe"); px(-2, 1, 3, 2, "#0284c7"); px(-3, 0, 2, 1, "#38bdf8");
+      }
+    }
+
+    function drawPenguins(t) {
+      const baseX = 248, waterLine = WATER_Y + 2, waddle = Math.sin(t * 0.005) > 0 ? 0 : 1;
+      for (const p of [{ x: baseX - 16, y: waterLine - 9 + waddle, face: 1 }, { x: baseX + 52, y: waterLine - 9 + (1 - waddle), face: -1 }]) {
+        const px = Math.round(p.x), py = Math.round(p.y);
+        ctx.fillStyle = "#bae6fd"; ctx.fillRect(px - 1, py + 9, 9, 2); ctx.fillStyle = "#0f172a"; ctx.fillRect(px + 1, py, 5, 8); ctx.fillStyle = "#1e293b"; ctx.fillRect(px + 2, py + 1, 3, 6);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(px + 2, py + 3, 3, 4); ctx.fillRect(p.face === 1 ? px + 3 : px + 1, py + 1, 3, 2);
+        ctx.fillStyle = "#020617"; ctx.fillRect(p.face === 1 ? px + 5 : px + 1, py + 2, 1, 1); ctx.fillStyle = "#fb923c"; ctx.fillRect(p.face === 1 ? px + 6 : px, py + 2, 1, 1);
+        ctx.fillStyle = "#f97316"; ctx.fillRect(px + 2, py + 8, 1, 1); ctx.fillRect(px + 4, py + 8, 1, 1);
       }
     }
 
     function drawOrcaShadow(t) {
-      const os = state.orcaShadow, x = Math.round(os.x), y = Math.round(os.y + Math.sin(t * 0.0018) * 3), f = os.dir;
-      ctx.save();
+      const os = state.orcaShadow, x = Math.round(os.x), y = Math.round(os.y + Math.sin(t * 0.0018) * 3), f = os.dir; ctx.save();
       const px = (ox, oy, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(f === 1 ? x + ox : x + (38 - ox - w), y + oy, w, h); };
       ctx.globalAlpha = 0.35; px(f === 1 ? -7 : 39, 6, 3, 2, "#e0f2fe"); px(f === 1 ? -12 : 44, 5, 2, 2, "#bae6fd");
-      ctx.globalAlpha = 0.32; px(2, 12, 26, 2, "#020617");
-      ctx.globalAlpha = 0.88; px(1, 3, 30, 8, "#020617"); px(6, 2, 19, 2, "#1e293b"); px(15, -6, 4, 9, "#020617"); px(16, -9, 2, 3, "#38bdf8");
-      ctx.globalAlpha = 0.95; px(8, 8, 17, 3, "#f8fafc"); px(26, 5, 4, 2, "#f8fafc"); px(10, 3, 10, 1, "#7dd3fc");
+      ctx.globalAlpha = 0.25; px(3, 12, 24, 2, "#020617");
+      ctx.globalAlpha = 0.86; px(1, 3, 30, 8, "#020617"); px(6, 2, 19, 2, "#1e293b"); px(15, -6, 4, 9, "#020617"); px(16, -9, 2, 3, "#38bdf8"); px(-5, 2, 10, 3, "#020617"); px(-8, 1, 4, 3, "#0f172a"); px(-5, 7, 10, 3, "#020617"); px(11, 10, 6, 3, "#0f172a");
+      ctx.globalAlpha = 0.94; px(8, 8, 17, 3, "#f8fafc"); px(26, 5, 4, 2, "#f8fafc"); px(10, 3, 10, 1, "#7dd3fc"); ctx.restore();
+
+      ctx.save(); ctx.globalAlpha = 0.34;
+      for (const af of state.arcticBgFauna) {
+        const ax = Math.round(af.x), ay = Math.round(af.y + Math.sin(t * 0.0024 + af.x) * 2);
+        if (af.kind === "seal") { ctx.fillStyle = "#475569"; ctx.fillRect(ax, ay, 14, 5); ctx.fillRect(af.dir === 1 ? ax + 12 : ax - 3, ay + 1, 5, 3); ctx.fillRect(af.dir === 1 ? ax - 4 : ax + 13, ay + 2, 4, 2); }
+        else { ctx.fillStyle = "#cbd5e1"; ctx.fillRect(ax, ay, 7, 3); ctx.fillRect(af.dir === 1 ? ax - 3 : ax + 7, ay, 3, 3); }
+      }
       ctx.restore();
 
       for (const di of state.driftIce) {
         const dx = Math.round(di.x), dy = Math.round(di.y + Math.sin(t * 0.002 + dx) * 0.8);
-        ctx.fillStyle = "#e0f2fe"; ctx.fillRect(dx, dy, di.w, 3);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(dx + 3, dy - 2, Math.max(4, di.w - 6), 2);
+        ctx.fillStyle = "#e0f2fe"; ctx.fillRect(dx, dy, di.w, 3); ctx.fillStyle = "#f8fafc"; ctx.fillRect(dx + 3, dy - 2, Math.max(4, di.w - 6), 2);
       }
       for (const v of state.arcticVents) {
         if (v.activeMs <= 0) continue;
@@ -1350,82 +980,91 @@
 
     function drawReefTurtle(t) {
       const rt = state.reefTurtle, x = Math.round(rt.x), y = Math.round(rt.y + Math.sin(t * 0.002 + rt.phase) * 2), flip = rt.dir === -1, flap = Math.round(Math.sin(t * 0.006 + rt.phase) * 2);
-      ctx.save(); ctx.globalAlpha = 0.8;
-      ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y + 1, 18, 8); ctx.fillStyle = "#14b8a6"; ctx.fillRect(x + 2, y - 1, 14, 7);
-      ctx.fillStyle = "#2dd4bf"; ctx.fillRect(flip ? x - 6 : x + 18, y + 2, 6, 4);
-      ctx.fillStyle = "#0d9488"; ctx.fillRect(flip ? x + 11 : x + 3, y - 3 + flap, 4, 3); ctx.fillRect(flip ? x + 11 : x + 3, y + 8 - flap, 4, 3);
+      ctx.save(); ctx.globalAlpha = 0.78;
+      ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y + 1, 18, 8); ctx.fillStyle = "#14b8a6"; ctx.fillRect(x + 2, y - 1, 14, 7); ctx.fillStyle = "#fde047"; ctx.fillRect(x + 4, y, 10, 1);
+      ctx.fillStyle = "#5eead4"; ctx.fillRect(x + 4, y + 2, 3, 2); ctx.fillRect(x + 10, y + 2, 3, 2); ctx.fillRect(x + 7, y + 5, 4, 2);
+      const headX = flip ? x - 6 : x + 18; ctx.fillStyle = "#2dd4bf"; ctx.fillRect(headX, y + 2, 6, 4); ctx.fillStyle = "#042f2e"; ctx.fillRect(flip ? headX + 1 : headX + 4, y + 3, 1, 1);
+      ctx.fillStyle = "#0d9488"; ctx.fillRect(flip ? x + 11 : x + 3, y - 3 + flap, 4, 3); ctx.fillRect(flip ? x + 11 : x + 3, y + 8 - flap, 4, 3); ctx.fillRect(flip ? x + 17 : x - 3, y + 5, 4, 2); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = "#fef08a";
+      for (const rs of state.reefSilhouettes) { const sx = Math.round(rs.x), sy = Math.round(rs.y + Math.sin(t * 0.003 + rs.x) * 1.5); ctx.fillRect(sx, sy, 7, 3); ctx.fillRect(rs.dir === 1 ? sx - 3 : sx + 7, sy, 3, 3); }
       ctx.restore();
+    }
+
+    function drawReefTrees(baseX, waterLine, t) {
+      const sway = Math.round(Math.sin(t * 0.0018) * 1.5);
+      ctx.fillStyle = "#d97706"; ctx.fillRect(baseX, waterLine - 1, 56, 4); ctx.fillStyle = "#fde68a"; ctx.fillRect(baseX + 4, waterLine - 3, 48, 3);
+      const tx1 = baseX + 20; ctx.fillStyle = "#78350f"; ctx.fillRect(tx1, waterLine - 9, 4, 7); ctx.fillRect(tx1 - 1, waterLine - 16, 4, 7); ctx.fillRect(tx1 - 2, waterLine - 22, 4, 6);
+      ctx.fillStyle = "#15803d"; ctx.fillRect(tx1 - 11 + sway, waterLine - 25, 22, 3); ctx.fillStyle = "#22c55e"; ctx.fillRect(tx1 - 9 + sway, waterLine - 26, 18, 2);
+      const tx2 = baseX + 39; ctx.fillStyle = "#78350f"; ctx.fillRect(tx2, waterLine - 8, 4, 6); ctx.fillRect(tx2 + 1, waterLine - 14, 4, 6); ctx.fillRect(tx2 + 2, waterLine - 19, 3, 5);
+      ctx.fillStyle = "#166534"; ctx.fillRect(tx2 - 5 + sway, waterLine - 21, 17, 3); ctx.fillStyle = "#4ade80"; ctx.fillRect(tx2 - 3 + sway, waterLine - 22, 13, 2);
     }
 
     function drawFloorPlants(t, blend) {
       if (state.map === "arctic") {
         for (const ic of state.iceChunks) {
           const ix = Math.round(ic.x + Math.sin(t * 0.0014 + ic.phase) * 2), iy = Math.round(ic.y + Math.cos(t * 0.002 + ic.phase) * 1);
+          ctx.fillStyle = "rgba(3, 105, 161, 0.65)"; ctx.fillRect(ix + 2, iy + ic.h - 2, ic.w - 4, 2);
           ctx.fillStyle = "rgba(56, 189, 248, 0.72)"; ctx.fillRect(ix + 1, iy + 3, ic.w - 2, ic.h - 4);
+          ctx.fillStyle = "rgba(186, 230, 253, 0.85)"; ctx.fillRect(ix + 3, iy + 1, ic.w - 6, 3);
           ctx.fillStyle = "rgba(248, 250, 252, 0.95)"; ctx.fillRect(ix + 6, iy, Math.max(4, ic.w - 12), 2);
+          if (ic.kind === "shard") { ctx.fillStyle = "rgba(224, 242, 254, 0.9)"; ctx.fillRect(ix + Math.round(ic.w * 0.45), iy - 3, 5, 3); }
         }
-        ctx.fillStyle = "rgba(224, 242, 254, 0.75)";
-        for (const fb of state.frozenBubbles) ctx.fillRect(Math.round(fb.x), Math.round(fb.y), fb.r, fb.r);
+        ctx.fillStyle = "rgba(224, 242, 254, 0.75)"; for (const fb of state.frozenBubbles) ctx.fillRect(Math.round(fb.x), Math.round(fb.y), fb.r, fb.r);
         return;
       }
       const isReef = state.map === "reef";
       for (const p of state.floorPlants) {
         const segH = Math.max(3, Math.round(p.h / p.segs));
         for (let s = 0; s < p.segs; s++) {
-          const curX = Math.round(p.x + Math.sin(t * 0.0022 + p.phase + s * 0.7) * (1.2 + s * 0.45) + p.impulse * (s + 1) * 1.6);
-          const curY = canvas.height - (s + 1) * segH;
+          const curX = Math.round(p.x + Math.sin(t * 0.0022 + p.phase + s * 0.7) * (1.2 + s * 0.45) + p.impulse * (s + 1) * 1.6), curY = canvas.height - (s + 1) * segH;
           ctx.fillStyle = s === 0 ? "#14532d" : (s % 2 === 0 ? "#15803d" : "#16a34a"); ctx.fillRect(curX, curY, 4, segH);
-          ctx.fillStyle = isReef ? "#4ade80" : "#22c55e";
-          if (s % 2 === 0) ctx.fillRect(curX + 4, curY, 3, 3); else ctx.fillRect(curX - 3, curY + 1, 3, 3);
+          ctx.fillStyle = isReef ? "#4ade80" : "#22c55e"; if (s % 2 === 0) ctx.fillRect(curX + 4, curY, 3, 3); else ctx.fillRect(curX - 3, curY + 1, 3, 3);
+          if (s === p.segs - 1) { ctx.fillStyle = "#86efac"; ctx.fillRect(curX + 1, curY - 1, 2, 2); }
         }
       }
       if (isReef) {
         const glow = 0.45 + blend.night * 0.55 + Math.sin(t * 0.004) * 0.15;
-        for (const rc of state.reefCorals) {
-          ctx.save(); ctx.globalAlpha = Math.max(0.25, Math.min(1, glow));
-          ctx.fillStyle = rc.color; ctx.fillRect(rc.x, canvas.height - rc.h, 5, rc.h); ctx.fillRect(rc.x - 2, canvas.height - rc.h + 3, 9, 3);
-          ctx.restore();
-        }
-        for (const sf of state.reefStarfish) {
-          ctx.fillStyle = sf.color; ctx.fillRect(sf.x, sf.y, 5, 3); ctx.fillRect(sf.x + 1, sf.y - 1, 3, 5);
-        }
+        for (const rc of state.reefCorals) { ctx.save(); ctx.globalAlpha = Math.max(0.25, Math.min(1, glow)); ctx.fillStyle = rc.color; ctx.fillRect(rc.x, canvas.height - rc.h, 5, rc.h); ctx.fillRect(rc.x - 2, canvas.height - rc.h + 3, 9, 3); ctx.restore(); }
+        for (const sf of state.reefStarfish) { ctx.fillStyle = sf.color; ctx.fillRect(sf.x, sf.y, 5, 3); ctx.fillRect(sf.x + 1, sf.y - 1, 3, 5); }
       }
     }
 
     function drawLighthouseOrGlacier(t, blend) {
       const baseX = 248, waterLine = WATER_Y + 2;
       if (state.map === "arctic") {
-        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(baseX + 6, waterLine - 9, 42, 7); ctx.fillStyle = "#f8fafc"; ctx.fillRect(baseX + 15, waterLine - 21, 24, 5);
-        return;
+        ctx.fillStyle = "#93c5fd"; ctx.fillRect(14, waterLine - 9, 36, 9); ctx.fillStyle = "#e0f2fe"; ctx.fillRect(20, waterLine - 15, 22, 6); ctx.fillStyle = "#f8fafc"; ctx.fillRect(25, waterLine - 18, 12, 3);
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(baseX - 5, waterLine - 2, 66, 6); ctx.fillStyle = "#e2e8f0"; ctx.fillRect(baseX + 6, waterLine - 9, 42, 7); ctx.fillStyle = "#f1f5f9"; ctx.fillRect(baseX + 10, waterLine - 16, 34, 7); ctx.fillStyle = "#f8fafc"; ctx.fillRect(baseX + 15, waterLine - 21, 24, 5); ctx.fillRect(baseX + 21, waterLine - 24, 12, 3);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(baseX + 36, waterLine - 10, 14, 8); ctx.fillStyle = "#1e3a5f"; ctx.fillRect(baseX + 38, waterLine - 9, 10, 7); ctx.fillStyle = "#7dd3fc"; ctx.fillRect(baseX + 40, waterLine - 7, 6, 5);
+        drawPenguins(t); return;
       }
-      if (state.map === "reef") {
-        const sway = Math.round(Math.sin(t * 0.0018) * 1.5);
-        ctx.fillStyle = "#fde68a"; ctx.fillRect(baseX + 4, waterLine - 3, 48, 3);
-        ctx.fillStyle = "#78350f"; ctx.fillRect(baseX + 20, waterLine - 22, 4, 20);
-        ctx.fillStyle = "#22c55e"; ctx.fillRect(baseX + 9 + sway, waterLine - 25, 24, 3);
-        return;
-      }
-      ctx.fillStyle = "#57534e"; ctx.fillRect(baseX, waterLine - 3, 46, 7);
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(baseX + 20, waterLine - 13, 12, 6); ctx.fillStyle = "#ef4444"; ctx.fillRect(baseX + 21, waterLine - 17, 10, 4);
-      ctx.fillStyle = "#fef08a"; ctx.fillRect(baseX + 24, waterLine - 27, 4, 3);
+      if (state.map === "reef") { drawReefTrees(baseX, waterLine, t); return; }
+      ctx.fillStyle = "#57534e"; ctx.fillRect(baseX, waterLine - 3, 46, 7); ctx.fillStyle = "#78716c"; ctx.fillRect(baseX + 4, waterLine - 5, 38, 3); ctx.fillStyle = "#15803d"; ctx.fillRect(baseX + 7, waterLine - 7, 32, 3);
+      const towerX = baseX + 20; ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX, waterLine - 13, 12, 6); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 1, waterLine - 17, 10, 4); ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX + 2, waterLine - 21, 8, 4); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 3, waterLine - 24, 6, 3); ctx.fillStyle = "#fef08a"; ctx.fillRect(towerX + 4, waterLine - 27, 4, 3); ctx.fillStyle = "#991b1b"; ctx.fillRect(towerX + 3, waterLine - 30, 6, 3);
+      const lightStrength = Math.max(blend.sunset * 0.65, blend.night, state.weather.active ? state.weatherIntensity * 0.78 : 0), sweep = Math.sin(t * 0.0022);
+      if (lightStrength > 0.08 && sweep > -0.25) { ctx.fillStyle = `rgba(254, 249, 195, ${(0.14 + lightStrength * 0.28).toFixed(3)})`; for (let i = 1; i <= 14; i++) ctx.fillRect(towerX + 4 - i * 4, waterLine - 26 - Math.floor(i * 0.35), 4, 2 + Math.floor(i * 0.35)); }
     }
 
     function drawBgShips() {
+      const isArctic = state.map === "arctic", isReef = state.map === "reef";
       for (const s of state.bgShips) {
         const x = Math.round(s.x), y = WATER_Y + 1;
         ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fillRect(s.dir === 1 ? x - 12 : x + 22, y + 1, 12, 2);
-        ctx.fillStyle = "#92400e"; ctx.fillRect(x + 1, y - 3, 21, 3); ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 12, y - 16, 4, 13);
+        if (isArctic) { ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 3, y, 17, 2); ctx.fillStyle = "#ea580c"; ctx.fillRect(x + 1, y - 3, 21, 3); ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 7, y - 8, 8, 5); ctx.fillStyle = "#38bdf8"; ctx.fillRect(x + 8, y - 6, 6, 2); }
+        else if (isReef) { ctx.fillStyle = "#042f2e"; ctx.fillRect(x + 2, y, 20, 2); ctx.fillStyle = "#fef3c7"; ctx.fillRect(x + 1, y - 3, 22, 3); ctx.fillStyle = "#78350f"; ctx.fillRect(x + 11, y - 17, 2, 14); ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 13, y - 16, 7, 10); }
+        else if (s.kind === "sail") { ctx.fillStyle = "#451a03"; ctx.fillRect(x + 10, y - 18, 2, 17); ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 12, y - 16, 4, 13); ctx.fillStyle = "#92400e"; ctx.fillRect(x + 1, y - 3, 21, 3); }
+        else { ctx.fillStyle = "#1e293b"; ctx.fillRect(x + 1, y - 3, 21, 3); ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 5, y - 9, 9, 6); ctx.fillStyle = "#dc2626"; ctx.fillRect(x + 12, y - 14, 3, 5); }
       }
     }
 
     function drawScenery(t) {
       const isArctic = state.map === "arctic", isReef = state.map === "reef", blend = getCycleBlend();
       const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
-      sky.addColorStop(0, blendPalette(blend, isArctic ? "#bae6fd" : "#7dd3fc", "#7c2d12", "#090d16"));
+      sky.addColorStop(0, blendPalette(blend, isArctic ? "#bae6fd" : (isReef ? "#38bdf8" : "#7dd3fc"), "#7c2d12", "#090d16"));
       sky.addColorStop(1, blendPalette(blend, "#e0f2fe", "#fb923c", "#1e293b"));
       ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, WATER_Y);
       if (isArctic) drawAurora(t, blend);
       drawCelestialArc(t, isArctic, blend); drawClouds(blend); drawLightning(); drawSeagulls(t); drawLighthouseOrGlacier(t, blend); drawBgShips();
+      if (state.cloudAlpha > 0.04) { ctx.fillStyle = `rgba(15, 23, 42, ${(state.cloudAlpha * 0.34).toFixed(3)})`; ctx.fillRect(0, 0, canvas.width, WATER_Y); }
 
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
       sea.addColorStop(0, blendPalette(blend, isArctic ? "#e0f2fe" : (isReef ? "#2dd4bf" : "#67e8f9"), "#0ea5e9", "#0f172a"));
@@ -1434,24 +1073,28 @@
       ctx.fillStyle = sea; ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
       if (isArctic) drawOrcaShadow(t);
-      if (isReef) drawReefTurtle(t);
+      if (isReef) { drawReefTurtle(t); ctx.fillStyle = "rgba(19, 78, 74, 0.55)"; ctx.fillRect(0, canvas.height - 4, canvas.width, 4); }
       drawFloorPlants(t, blend);
 
+      const shift = t * 0.0016;
+      for (let row = 0; row < 4; row++) { const yBase = WATER_Y + 14 + row * 42; ctx.fillStyle = row === 0 ? "rgba(224, 242, 254, 0.28)" : "rgba(186, 230, 253, 0.12)"; for (let x = 0; x < canvas.width; x += 14) ctx.fillRect(x, yBase + Math.round(Math.sin(x * 0.05 + shift + row * 1.7) * 2), 6, 1); }
       for (const b of state.bubbles) { ctx.fillStyle = "rgba(240,249,255,0.34)"; ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r); }
+
       const foamShift = Math.floor(t * (isReef ? 0.015 : 0.01));
-      for (let x = 0; x < canvas.width; x += 2) {
-        const w = Math.sin((x + foamShift) * 0.14);
-        ctx.fillStyle = isArctic ? "#ffffff" : (isReef ? "#ccfbf1" : (w > 0.5 ? "#ffffff" : "#e0f2fe"));
-        ctx.fillRect(x, WATER_Y + (w > 0.65 ? -1 : 0), 2, 2);
+      for (let x = 0; x < canvas.width; x += 2) { const w = Math.sin((x + foamShift) * 0.14); ctx.fillStyle = isArctic ? "#ffffff" : (isReef ? "#ccfbf1" : (w > 0.5 ? "#ffffff" : "#e0f2fe")); ctx.fillRect(x, WATER_Y + (w > 0.65 ? -1 : 0), 2, 2); }
+      for (const w of state.boatWake) {
+        const wx = Math.round(w.x), wy = Math.round(w.y);
+        if (w.kind === "foam") { ctx.fillStyle = `rgba(186, 230, 253, ${(w.life * 0.45).toFixed(2)})`; ctx.fillRect(wx, wy + 2, Math.max(1, w.size - 1), 1); ctx.fillStyle = `rgba(255, 255, 255, ${(w.life * 0.92).toFixed(2)})`; ctx.fillRect(wx, wy, w.size, 1); }
+        else { ctx.fillStyle = `rgba(224, 242, 254, ${(w.life * 0.72).toFixed(2)})`; ctx.fillRect(wx, wy + 1, w.size, 1); }
       }
-      for (const w of state.boatWake) { ctx.fillStyle = `rgba(224, 242, 254, ${(w.life * 0.72).toFixed(2)})`; ctx.fillRect(Math.round(w.x), Math.round(w.y + 1), w.size, 1); }
 
       if (state.weatherIntensity > 0.05 && !isReef) {
         ctx.save(); ctx.globalAlpha = Math.min(1, state.weatherIntensity);
         for (const d of state.weatherDrops) {
-          ctx.fillStyle = d.kind === "arctic" ? "rgba(255,255,255,0.92)" : "rgba(226,232,240,0.88)";
-          ctx.fillRect(Math.round(d.x), Math.round(d.y), d.kind === "arctic" ? 2 : 1, d.kind === "arctic" ? 2 : 7);
+          if (d.kind === "arctic") { ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(Math.round(d.x), Math.round(d.y), 2, 2); }
+          else { ctx.fillStyle = "rgba(226,232,240,0.88)"; ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 7); ctx.fillRect(Math.round(d.x - 1), Math.round(d.y + 4), 1, 3); }
         }
+        for (const sp of state.splashes) { ctx.fillStyle = `rgba(240,249,255,${Math.max(0, sp.life * 0.8).toFixed(2)})`; ctx.fillRect(Math.round(sp.x - 2), WATER_Y - 1, 1, 1); ctx.fillRect(Math.round(sp.x + 2), WATER_Y - 1, 1, 1); }
         ctx.restore();
       }
     }
@@ -1463,66 +1106,51 @@
       if (f.isShiny) {
         const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 4);
         ctx.fillStyle = "#fde047"; ctx.fillRect(sx - 1, sy, 3, 1); ctx.fillRect(sx, sy - 1, 1, 3);
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(sx, sy, 1, 1);
+        ctx.fillStyle = "rgba(254,240,138,0.65)"; ctx.fillRect(sx - 2, sy, 1, 1); ctx.fillRect(sx + 2, sy, 1, 1); ctx.fillRect(sx, sy - 2, 1, 1); ctx.fillRect(sx, sy + 2, 1, 1);
       }
     }
 
     function drawDepthGauge() {
       const maxY = maxDepthY(), gaugeTop = WATER_Y + 4, gaugeH = Math.max(10, maxY - gaugeTop), x = canvas.width - 6;
       ctx.fillStyle = "rgba(11, 19, 32, 0.45)"; ctx.fillRect(x, gaugeTop, 2, gaugeH);
-      if (state.hook.state !== "idle") {
-        const py = Math.round(gaugeTop + Math.max(0, Math.min(1, (state.hook.y - WATER_Y) / Math.max(1, maxY - WATER_Y))) * gaugeH);
-        ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : "#fde047"; ctx.fillRect(x - 1, py - 1, 4, 3);
-      }
+      if (state.hook.state !== "idle") { const py = Math.round(gaugeTop + Math.max(0, Math.min(1, (state.hook.y - WATER_Y) / Math.max(1, maxY - WATER_Y))) * gaugeH); ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : "#fde047"; ctx.fillRect(x - 1, py - 1, 4, 3); }
     }
 
     function draw() {
-      const t = performance.now();
-      const shakeX = state.shakeTimerMs > 0 ? Math.round(Math.sin(t * 0.09) * 2.5) : 0;
-      const shakeY = state.shakeTimerMs > 0 ? Math.round(Math.cos(t * 0.11) * 1.5) : 0;
-      ctx.save(); ctx.translate(shakeX, shakeY);
-      drawScenery(t);
-      ctx.fillStyle = "rgba(240,249,255,0.25)"; ctx.fillRect(0, maxDepthY(), canvas.width, 1);
-      drawDepthGauge();
+      const t = performance.now(), shakeX = state.shakeTimerMs > 0 ? Math.round(Math.sin(t * 0.09) * 2.5) : 0, shakeY = state.shakeTimerMs > 0 ? Math.round(Math.cos(t * 0.11) * 1.5) : 0;
+      ctx.save(); ctx.translate(shakeX, shakeY); drawScenery(t);
+      ctx.fillStyle = "rgba(240,249,255,0.25)"; ctx.fillRect(0, maxDepthY(), canvas.width, 1); drawDepthGauge();
       for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), false, 1);
       for (const f of state.fish) drawFishWithShiny(f);
 
-      const boatList = BOAT_SPRITES[state.map] || BOAT_SPRITES.ocean;
-      const boatSp = boatList[Math.max(0, Math.min(boatList.length - 1, state.boatIdx))];
+      const boatList = BOAT_SPRITES[state.map] || BOAT_SPRITES.ocean, boatSp = boatList[Math.max(0, Math.min(boatList.length - 1, state.boatIdx))];
       drawSprite(ctx, boatSp, Math.round(state.boatX), WATER_Y - boatSp.rows.length + 3 + Math.round(Math.sin(t * 0.003) * 1), false, 1);
 
       if (state.hook.state !== "idle") {
-        const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
-        const hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
+        const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
         ctx.fillStyle = skin.line; ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
         if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(hx - 4, hy - 3, 9, 9); }
-        ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : (state.catchFlashMs > 0 ? "#4ade80" : skin.hook);
-        ctx.fillRect(hx - 1, hy, 3, 3);
+        ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : (state.catchFlashMs > 0 ? "#4ade80" : skin.hook); ctx.fillRect(hx - 1, hy, 3, 3);
         if (state.hitFlashMs > 0) { ctx.fillStyle = "rgba(239, 68, 68, 0.45)"; ctx.fillRect(hx - 5, hy - 4, 11, 11); }
         else if (state.catchFlashMs > 0) { ctx.fillStyle = "rgba(74, 222, 128, 0.35)"; ctx.fillRect(hx - 4, hy - 3, 9, 9); }
+        if (skin.sparkles) { const pulse = 0.5 + 0.5 * Math.sin(t * 0.004); ctx.fillStyle = `rgba(254, 240, 138, ${pulse.toFixed(2)})`; ctx.fillRect(hx, hy - 5, 1, 3); ctx.fillRect(hx - 5, hy + 1, 3, 1); ctx.fillRect(hx + 3, hy + 1, 3, 1); }
         for (const f of state.hook.caughtList) drawFishWithShiny(f);
       }
       ctx.restore();
     }
 
-    function loop(now) {
-      const dtMs = Math.max(0, Math.min(100, (now || performance.now()) - lastTime));
-      lastTime = now || performance.now();
-      update(dtMs); draw(); requestAnimationFrame(loop);
-    }
+    function loop(now) { const dtMs = Math.max(0, Math.min(100, (now || performance.now()) - lastTime)); lastTime = now || performance.now(); update(dtMs); draw(); requestAnimationFrame(loop); }
 
     loadLocalSave();
-    document.getElementById("playerName").value = state.playerName;
-    document.getElementById("timeModeSelect").value = state.timeMode;
+    document.getElementById("playerName").value = state.playerName; document.getElementById("timeModeSelect").value = state.timeMode;
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`;
     setBaitSkin(state.baitSkin || "classic");
-    document.getElementById("mapOceanBtn").classList.toggle("active-map", state.map === "ocean");
-    document.getElementById("mapArcticBtn").classList.toggle("active-map", state.map === "arctic");
-    document.getElementById("mapReefBtn").classList.toggle("active-map", state.map === "reef");
+    document.getElementById("mapOceanBtn").classList.toggle("active-map", state.map === "ocean"); document.getElementById("mapArcticBtn").classList.toggle("active-map", state.map === "arctic"); document.getElementById("mapReefBtn").classList.toggle("active-map", state.map === "reef");
     for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
     for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
-    arcadeAudio.updateLabel(); updateShopUI(); fetchBoard();
-    requestAnimationFrame(loop);
+    arcadeAudio.updateLabel(); updateShopUI(); fetchBoard(); requestAnimationFrame(loop);
   </script>
 </body>
 </html>

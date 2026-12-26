@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Pesca Pixel - MSP · V.3.4</title>
+  <title>Pesca Pixel - MSP · V.3.5</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -199,7 +199,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.3.4</span>
+          <span class="ver-badge">V.3.5</span>
         </div>
         <div>MONEDAS: <strong id="coins">0</strong></div>
         <div>RÉCORD: <strong id="bestScore">0</strong></div>
@@ -289,15 +289,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.3.4";
+    const GAME_VERSION = "V.3.5";
     const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v34";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v33", "pesca_pixel_msp_v32", "pesca_pixel_msp_v31", "pesca_pixel_msp_v30", "pesca_pixel_msp_v29"];
+    const STORAGE_KEY = "pesca_pixel_msp_v35";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v34", "pesca_pixel_msp_v33", "pesca_pixel_msp_v32", "pesca_pixel_msp_v31", "pesca_pixel_msp_v30", "pesca_pixel_msp_v29"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -641,7 +641,7 @@
     function maxDepthY() { return Math.min(canvas.height - 6, WATER_Y + 52 + (state.depthLvl - 1) * 23 + (state.prestigePerks.sonar || 0) * 14); }
     function mapScale() { return state.map === "ocean" ? 1 : Math.min(1, 0.72 + (state.mapMastery[state.map] || 0) * 0.02); }
     function hookCapacity() { return [1, 2, 3, 5, 6][Math.min(MAX_HOOK_LVL, state.hookLvl) - 1] || 1; }
-    function boatSpeed() { const b = getRelicBonuses(); return (1.1 + (state.speedLvl - 1) * 0.28) * (1 + b.boatPct / 100) * mapScale(); }
+    function boatSpeed() { const b = getRelicBonuses(); return (1.02 + (state.speedLvl - 1) * 0.19) * (1 + b.boatPct / 100) * mapScale(); }
     function hookDropSpeed() { const b = getRelicBonuses(); return (1.55 + (state.hookLvl - 1) * 0.42) * (1 + b.hookPct / 100) * (1 + (state.prestigePerks.reel || 0) * 0.12) * mapScale(); }
     function hookReelSpeed() { const b = getRelicBonuses(); return (1.35 + (state.hookLvl - 1) * 0.38) * (1 + b.hookPct / 100) * (1 + (state.prestigePerks.reel || 0) * 0.12) * mapScale(); }
     function valueMultiplier() { const b = getRelicBonuses(), streakMult = 1 + (Math.min(5, state.streak) - 1) * 0.08; return (1 + (state.valueLvl - 1) * 0.32) * (1 + b.valuePct / 100) * (1 + state.prestige * 0.15 + (state.prestigePerks.current || 0) * 0.15) * streakMult; }
@@ -819,7 +819,15 @@
       state.cloudAlpha += (targetCloud - state.cloudAlpha) * Math.min(1, dtMs / (activeWeather ? 5200 : 8400));
       for (const c of state.clouds) { c.x += c.speed * (0.55 + state.weatherIntensity * (state.map === "reef" ? 0.45 : 0.7)); if (c.x > canvas.width + 16) c.x = -c.w - 16; }
 
-      for (const g of state.seagulls) { g.x += g.dir * g.speed; if (g.x > canvas.width + 20) g.x = -20; if (g.x < -20) g.x = canvas.width + 20; }
+      const blend = getCycleBlend();
+      const gullsResting = blend.night > 0.55;
+      for (const g of state.seagulls) {
+        if (!gullsResting) {
+          g.x += g.dir * g.speed;
+          if (g.x > canvas.width + 20) g.x = -20;
+          if (g.x < -20) g.x = canvas.width + 20;
+        }
+      }
       for (const di of state.driftIce) { di.x += di.dir * di.speed; if (di.x > canvas.width + 24) di.x = -24; if (di.x < -24) di.x = canvas.width + 24; }
       for (const v of state.arcticVapor) { if (v.activeMs > 0) v.activeMs = Math.max(0, v.activeMs - dtMs); else { v.timerMs -= dtMs; if (v.timerMs <= 0) { v.activeMs = 1500; v.timerMs = 9500 + Math.random() * 5500; } } }
 
@@ -927,14 +935,14 @@
 
     function drawMoonSprite(mx, my) {
       const m = [
-        "...wwwwww...",
-        ".wwcwwwwww..",
-        "wwcwwwcwwww.",
-        "wwwwwwwcwww.",
-        "wwwwwwwwwww.",
-        "wwcwwwwwwww.",
-        ".wwwwwwcww..",
-        "...wwwwww..."
+        "...wwww...",
+        ".wwcwwww..",
+        "wwcwwwcww.",
+        "wwwwwwwcw.",
+        "wwwwwwwww.",
+        "wwcwwwwww.",
+        ".wwwwwwcw.",
+        "...wwww..."
       ];
       const pal = { w: "#f8fafc", c: "#cbd5e1" };
       for (let r = 0; r < m.length; r++) {
@@ -946,7 +954,24 @@
     }
 
     function drawCelestialArc(t, isArctic, blend) {
-      if (blend.night > 0.2) { ctx.save(); ctx.globalAlpha = Math.min(0.85, (blend.night - 0.2) * 1.1) * (1 - state.cloudAlpha * 0.7); ctx.fillStyle = "#f8fafc"; const stars = [[22, 12], [78, 18], [134, 9], [188, 20], [236, 11], [295, 16]]; for (let i = 0; i < stars.length; i++) if (Math.sin(t * 0.004 + i * 1.9) > -0.3) ctx.fillRect(stars[i][0], stars[i][1], 1, 1); ctx.restore(); }
+      if (blend.night > 0.2) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.92, (blend.night - 0.2) * 1.15) * (1 - state.cloudAlpha * 0.7);
+        ctx.fillStyle = "#f8fafc";
+        const stars = [
+          [14, 10], [38, 22], [62, 11], [94, 17], [116, 8], [142, 21],
+          [168, 12], [194, 24], [216, 9], [242, 15], [268, 19], [296, 12],
+          [52, 34], [128, 32], [204, 35], [282, 31]
+        ];
+        for (let i = 0; i < stars.length; i++) {
+          const pulse = Math.sin(t * 0.004 + i * 1.7);
+          if (pulse > -0.35) {
+            ctx.fillRect(stars[i][0], stars[i][1], 1, 1);
+            if (pulse > 0.65 && i % 3 === 0) ctx.fillRect(stars[i][0] + 1, stars[i][1], 1, 1);
+          }
+        }
+        ctx.restore();
+      }
       const p = state.timeMode === "cycle" ? blend.p : (state.timeMode === "day" ? 0.12 : (state.timeMode === "sunset" ? 0.44 : 0.78)), cloudFade = 1 - state.cloudAlpha * 0.65;
       let sunProg = -1; if (p <= 0.54) sunProg = p / 0.54; else if (p >= 0.95) sunProg = 1 + (p - 0.95) / 0.09;
       if (sunProg >= 0 && sunProg <= 1.06) {
@@ -963,7 +988,7 @@
         const mProg = (p - 0.52) / 0.45, mAngle = mProg * Math.PI, mx = Math.round(32 + mProg * 200), my = Math.round(WATER_Y + 9 - Math.sin(mAngle) * 45);
         if (my < WATER_Y + 6) {
           ctx.save(); ctx.globalAlpha = Math.max(0.22, (1 - state.cloudAlpha * 0.45) * Math.min(1, Math.sin(mAngle) * 1.4 + 0.25));
-          drawSoftHalo(mx + 6, my + 4, 15, 4, "226, 232, 240", 0.28);
+          drawSoftHalo(mx + 5, my + 4, 15, 4, "226, 232, 240", 0.28);
           drawMoonSprite(mx, my);
           ctx.restore();
         }
@@ -978,9 +1003,19 @@
       ctx.restore();
     }
 
-    function drawSeagulls(t) {
+    function drawSeagulls(t, blend) {
       if (state.map !== "ocean") return;
-      for (const g of state.seagulls) {
+      const resting = blend.night > 0.55;
+      const roostSpots = [{ x: 256, y: WATER_Y - 7 }, { x: 266, y: WATER_Y - 7 }];
+      for (let i = 0; i < state.seagulls.length; i++) {
+        const g = state.seagulls[i];
+        if (resting) {
+          const spot = roostSpots[i % roostSpots.length];
+          ctx.fillStyle = "#f8fafc"; ctx.fillRect(spot.x, spot.y, 4, 2);
+          ctx.fillStyle = "#94a3b8"; ctx.fillRect(spot.x + 1, spot.y + 1, 2, 1);
+          ctx.fillStyle = "#f59e0b"; ctx.fillRect(spot.x + 4, spot.y, 1, 1);
+          continue;
+        }
         const x = Math.round(g.x), y = Math.round(g.y + Math.sin(t * 0.004 + g.phase) * 1.2), flap = Math.sin(t * 0.011 + g.phase), wingLift = flap > 0.35 ? -2 : (flap < -0.35 ? 1 : 0);
         ctx.fillStyle = "#f8fafc"; ctx.fillRect(x, y, 4, 2); ctx.fillRect(x - 4, y + wingLift, 4, 1); ctx.fillRect(x + 4, y + wingLift, 4, 1);
         ctx.fillStyle = "#334155"; ctx.fillRect(x - 4, y + wingLift, 1, 1); ctx.fillRect(x + 7, y + wingLift, 1, 1);
@@ -995,11 +1030,11 @@
       for (const b of buoys) {
         const bob = Math.round(Math.sin(t * 0.003 + b.phase) * 1);
         const x = b.x, y = WATER_Y + bob;
-        ctx.fillStyle = "#1e293b"; ctx.fillRect(x - 3, y, 7, 2);
-        ctx.fillStyle = "#ef4444"; ctx.fillRect(x - 1, y - 5, 3, 5);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(x - 1, y - 3, 3, 1);
-        if (lightOn && Math.sin(t * 0.008 + b.phase) > 0.2) {
-          ctx.fillStyle = "#fde047"; ctx.fillRect(x, y - 7, 1, 2);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x - 4, y, 9, 3);
+        ctx.fillStyle = "#ef4444"; ctx.fillRect(x - 2, y - 6, 5, 6);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(x - 2, y - 3, 5, 2);
+        if (lightOn && Math.sin(t * 0.008 + b.phase) > 0.15) {
+          ctx.fillStyle = "#fde047"; ctx.fillRect(x - 1, y - 9, 3, 3);
         }
       }
     }
@@ -1041,10 +1076,20 @@
 
     function drawReefTurtle(t) {
       const rt = state.reefTurtle, x = Math.round(rt.x), y = Math.round(rt.y + Math.sin(t * 0.002 + rt.phase) * 2), flip = rt.dir === -1, flap = Math.round(Math.sin(t * 0.006 + rt.phase) * 2);
-      ctx.save(); ctx.globalAlpha = 0.78;
-      ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y + 1, 18, 8); ctx.fillStyle = "#14b8a6"; ctx.fillRect(x + 2, y - 1, 14, 7); ctx.fillStyle = "#fde047"; ctx.fillRect(x + 4, y, 10, 1);
-      const headX = flip ? x - 6 : x + 18; ctx.fillStyle = "#2dd4bf"; ctx.fillRect(headX, y + 2, 6, 4); ctx.fillStyle = "#042f2e"; ctx.fillRect(flip ? headX + 1 : headX + 4, y + 3, 1, 1);
-      ctx.fillStyle = "#0d9488"; ctx.fillRect(flip ? x + 11 : x + 3, y - 3 + flap, 4, 3); ctx.fillRect(flip ? x + 11 : x + 3, y + 8 - flap, 4, 3); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.86;
+      ctx.fillStyle = "#042f2e"; ctx.fillRect(x - 1, y + 1, 22, 9);
+      ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y + 1, 20, 8);
+      ctx.fillStyle = "#14b8a6"; ctx.fillRect(x + 2, y - 1, 16, 7);
+      ctx.fillStyle = "#2dd4bf"; ctx.fillRect(x + 4, y, 5, 3); ctx.fillRect(x + 11, y, 5, 3);
+      ctx.fillStyle = "#fde047"; ctx.fillRect(x + 9, y + 1, 2, 4);
+      const headX = flip ? x - 7 : x + 20;
+      ctx.fillStyle = "#0f766e"; ctx.fillRect(headX, y + 1, 7, 6);
+      ctx.fillStyle = "#5eead4"; ctx.fillRect(headX + 1, y + 2, 5, 4);
+      ctx.fillStyle = "#042f2e"; ctx.fillRect(flip ? headX + 1 : headX + 5, y + 3, 1, 1);
+      ctx.fillStyle = "#0d9488";
+      ctx.fillRect(flip ? x + 12 : x + 3, y - 3 + flap, 5, 3);
+      ctx.fillRect(flip ? x + 12 : x + 3, y + 8 - flap, 5, 3);
+      ctx.restore();
     }
 
     function drawReefTrees(baseX, waterLine, t) {
@@ -1163,7 +1208,7 @@
       sky.addColorStop(1, blendPalette(blend, "#e0f2fe", "#fb923c", "#1e293b"));
       ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, WATER_Y);
       if (isArctic) drawAurora(t, blend);
-      drawCelestialArc(t, isArctic, blend); drawClouds(blend); drawSeagulls(t); drawOceanBuoys(t, blend); drawLighthouseOrGlacier(t, blend); drawBgShips();
+      drawCelestialArc(t, isArctic, blend); drawClouds(blend); drawSeagulls(t, blend); drawOceanBuoys(t, blend); drawLighthouseOrGlacier(t, blend); drawBgShips();
       if (state.cloudAlpha > 0.02) { ctx.fillStyle = `rgba(15, 23, 42, ${(state.cloudAlpha * 0.28).toFixed(3)})`; ctx.fillRect(0, 0, canvas.width, WATER_Y); }
 
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);

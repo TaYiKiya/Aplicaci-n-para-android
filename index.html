@@ -57,21 +57,53 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
+    .gear-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 5;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      background: rgba(11, 19, 32, 0.88);
+      border: 2px solid #7dd3fc;
+      color: #fde047;
+    }
+    .gear-btn:hover { background: #1e3a5f; }
+    .settings-popover {
+      position: absolute;
+      top: 48px;
+      right: 8px;
+      z-index: 6;
+      width: 215px;
+      background: rgba(19, 34, 56, 0.97);
+      border: 2px solid #fde047;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .settings-popover.open { display: flex; }
+    .settings-popover label { font-size: 11px; color: #bae6fd; display: flex; flex-direction: column; gap: 4px; }
+    .settings-popover select {
+      background: #0b1320;
+      color: #f8fafc;
+      border: 2px solid #7dd3fc;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+    }
     .toolbar-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
     }
-    .toolbar-row select {
-      background: #132238;
-      color: #f8fafc;
-      border: 2px solid #7dd3fc;
-      padding: 7px 9px;
-      font-family: inherit;
-      font-size: 12px;
-    }
-    .toolbar-row button.active-bait {
+    .toolbar-row button.active-skin {
       background: #0f766e;
       border-color: #fde047;
       color: #fef08a;
@@ -199,19 +231,26 @@
 
       <div class="stage">
         <canvas id="game" width="320" height="256"></canvas>
+        <button id="gearBtn" class="gear-btn" type="button" title="Ajustes de tiempo" aria-label="Ajustes de tiempo">⚙</button>
+        <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Ajustes de tiempo">
+          <label>
+            Modo de hora
+            <select id="timeModeSelect">
+              <option value="cycle">Cíclica (6m, suave)</option>
+              <option value="day">Día fijo</option>
+              <option value="sunset">Atardecer fijo</option>
+              <option value="night">Noche fija</option>
+            </select>
+          </label>
+        </div>
         <div id="toast" class="toast"></div>
       </div>
 
       <div class="toolbar-row">
-        <button id="baitNormal" type="button" class="active-bait">Cebo: Normal</button>
-        <button id="baitGlow" type="button">Carnada (más shiny)</button>
-        <button id="baitMagnet" type="button">Imán (atrae reliquias)</button>
-        <select id="timeModeSelect" aria-label="Modo de hora del día">
-          <option value="cycle">Hora: Cíclica (6m)</option>
-          <option value="day">Hora: Día fijo</option>
-          <option value="sunset">Hora: Atardecer fijo</option>
-          <option value="night">Hora: Noche fija</option>
-        </select>
+        <button id="skinClassic" type="button" class="active-skin">Cebo: Clásico</button>
+        <button id="skinCyan" type="button">Skin: Cian</button>
+        <button id="skinRuby" type="button">Skin: Rubí</button>
+        <button id="skinGold" type="button">Skin: Dorado ✨</button>
       </div>
 
       <div class="shop">
@@ -240,10 +279,10 @@
     const MAX_DEPTH_LVL = 7;
     const MAX_VALUE_LVL = 15;
     const MAX_RELIC_COUNT = 5;
-    const DAY_CYCLE_MS = 6 * 60 * 1000; // 6 minutos
+    const DAY_CYCLE_MS = 6 * 60 * 1000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v8";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7"];
+    const STORAGE_KEY = "pesca_pixel_msp_v10";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -260,6 +299,13 @@
       { name: "Velero", price: 110 },
       { name: "Barco", price: 220 }
     ];
+
+    const BAIT_SKINS = {
+      classic: { name: "Clásico", line: "#f8fafc", hook: "#ffffff", glow: null, sparkles: false },
+      cyan: { name: "Cian", line: "#67e8f9", hook: "#22d3ee", glow: "rgba(34,211,238,0.35)", sparkles: false },
+      ruby: { name: "Rubí", line: "#fda4af", hook: "#f43f5e", glow: "rgba(244,63,94,0.35)", sparkles: false },
+      gold: { name: "Dorado", line: "#fde047", hook: "#facc15", glow: "rgba(250,204,21,0.42)", sparkles: true }
+    };
 
     const BOAT_SPRITES = {
       ocean: [
@@ -293,7 +339,6 @@
         }
       ],
       arctic: [
-        // Rompehielos / bote polar mejorado
         {
           palette: { ".": null, "o": "#f97316", "y": "#fde047", "w": "#f8fafc", "c": "#7dd3fc", "i": "#0284c7", "n": "#0f172a" },
           rows: [
@@ -346,18 +391,18 @@
 
     const FISH_BY_MAP = {
       ocean: [
-        { id: "sardina", name: "Sardina", minY: 76, maxY: 118, value: 8, speed: 0.45, scale: 1 },
-        { id: "salmon", name: "Salmón", minY: 106, maxY: 156, value: 18, speed: 0.65, scale: 1 },
-        { id: "jurel", name: "Jurel", minY: 136, maxY: 186, value: 28, speed: 0.78, scale: 1 },
-        { id: "atun", name: "Atún", minY: 162, maxY: 214, value: 42, speed: 0.88, scale: 2, big: true },
-        { id: "espada", name: "Pez Espada", minY: 194, maxY: 242, value: 90, speed: 1.05, scale: 2, big: true }
+        { id: "sardina", name: "Sardina", minY: 76, maxY: 118, value: 8, speed: 0.45, scale: 1, relicPool: ["bota", "lata"] },
+        { id: "salmon", name: "Salmón", minY: 106, maxY: 156, value: 18, speed: 0.65, scale: 1, relicPool: ["brujula", "bota"] },
+        { id: "jurel", name: "Jurel", minY: 136, maxY: 186, value: 28, speed: 0.78, scale: 1, relicPool: ["lata", "brujula"] },
+        { id: "atun", name: "Atún", minY: 162, maxY: 214, value: 42, speed: 0.88, scale: 2, big: true, relicPool: ["corona", "brujula"] },
+        { id: "espada", name: "Pez Espada", minY: 194, maxY: 242, value: 90, speed: 1.05, scale: 2, big: true, relicPool: ["corona"] }
       ],
       arctic: [
-        { id: "hielo", name: "Pez Hielo", minY: 76, maxY: 118, value: 10, speed: 0.44, scale: 1 },
-        { id: "bacalao", name: "Bacalao Austral", minY: 106, maxY: 156, value: 22, speed: 0.64, scale: 1 },
-        { id: "linterna", name: "Linterna Polar", minY: 136, maxY: 186, value: 34, speed: 0.76, scale: 1 },
-        { id: "merluza", name: "Merluza Negra", minY: 162, maxY: 214, value: 48, speed: 0.86, scale: 2, big: true },
-        { id: "dragon", name: "Dragón Polar", minY: 194, maxY: 242, value: 98, speed: 1.02, scale: 2, big: true }
+        { id: "hielo", name: "Pez Hielo", minY: 76, maxY: 118, value: 10, speed: 0.44, scale: 1, relicPool: ["bota", "lata"] },
+        { id: "bacalao", name: "Bacalao Austral", minY: 106, maxY: 156, value: 22, speed: 0.64, scale: 1, relicPool: ["brujula", "lata"] },
+        { id: "linterna", name: "Linterna Polar", minY: 136, maxY: 186, value: 34, speed: 0.76, scale: 1, relicPool: ["brujula", "bota"] },
+        { id: "merluza", name: "Merluza Negra", minY: 162, maxY: 214, value: 48, speed: 0.86, scale: 2, big: true, relicPool: ["corona", "brujula"] },
+        { id: "dragon", name: "Dragón Polar", minY: 194, maxY: 242, value: 98, speed: 1.02, scale: 2, big: true, relicPool: ["corona"] }
       ]
     };
 
@@ -367,9 +412,10 @@
       { id: "brujula", name: "Brújula Antigua", stat: "value", pct: 7, label: "+7% valor", value: 26 },
       { id: "corona", name: "Corona Hundida", stat: "value", pct: 12, label: "+12% valor", value: 60 }
     ];
+    const RELIC_MAP = Object.fromEntries(RELICS.map(r => [r.id, r]));
 
     const state = {
-      map: "ocean", bait: "normal", timeMode: "cycle",
+      map: "ocean", baitSkin: "classic", timeMode: "cycle",
       coins: 0, bestScore: 0, caught: 0, prestige: 0,
       speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, boatIdx: 0, boatX: 145,
       playerName: OWNER_CANONICAL, dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0 },
@@ -429,14 +475,38 @@
       }
     };
 
-    function getDayPhase() {
-      if (state.timeMode === "day") return "Día";
-      if (state.timeMode === "sunset") return "Atardecer";
-      if (state.timeMode === "night") return "Noche";
+    function getCycleBlend() {
+      if (state.timeMode === "day") return { label: "Día", day: 1, sunset: 0, night: 0 };
+      if (state.timeMode === "sunset") return { label: "Atardecer", day: 0, sunset: 1, night: 0 };
+      if (state.timeMode === "night") return { label: "Noche", day: 0, sunset: 0, night: 1 };
+
       const p = (state.dayPhaseMs % DAY_CYCLE_MS) / DAY_CYCLE_MS;
-      if (p < 0.45) return "Día";
-      if (p < 0.72) return "Atardecer";
-      return "Noche";
+      const smooth = (t) => t * t * (3 - 2 * t);
+      let day = 0, sunset = 0, night = 0, label = "Día";
+
+      if (p < 0.36) { day = 1; label = "Día"; }
+      else if (p < 0.48) { const k = smooth((p - 0.36) / 0.12); day = 1 - k; sunset = k; label = "Atardecer"; }
+      else if (p < 0.64) { sunset = 1; label = "Atardecer"; }
+      else if (p < 0.76) { const k = smooth((p - 0.64) / 0.12); sunset = 1 - k; night = k; label = "Noche"; }
+      else if (p < 0.90) { night = 1; label = "Noche"; }
+      else { const k = smooth((p - 0.90) / 0.10); night = 1 - k; day = k; label = "Día"; }
+      return { label, day, sunset, night };
+    }
+
+    function lerpHex(hexA, hexB, t) {
+      const a = parseInt(hexA.slice(1), 16), b = parseInt(hexB.slice(1), 16);
+      const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+      const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+      const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function blendPalette(blend, dayHex, sunsetHex, nightHex) {
+      if (blend.sunset >= blend.day && blend.sunset >= blend.night) {
+        return lerpHex(dayHex, sunsetHex, Math.min(1, blend.sunset + blend.night * 0.4));
+      }
+      if (blend.night > blend.day) return lerpHex(sunsetHex, nightHex, blend.night);
+      return lerpHex(nightHex, dayHex, blend.day);
     }
 
     function normalizePlayerKey(name) {
@@ -457,7 +527,7 @@
           if (typeof d.bestScore === "number") state.bestScore = d.bestScore;
           if (typeof d.prestige === "number") state.prestige = d.prestige;
           if (typeof d.map === "string" && FISH_BY_MAP[d.map]) state.map = d.map;
-          if (typeof d.bait === "string" && ["normal", "glow", "magnet"].includes(d.bait)) state.bait = d.bait;
+          if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
           if (typeof d.timeMode === "string" && ["cycle", "day", "sunset", "night"].includes(d.timeMode)) state.timeMode = d.timeMode;
           if (typeof d.playerName === "string" && d.playerName.trim()) state.playerName = normalizeDisplayName(d.playerName);
           if (d.dex && typeof d.dex === "object") state.dex = d.dex;
@@ -474,7 +544,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore, prestige: state.prestige, playerName: state.playerName,
-          map: state.map, bait: state.bait, timeMode: state.timeMode, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery
+          map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery
         }));
       } catch (_) {}
     }
@@ -590,25 +660,29 @@
       const el = document.getElementById("toast");
       el.textContent = text; el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
     }
 
     function spawnFish() {
-      const relicChance = state.bait === "magnet" ? 0.45 : 0.22;
-      const shinyChance = (getDayPhase() === "Noche" ? 0.14 : 0.07) + (state.bait === "glow" ? 0.22 : 0);
-      const isRelic = Math.random() < relicChance;
+      const blend = getCycleBlend();
+      const shinyChance = (blend.night > 0.5 ? 0.14 : 0.07);
+      const relicAttachChance = 0.14;
       const dir = Math.random() < 0.5 ? 1 : -1;
-      if (isRelic) {
-        const relic = RELICS[Math.floor(Math.random() * RELICS.length)];
-        const size = getSpriteSize(relic.id, 1);
-        state.fish.push({ ...relic, kind: "relic", scale: 1, w: size.w, h: size.h, dir, isShiny: false, x: dir === 1 ? -size.w - 6 : canvas.width + 6, y: WATER_Y + 26 + Math.random() * Math.max(30, maxDepthY() - WATER_Y - 38), phase: Math.random() * Math.PI * 2 });
-        return;
-      }
       const pool = FISH_BY_MAP[state.map];
       const type = pool[Math.floor(Math.random() * pool.length)];
       const scale = type.big && Math.random() < 0.45 ? 2 : 1;
       const size = getSpriteSize(type.id, scale);
-      state.fish.push({ ...type, kind: "fish", scale, w: size.w, h: size.h, dir, isShiny: Math.random() < shinyChance, x: dir === 1 ? -size.w - 6 : canvas.width + 6, y: type.minY + Math.random() * Math.max(4, type.maxY - type.minY - size.h), phase: Math.random() * Math.PI * 2 });
+      const relicId = Math.random() < relicAttachChance
+        ? type.relicPool[Math.floor(Math.random() * type.relicPool.length)]
+        : null;
+
+      state.fish.push({
+        ...type, kind: "fish", scale, w: size.w, h: size.h, dir, relicId,
+        isShiny: Math.random() < shinyChance,
+        x: dir === 1 ? -size.w - 6 : canvas.width + 6,
+        y: type.minY + Math.random() * Math.max(4, type.maxY - type.minY - size.h),
+        phase: Math.random() * Math.PI * 2
+      });
     }
 
     function spawnHazard() {
@@ -623,11 +697,13 @@
       state.bgShips.push({ x: dir === 1 ? -34 : canvas.width + 34, y: WATER_Y, dir, kind: Math.random() < 0.5 ? "sail" : "cargo", speed: 0.18 + Math.random() * 0.11 });
     }
 
-    function setBait(baitId) {
-      state.bait = baitId;
-      for (const id of ["normal", "glow", "magnet"]) document.getElementById("bait" + id[0].toUpperCase() + id.slice(1)).classList.toggle("active-bait", id === baitId);
+    function setBaitSkin(skinId) {
+      if (!BAIT_SKINS[skinId]) return;
+      state.baitSkin = skinId;
+      const mapBtn = { classic: "skinClassic", cyan: "skinCyan", ruby: "skinRuby", gold: "skinGold" };
+      for (const [k, id] of Object.entries(mapBtn)) document.getElementById(id).classList.toggle("active-skin", k === skinId);
       saveLocalSave();
-      showToast(baitId === "magnet" ? "Imán activo: atrae reliquias" : (baitId === "glow" ? "Carnada activa: más shiny" : "Cebo normal"));
+      showToast(`Skin de cebo: ${BAIT_SKINS[skinId].name}`);
     }
 
     function setMap(mapId) {
@@ -648,20 +724,13 @@
     function triggerStruggleHit() {
       const st = state.hook.struggle;
       if (!st) return;
-      const inZone = Math.abs(st.cursor - 0.5) <= 0.2;
+      const inZone = Math.abs(st.cursor - 0.5) <= 0.22;
       if (inZone) {
-        st.hits += 1;
-        st.bonusCoins += 15;
-        arcadeAudio.sfx(880, 0.07);
+        st.hits += 1; st.bonusCoins += 15; arcadeAudio.sfx(880, 0.07);
         if (st.hits >= 2) { state.hook.struggle = null; showToast(`¡Pez grande dominado! +${st.bonusCoins}m`); }
       } else {
-        st.misses += 1;
-        arcadeAudio.sfx(200, 0.08);
-        if (st.misses >= 2) {
-          state.hook.caughtList = state.hook.caughtList.filter(f => !f.big);
-          state.hook.struggle = null;
-          showToast("¡Se soltó el pez grande!");
-        }
+        st.misses += 1; arcadeAudio.sfx(200, 0.08);
+        if (st.misses >= 2) { state.hook.caughtList = state.hook.caughtList.filter(f => !f.big); state.hook.struggle = null; showToast("¡Se soltó el pez grande!"); }
       }
     }
 
@@ -677,7 +746,7 @@
 
     function checkAndStartStruggle(f) {
       if (!state.hook.struggle && f.big) {
-        state.hook.struggle = { cursor: 0, dir: 1, hits: 0, misses: 0, timerMs: 5200, bonusCoins: 0 };
+        state.hook.struggle = { cursor: 0, dir: 1, hits: 0, misses: 0, timerMs: 5600, bonusCoins: 0 };
         showToast("¡Pez grande! Pulsa ANZUELO 2 veces en el verde");
       }
     }
@@ -712,7 +781,7 @@
       document.getElementById("lineCap").textContent = `${state.hook.caughtList.length}/${cap}`;
       document.getElementById("boatLabel").textContent = BOATS[state.boatIdx].name;
       document.getElementById("mapLabel").textContent = state.map === "arctic" ? "Mar Antártico" : "Mar Abierto";
-      document.getElementById("cycleLabel").textContent = getDayPhase();
+      document.getElementById("cycleLabel").textContent = getCycleBlend().label;
 
       const evEl = document.getElementById("eventLabel");
       if (state.event.active) { evEl.textContent = `x2 PECES (${Math.ceil(state.event.timerMs / 1000)}s)`; evEl.className = "event-active"; }
@@ -732,10 +801,16 @@
       showToast(`¡Prestigio ★${state.prestige}! +15% valor base`);
     };
 
-    document.getElementById("baitNormal").onclick = () => setBait("normal");
-    document.getElementById("baitGlow").onclick = () => setBait("glow");
-    document.getElementById("baitMagnet").onclick = () => setBait("magnet");
-    document.getElementById("timeModeSelect").onchange = (e) => { state.timeMode = e.target.value; saveLocalSave(); updateShopUI(); };
+    document.getElementById("skinClassic").onclick = () => setBaitSkin("classic");
+    document.getElementById("skinCyan").onclick = () => setBaitSkin("cyan");
+    document.getElementById("skinRuby").onclick = () => setBaitSkin("ruby");
+    document.getElementById("skinGold").onclick = () => setBaitSkin("gold");
+
+    const gearBtn = document.getElementById("gearBtn");
+    const settingsPopover = document.getElementById("settingsPopover");
+    gearBtn.onclick = (e) => { e.stopPropagation(); settingsPopover.classList.toggle("open"); };
+    document.addEventListener("click", (e) => { if (!settingsPopover.contains(e.target) && e.target !== gearBtn) settingsPopover.classList.remove("open"); });
+    document.getElementById("timeModeSelect").onchange = (e) => { state.timeMode = e.target.value; saveLocalSave(); updateShopUI(); showToast("Modo de hora actualizado"); };
 
     document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle();
     document.getElementById("trackBtn").onclick = () => { arcadeAudio.ensure(); arcadeAudio.cycleTrack(true); };
@@ -784,17 +859,6 @@
 
       const hookAnchorX = state.boatX + 12, cap = hookCapacity();
 
-      // Imán: atrae reliquias cercanas hacia el anzuelo
-      if (state.bait === "magnet" && state.hook.state !== "idle") {
-        for (const f of state.fish) {
-          if (f.kind !== "relic") continue;
-          const dx = state.hook.x - (f.x + f.w / 2);
-          const dy = state.hook.y - (f.y + f.h / 2);
-          const dist = Math.hypot(dx, dy);
-          if (dist < 48 && dist > 1) { f.x += (dx / dist) * 0.55; f.y += (dy / dist) * 0.55; }
-        }
-      }
-
       if (state.hook.state === "dropping") {
         state.hook.x = hookAnchorX; state.hook.y += hookDropSpeed();
         if (moveLeft) state.hook.x -= 0.45;
@@ -818,16 +882,12 @@
         let reelMult = 1;
         if (state.hook.struggle) {
           const st = state.hook.struggle;
-          st.cursor += st.dir * (dtMs / 1000);
+          st.cursor += st.dir * (dtMs / 1050);
           if (st.cursor >= 1) { st.cursor = 1; st.dir = -1; }
           if (st.cursor <= 0) { st.cursor = 0; st.dir = 1; }
           st.timerMs -= dtMs;
-          reelMult = 0.55;
-          if (st.timerMs <= 0) {
-            state.hook.caughtList = state.hook.caughtList.filter(f => !f.big);
-            state.hook.struggle = null;
-            showToast("¡Se cansó y escapó el pez grande!");
-          }
+          reelMult = 0.58;
+          if (st.timerMs <= 0) { state.hook.caughtList = state.hook.caughtList.filter(f => !f.big); state.hook.struggle = null; showToast("¡Se cansó y escapó el pez grande!"); }
         }
         state.hook.y -= hookReelSpeed() * reelMult;
 
@@ -849,21 +909,22 @@
             let totalGain = state.hook.struggle ? state.hook.struggle.bonusCoins : 0;
             const names = [];
             for (const f of list) {
-              if (f.kind === "relic") {
-                const cur = state.relics[f.id] || 0;
-                if (cur < MAX_RELIC_COUNT) { state.relics[f.id] = cur + 1; totalGain += f.value; names.push(`${f.name} (${f.label})`); }
-                else { totalGain += f.value * 2; names.push(`${f.name} (+${f.value * 2}m)`); }
-              } else {
-                const entry = state.dex[f.id] || { count: 0, shiny: false };
-                entry.count += 1; if (f.isShiny) entry.shiny = true; state.dex[f.id] = entry;
-                const sizeMult = f.scale > 1 ? 1.35 : 1;
-                totalGain += Math.round(f.value * valueMultiplier() * sizeMult * (f.isShiny ? 3 : 1));
-                names.push(`${f.isShiny ? "✨" : ""}${f.scale > 1 ? "XL " : ""}${f.name}`);
-                state.caught += 1; state.mapMastery[state.map] = (state.mapMastery[state.map] || 0) + 1;
+              const entry = state.dex[f.id] || { count: 0, shiny: false };
+              entry.count += 1; if (f.isShiny) entry.shiny = true; state.dex[f.id] = entry;
+              const sizeMult = f.scale > 1 ? 1.35 : 1;
+              totalGain += Math.round(f.value * valueMultiplier() * sizeMult * (f.isShiny ? 3 : 1));
+              let label = `${f.isShiny ? "✨" : ""}${f.scale > 1 ? "XL " : ""}${f.name}`;
+              if (f.relicId && RELIC_MAP[f.relicId]) {
+                const rel = RELIC_MAP[f.relicId];
+                const cur = state.relics[rel.id] || 0;
+                if (cur < MAX_RELIC_COUNT) { state.relics[rel.id] = cur + 1; totalGain += rel.value; label += ` + ${rel.name}`; }
+                else { totalGain += rel.value * 2; label += ` + ${rel.name} (+${rel.value * 2}m)`; }
               }
+              names.push(label);
+              state.caught += 1; state.mapMastery[state.map] = (state.mapMastery[state.map] || 0) + 1;
             }
             state.coins += totalGain; syncBestScore(); saveLocalSave();
-            arcadeAudio.sfx(659, 0.12); showToast(`+${totalGain}m (${names.join(" + ")})`);
+            arcadeAudio.sfx(659, 0.12); showToast(`+${totalGain}m (${names.join(" · ")})`);
           }
           state.hook.caughtList = []; state.hook.struggle = null; state.hook.state = "idle"; updateShopUI();
         }
@@ -897,31 +958,57 @@
       }
     }
 
-    function drawSun(t, isArctic, phase) {
-      const sx = 46, sy = isArctic ? 22 : 16;
-      if (phase === "Noche") {
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(sx, sy, 8, 8); ctx.fillStyle = "#0f172a"; ctx.fillRect(sx + 4, sy, 4, 6);
-        if (isArctic) {
-          ctx.fillStyle = "rgba(74, 222, 128, 0.22)"; ctx.fillRect(110, 8, 130, 12);
-          ctx.fillStyle = "rgba(56, 189, 248, 0.18)"; ctx.fillRect(130, 16, 110, 10);
-        }
-        return;
+    function drawMoon(sx, sy, isArctic, nightWeight) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, nightWeight * 1.15);
+      // Halo suave
+      ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
+      ctx.fillRect(sx - 6, sy - 6, 24, 24);
+      // Borde iluminado
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(sx + 2, sy - 1, 8, 1); ctx.fillRect(sx + 2, sy + 11, 8, 1);
+      ctx.fillRect(sx - 1, sy + 2, 1, 8); ctx.fillRect(sx + 11, sy + 2, 1, 8);
+      // Cuerpo lunar pixelado
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(sx + 1, sy + 1, 10, 10);
+      ctx.fillRect(sx + 2, sy, 8, 12);
+      ctx.fillRect(sx, sy + 2, 12, 8);
+      // Cráteres sutiles
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(sx + 3, sy + 3, 2, 2);
+      ctx.fillRect(sx + 7, sy + 6, 2, 2);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(sx + 4, sy + 8, 2, 1);
+      if (isArctic) {
+        ctx.fillStyle = "rgba(74, 222, 128, 0.22)"; ctx.fillRect(110, 8, 130, 12);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.18)"; ctx.fillRect(130, 16, 110, 10);
       }
-      ctx.fillStyle = phase === "Atardecer" ? "rgba(254, 240, 138, 0.28)" : "rgba(253, 224, 71, 0.28)";
-      ctx.fillRect(sx - 8, sy - 8, 24, 24);
-      ctx.fillStyle = phase === "Atardecer" ? "#fef08a" : "#f59e0b";
-      ctx.fillRect(sx - 3, sy - 3, 14, 14);
-      ctx.fillStyle = phase === "Atardecer" ? "#fde047" : "#fef9c3";
-      ctx.fillRect(sx, sy, 8, 8);
-      const pulse = Math.sin(t * 0.005) > 0;
-      ctx.fillStyle = pulse ? "#ffffff" : "#fde047";
-      ctx.fillRect(sx + 3, sy - 9, 2, 4); ctx.fillRect(sx + 3, sy + 13, 2, 4); ctx.fillRect(sx - 9, sy + 3, 4, 2); ctx.fillRect(sx + 13, sy + 3, 4, 2);
+      ctx.restore();
     }
 
-    function drawLighthouseOrGlacier(t, phase) {
+    function drawSun(t, isArctic, blend) {
+      const sx = 46, sy = isArctic ? 22 : 16;
+      const sunWeight = Math.max(0, 1 - blend.night * 1.25);
+      if (sunWeight > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = sunWeight;
+        ctx.fillStyle = blend.sunset > 0.4 ? "rgba(254, 240, 138, 0.28)" : "rgba(253, 224, 71, 0.28)";
+        ctx.fillRect(sx - 8, sy - 8, 24, 24);
+        ctx.fillStyle = blend.sunset > 0.4 ? "#fef08a" : "#f59e0b";
+        ctx.fillRect(sx - 3, sy - 3, 14, 14);
+        ctx.fillStyle = blend.sunset > 0.4 ? "#fde047" : "#fef9c3";
+        ctx.fillRect(sx, sy, 8, 8);
+        const pulse = Math.sin(t * 0.005) > 0;
+        ctx.fillStyle = pulse ? "#ffffff" : "#fde047";
+        ctx.fillRect(sx + 3, sy - 9, 2, 4); ctx.fillRect(sx + 3, sy + 13, 2, 4); ctx.fillRect(sx - 9, sy + 3, 4, 2); ctx.fillRect(sx + 13, sy + 3, 4, 2);
+        ctx.restore();
+      }
+      if (blend.night > 0.05) drawMoon(sx, sy, isArctic, blend.night);
+    }
+
+    function drawLighthouseOrGlacier(t, blend) {
       const baseX = 248, waterLine = WATER_Y + 2;
       if (state.map === "arctic") {
-        // Glaciar polar escalonado (sin estructuras raras)
         ctx.fillStyle = "#38bdf8"; ctx.fillRect(baseX, waterLine - 3, 54, 8);
         ctx.fillStyle = "#7dd3fc"; ctx.fillRect(baseX + 6, waterLine - 9, 42, 7);
         ctx.fillStyle = "#e0f2fe"; ctx.fillRect(baseX + 14, waterLine - 15, 26, 7);
@@ -940,7 +1027,7 @@
       ctx.fillStyle = "#991b1b"; ctx.fillRect(towerX + 3, waterLine - 30, 6, 3);
       const sweep = Math.sin(t * 0.0022);
       if (sweep > -0.3) {
-        const alpha = phase === "Noche" ? 0.34 : 0.14;
+        const alpha = 0.14 + blend.night * 0.22;
         ctx.fillStyle = `rgba(254, 249, 195, ${alpha})`;
         for (let i = 1; i <= 14; i++) ctx.fillRect(towerX + 4 - i * 4, waterLine - 26 - Math.floor(i * 0.35), 4, 2 + Math.floor(i * 0.35));
       }
@@ -970,25 +1057,24 @@
     }
 
     function drawScenery(t) {
-      const isArctic = state.map === "arctic", phase = getDayPhase();
+      const isArctic = state.map === "arctic", blend = getCycleBlend();
+      const skyTop = blendPalette(blend, isArctic ? "#bae6fd" : "#7dd3fc", "#7c2d12", "#090d16");
+      const skyBot = blendPalette(blend, isArctic ? "#f0f9ff" : "#e0f2fe", "#fb923c", "#1e293b");
       const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
-      if (phase === "Noche") { sky.addColorStop(0, "#090d16"); sky.addColorStop(1, "#1e293b"); }
-      else if (phase === "Atardecer") { sky.addColorStop(0, "#7c2d12"); sky.addColorStop(1, "#fb923c"); }
-      else if (isArctic) { sky.addColorStop(0, "#bae6fd"); sky.addColorStop(1, "#f0f9ff"); }
-      else { sky.addColorStop(0, "#7dd3fc"); sky.addColorStop(1, "#e0f2fe"); }
+      sky.addColorStop(0, skyTop); sky.addColorStop(1, skyBot);
       ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, WATER_Y);
 
-      drawSun(t, isArctic, phase);
-      drawLighthouseOrGlacier(t, phase);
+      drawSun(t, isArctic, blend);
+      drawLighthouseOrGlacier(t, blend);
       drawBgShips();
 
+      const seaTop = blendPalette(blend, isArctic ? "#e0f2fe" : "#67e8f9", "#0ea5e9", "#0f172a");
+      const seaMid = blendPalette(blend, isArctic ? "#0369a1" : "#0284c7", "#0369a1", "#082f49");
+      const seaBot = blendPalette(blend, "#082f49", "#0c4a6e", "#020617");
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
-      if (phase === "Noche") { sea.addColorStop(0, "#0f172a"); sea.addColorStop(0.55, "#082f49"); sea.addColorStop(1, "#020617"); }
-      else if (isArctic) { sea.addColorStop(0, "#e0f2fe"); sea.addColorStop(0.18, "#7dd3fc"); sea.addColorStop(0.55, "#0369a1"); sea.addColorStop(1, "#082f49"); }
-      else { sea.addColorStop(0, "#67e8f9"); sea.addColorStop(0.18, "#38bdf8"); sea.addColorStop(0.55, "#0284c7"); sea.addColorStop(1, "#082f49"); }
+      sea.addColorStop(0, seaTop); sea.addColorStop(0.55, seaMid); sea.addColorStop(1, seaBot);
       ctx.fillStyle = sea; ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
-      // Capas de olas animadas restauradas
       const shift = t * 0.0016;
       for (let row = 0; row < 5; row++) {
         const yBase = WATER_Y + 12 + row * 34;
@@ -1012,12 +1098,18 @@
 
     function drawFishWithShiny(f, t) {
       const fx = Math.round(f.x), fy = Math.round(f.y), sc = f.scale || 1;
-      if (f.kind === "relic") { ctx.fillStyle = "rgba(253,224,71,0.28)"; ctx.fillRect(fx - 1, fy - 1, f.w + 2, f.h + 2); }
-      drawSprite(ctx, SPRITES[f.id], fx, fy, f.kind === "fish" && f.dir === -1, sc);
-      if (f.isShiny && Math.sin(t * 0.012 + f.phase) > 0) {
-        ctx.fillStyle = "#fef08a";
-        const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 3);
-        ctx.fillRect(sx, sy, 1, 3); ctx.fillRect(sx - 1, sy + 1, 3, 1);
+      drawSprite(ctx, SPRITES[f.id], fx, fy, f.dir === -1, sc);
+      if (f.relicId && SPRITES[f.relicId]) {
+        const rx = fx + Math.round(f.w * 0.45), ry = fy - 4;
+        ctx.fillStyle = "rgba(253,224,71,0.32)"; ctx.fillRect(rx - 1, ry - 1, 8, 8);
+        drawSprite(ctx, SPRITES[f.relicId], rx, ry, false, 1);
+      }
+      // Cruz shiny fija (sin parpadeo)
+      if (f.isShiny) {
+        const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 4);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(sx, sy, 1, 5);
+        ctx.fillRect(sx - 2, sy + 2, 5, 1);
       }
     }
 
@@ -1031,7 +1123,7 @@
         const x = Math.round(24 + ((t * (0.018 + idx * 0.004) + idx * 52) % (aqCanvas.width - 48)));
         const y = 14 + idx * 14 + Math.round(Math.sin(t * 0.003 + idx) * 2);
         drawSprite(aqCtx, SPRITES[f.id], x, y, false, 1);
-        if (entry.shiny) { aqCtx.fillStyle = "#fef08a"; aqCtx.fillRect(x + 4, y - 2, 2, 2); }
+        if (entry.shiny) { aqCtx.fillStyle = "#fde047"; aqCtx.fillRect(x + 4, y - 2, 2, 2); }
       });
     }
 
@@ -1047,17 +1139,27 @@
       drawSprite(ctx, boatSp, Math.round(state.boatX), WATER_Y - boatSp.rows.length + 3, false, 1);
 
       if (state.hook.state !== "idle") {
+        const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
         const hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
-        ctx.fillStyle = state.hook.struggle ? "#fde047" : "#f8fafc";
+        ctx.fillStyle = state.hook.struggle ? "#fde047" : skin.line;
         ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(hx - 1, hy, 3, 3);
+        if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(hx - 4, hy - 3, 9, 9); }
+        ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 3);
+        if (skin.sparkles) {
+          const ang = t * 0.005;
+          for (let k = 0; k < 3; k++) {
+            const spx = Math.round(hx + Math.cos(ang + k * 2.1) * 6);
+            const spy = Math.round(hy + Math.sin(ang + k * 2.1) * 6);
+            ctx.fillStyle = "#fef08a"; ctx.fillRect(spx, spy, 1, 3); ctx.fillRect(spx - 1, spy + 1, 3, 1);
+          }
+        }
         for (const f of state.hook.caughtList) drawFishWithShiny(f, t);
       }
 
       if (state.hook.struggle) {
         const st = state.hook.struggle, bx = 90, by = 82, bw = 140, bh = 10;
         ctx.fillStyle = "#0f172a"; ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = "#4ade80"; ctx.fillRect(bx + bw * 0.3, by + 1, bw * 0.4, bh - 2);
+        ctx.fillStyle = "#4ade80"; ctx.fillRect(bx + bw * 0.28, by + 1, bw * 0.44, bh - 2);
         ctx.fillStyle = "#fde047"; ctx.fillRect(bx + st.cursor * (bw - 4), by - 1, 4, bh + 2);
       }
       drawAquarium(t);
@@ -1068,7 +1170,7 @@
     loadLocalSave();
     document.getElementById("playerName").value = state.playerName;
     document.getElementById("timeModeSelect").value = state.timeMode;
-    setBait(state.bait || "normal");
+    setBaitSkin(state.baitSkin || "classic");
     document.getElementById("mapOceanBtn").classList.toggle("active-map", state.map === "ocean");
     document.getElementById("mapArcticBtn").classList.toggle("active-map", state.map === "arctic");
     for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }

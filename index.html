@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.2</title>
+  <title>Pesca Pixel - MSP · V.4.3</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -20,6 +20,7 @@
       padding: 0;
       background: #040811;
       align-items: stretch;
+      overflow: hidden;
     }
     .app-layout {
       width: 100%;
@@ -35,6 +36,7 @@
     /* Modo AFK / Fondo de pantalla */
     body.afk-mode .app-layout {
       max-width: none;
+      width: 100vw;
       grid-template-columns: 1fr;
       gap: 0;
       height: 100dvh;
@@ -44,7 +46,7 @@
     body.afk-mode .shop,
     body.afk-mode .prestige-panel,
     body.afk-mode .touch-controls { display: none !important; }
-    body.afk-mode .main-col { height: 100dvh; gap: 0; }
+    body.afk-mode .main-col { width: 100vw; height: 100dvh; gap: 0; }
     body.afk-mode .hud {
       position: fixed;
       top: 10px;
@@ -58,16 +60,15 @@
     body.afk-mode .stage {
       border: none;
       box-shadow: none;
+      width: 100vw;
       height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
       background: #040811;
     }
     body.afk-mode canvas {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      width: 100vw;
+      height: 100dvh;
+      object-fit: cover;
       aspect-ratio: auto;
     }
 
@@ -312,7 +313,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.2</span>
+          <span class="ver-badge">V.4.3</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
@@ -355,7 +356,7 @@
               <option value="storm">Forzar visual (sin bonus)</option>
             </select>
           </label>
-          <div class="settings-note">En modo AFK no hay puntuación ni ranking. En Contra reloj 45m compites por el mejor puntaje.</div>
+          <div class="settings-note">En modo AFK no hay puntuación, bonos de clima ni ranking. En Contra reloj 45m compites por el mejor puntaje.</div>
           <label>
             Música: <span id="musicVolVal">65%</span>
             <input id="musicVolSlider" type="range" min="0" max="100" value="65" />
@@ -408,7 +409,7 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.2";
+    const GAME_VERSION = "V.4.3";
     const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
@@ -416,8 +417,8 @@
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v42";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v43";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -524,7 +525,7 @@
     function createFloorPlants() { return Array.from({ length: 11 }, (_, i) => ({ x: 18 + i * 28 + ((i % 3) - 1) * 3, h: 15 + (i % 4) * 4, segs: 4, phase: i * 0.72, impulse: 0 })); }
 
     const state = {
-      gameMode: "normal", // "normal" | "afk" | "trial45"
+      gameMode: "normal",
       trialRemainingMs: TRIAL_DURATION_MS,
       trialFinished: false,
       trialScore: 0,
@@ -646,7 +647,7 @@
       return { label, day, sunset, night, p };
     }
     function isWeatherActive() { if (state.weatherMode === "calm") return false; if (state.weatherMode === "storm") return true; return state.weather.active; }
-    function isWeatherBuffActive() { return state.weatherMode === "auto" && state.weather.active; }
+    function isWeatherBuffActive() { return state.gameMode !== "afk" && state.weatherMode === "auto" && state.weather.active; }
     function hexToRgb(hex) { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
     function blendPalette(blend, dayHex, sunsetHex, nightHex) {
       const d = hexToRgb(dayHex), s = hexToRgb(sunsetHex), n = hexToRgb(nightHex);
@@ -716,7 +717,7 @@
         state.streak = 1;
         showToast("Contra reloj 45:00 iniciado. ¡A competir!");
       } else if (mode === "afk") {
-        showToast("Modo AFK / Fondo de pantalla activado (sin score)");
+        showToast("Modo AFK / Fondo de pantalla activado (sin score ni bonus)");
       } else {
         showToast("Modo Normal activado");
       }
@@ -802,11 +803,13 @@
     function getHazardSpeedMult() { return state.map === "arctic" && isWeatherBuffActive() ? 0.7 : 1; }
     function getFishSpeedMult() { return state.map === "reef" && isWeatherBuffActive() ? 1.22 : 1; }
     function getWeatherLabel() {
+      const base = state.map === "arctic" ? "Nieve" : (state.map === "reef" ? "Brisa" : "Lluvia");
       if (!isWeatherActive() && state.weatherIntensity < 0.08) return "Despejado";
+      if (state.gameMode === "afk") return base;
       const forcedTag = state.weatherMode === "storm" ? " (sin bonus)" : "";
-      if (state.map === "arctic") return `Nieve${forcedTag || " (-30% estorbos)"}`;
-      if (state.map === "reef") return `Brisa${forcedTag || " (+22% peces)"}`;
-      return `Lluvia${forcedTag || " (+15% valor)"}`;
+      if (state.map === "arctic") return `${base}${forcedTag || " (-30% estorbos)"}`;
+      if (state.map === "reef") return `${base}${forcedTag || " (+22% peces)"}`;
+      return `${base}${forcedTag || " (+15% valor)"}`;
     }
     function showToast(text) { const el = document.getElementById("toast"); el.textContent = text; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 2200); }
     function togglePause() {
@@ -927,8 +930,8 @@
       setPerk("pCurrent", "Corriente Viva +18%", "current", 1); setPerk("pReel", "Carrete Turbo +1 sedal", "reel", 1); setPerk("pSonar", "Radar Abisal +18px", "sonar", 1); setPerk("pRelic", "Caza Reliquias +35%", "relic", 2);
 
       document.getElementById("cycleLabel").textContent = getCycleBlend().label; document.getElementById("weatherLabel").textContent = getWeatherLabel();
-      const evWrap = document.getElementById("eventWrap"); evWrap.style.display = state.event.active ? "inline" : "none";
-      if (state.event.active) document.getElementById("eventLabel").textContent = `x2 PECES (${Math.ceil(state.event.timerMs / 1000)}s)`;
+      const evWrap = document.getElementById("eventWrap"); evWrap.style.display = state.event.active && !isAfk ? "inline" : "none";
+      if (state.event.active && !isAfk) document.getElementById("eventLabel").textContent = `x2 PECES (${Math.ceil(state.event.timerMs / 1000)}s)`;
       renderDexAndRelics();
     }
 
@@ -1064,7 +1067,6 @@
       state.prevBoatX = state.boatX;
 
       if (state.gameMode === "afk") {
-        // Bote patrulla suave en modo fondo de pantalla sin lanzar sedal
         const targetX = 148 + Math.sin(performance.now() * 0.00035) * 95;
         state.boatX += Math.max(-0.45, Math.min(0.45, targetX - state.boatX));
       } else if (state.hook.state === "idle") {

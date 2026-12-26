@@ -274,8 +274,11 @@
     const MAX_RELIC_COUNT = 5;
     const DAY_CYCLE_MS = 6 * 60 * 1000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v19";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17", "pesca_pixel_msp_v18"];
+    const WEATHER_DURATION_MS = 50000;
+    const WEATHER_COOLDOWN_MS = 30000;
+
+    const STORAGE_KEY = "pesca_pixel_msp_v20";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12", "pesca_pixel_msp_v13", "pesca_pixel_msp_v14", "pesca_pixel_msp_v15", "pesca_pixel_msp_v16", "pesca_pixel_msp_v17", "pesca_pixel_msp_v18", "pesca_pixel_msp_v19"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -460,9 +463,9 @@
         { x: 268, y: 16, w: 56, h: 11, speed: 0.08 }
       ],
       cloudAlpha: 0, weatherIntensity: 0,
-      lightning: { flash: 0, timerMs: 6500, x: 130, segments: [] },
+      lightning: { flash: 0, timerMs: 8500, x: 130, y0: 20, segments: [] },
       dayPhaseMs: 0, event: { active: false, timerMs: 0, cooldownMs: 16000 },
-      weather: { active: false, timerMs: 0, cooldownMs: 16000 },
+      weather: { active: false, timerMs: 0, cooldownMs: 14000 },
       schoolCooldownMs: 11000, schoolCounter: 0,
       lastBoardSyncAt: Date.now()
     };
@@ -771,19 +774,24 @@
     }
 
     function triggerLightning() {
-      const x = 68 + Math.floor(Math.random() * 140);
+      const candidates = state.clouds.filter(c => c.x > 40 && c.x + c.w < 245);
+      const cloud = candidates.length
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : state.clouds[1];
+      let cx = Math.round(cloud.x + cloud.w * 0.55);
+      let cy = Math.round(cloud.y + cloud.h - 1);
       const segs = [];
-      let cy = 14;
       for (let i = 0; i < 4; i++) {
-        const nx = x + Math.round((Math.random() - 0.5) * 14);
-        const ny = Math.min(WATER_Y - 4, cy + 9 + Math.floor(Math.random() * 5));
-        segs.push([x, cy, nx, ny]);
-        cy = ny;
+        const nx = cx + Math.round((Math.random() - 0.5) * 12);
+        const ny = Math.min(WATER_Y - 2, cy + 7 + Math.floor(Math.random() * 4));
+        segs.push([cx, cy, nx, ny]);
+        cx = nx; cy = ny;
       }
-      state.lightning.x = x;
+      state.lightning.x = Math.round(cloud.x + cloud.w * 0.55);
+      state.lightning.y0 = Math.round(cloud.y + cloud.h - 1);
       state.lightning.segments = segs;
       state.lightning.flash = 1;
-      state.lightning.timerMs = 8500 + Math.random() * 9000;
+      state.lightning.timerMs = 9000 + Math.random() * 9000;
     }
 
     function setBaitSkin(skinId) {
@@ -942,27 +950,25 @@
 
       if (state.weather.active) {
         state.weather.timerMs -= dtMs;
-        if (state.weather.timerMs <= 0) { state.weather.active = false; state.weather.cooldownMs = 20000; updateShopUI(); }
+        if (state.weather.timerMs <= 0) { state.weather.active = false; state.weather.cooldownMs = WEATHER_COOLDOWN_MS; updateShopUI(); }
       } else {
         state.weather.cooldownMs -= dtMs;
-        if (state.weather.cooldownMs <= 0) { state.weather.active = true; state.weather.timerMs = 36000; showToast(`Clima: ${getWeatherLabel()}`); updateShopUI(); }
+        if (state.weather.cooldownMs <= 0) { state.weather.active = true; state.weather.timerMs = WEATHER_DURATION_MS; showToast(`Clima: ${getWeatherLabel()}`); updateShopUI(); }
       }
 
-      // Animación suave de entrada y salida para cada clima
       const targetWeatherIntensity = state.weather.active ? 1 : 0;
-      state.weatherIntensity += (targetWeatherIntensity - state.weatherIntensity) * Math.min(1, dtMs / 2400);
+      state.weatherIntensity += (targetWeatherIntensity - state.weatherIntensity) * Math.min(1, dtMs / 2600);
 
-      const targetCloudAlpha = state.weather.active ? (state.map === "reef" ? 0.36 : 0.92) : 0;
-      state.cloudAlpha += (targetCloudAlpha - state.cloudAlpha) * Math.min(1, dtMs / 1800);
+      const targetCloudAlpha = state.weather.active ? (state.map === "reef" ? 0.32 : 0.92) : 0;
+      state.cloudAlpha += (targetCloudAlpha - state.cloudAlpha) * Math.min(1, dtMs / 2000);
       for (const c of state.clouds) {
-        const mult = state.weather.active ? (state.map === "reef" ? 1.1 : 1.35) : 0.55;
+        const mult = state.weather.active ? (state.map === "reef" ? 1.05 : 1.35) : 0.55;
         c.x += c.speed * mult;
         if (c.x > canvas.width + 16) c.x = -c.w - 16;
       }
 
-      // Tormenta eléctrica pequeña durante lluvia en Mar Abierto
       if (state.lightning.flash > 0) {
-        state.lightning.flash = Math.max(0, state.lightning.flash - dtMs / 420);
+        state.lightning.flash = Math.max(0, state.lightning.flash - dtMs / 460);
       } else if (state.map === "ocean" && state.weather.active && state.weatherIntensity > 0.65) {
         state.lightning.timerMs -= dtMs;
         if (state.lightning.timerMs <= 0) triggerLightning();
@@ -1196,9 +1202,9 @@
       if (state.map !== "ocean" || state.lightning.flash <= 0.02) return;
       const f = state.lightning.flash;
       ctx.save();
-      ctx.fillStyle = `rgba(224, 242, 254, ${(f * 0.22).toFixed(3)})`;
-      ctx.fillRect(0, 0, canvas.width, WATER_Y);
-      ctx.strokeStyle = `rgba(254, 249, 195, ${(f * 0.9).toFixed(3)})`;
+      ctx.fillStyle = `rgba(254, 249, 195, ${(f * 0.35).toFixed(3)})`;
+      ctx.fillRect(state.lightning.x - 14, state.lightning.y0 - 4, 28, 10);
+      ctx.strokeStyle = `rgba(254, 249, 195, ${(f * 0.95).toFixed(3)})`;
       ctx.lineWidth = 2;
       for (const [x1, y1, x2, y2] of state.lightning.segments) {
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -1209,18 +1215,34 @@
     function drawLighthouseOrGlacier(t, blend) {
       const baseX = 248, waterLine = WATER_Y + 2;
       if (state.map === "arctic") {
-        ctx.fillStyle = "#38bdf8"; ctx.fillRect(baseX, waterLine - 3, 54, 8);
-        ctx.fillStyle = "#7dd3fc"; ctx.fillRect(baseX + 6, waterLine - 9, 42, 7);
-        ctx.fillStyle = "#e0f2fe"; ctx.fillRect(baseX + 14, waterLine - 15, 26, 7);
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(baseX + 20, waterLine - 19, 14, 4);
+        // Cordillera glacial de fondo
+        ctx.fillStyle = "#bae6fd";
+        ctx.fillRect(16, waterLine - 8, 34, 8); ctx.fillRect(24, waterLine - 14, 18, 6);
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(58, waterLine - 6, 26, 6); ctx.fillRect(64, waterLine - 10, 14, 4);
+
+        // Iglú detallado en el banco de nieve
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(baseX - 4, waterLine - 2, 62, 6);
+        ctx.fillStyle = "#e0f2fe"; ctx.fillRect(baseX + 8, waterLine - 12, 32, 10);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(baseX + 12, waterLine - 17, 24, 6);
+        ctx.fillRect(baseX + 17, waterLine - 20, 14, 3);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(baseX + 10, waterLine - 8, 28, 1);
+        ctx.fillRect(baseX + 14, waterLine - 13, 20, 1);
+        // Túnel / entrada arqueada
+        ctx.fillStyle = "#bae6fd"; ctx.fillRect(baseX + 34, waterLine - 8, 13, 6);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(baseX + 37, waterLine - 7, 7, 5);
+        ctx.fillStyle = "#334155"; ctx.fillRect(baseX + 38, waterLine - 6, 5, 4);
         return;
       }
       if (state.map === "reef") {
-        ctx.fillStyle = "#eab308"; ctx.fillRect(baseX + 4, waterLine - 2, 46, 5);
-        ctx.fillStyle = "#0d9488"; ctx.fillRect(baseX + 12, waterLine - 5, 30, 3);
-        ctx.fillStyle = "#115e59"; ctx.fillRect(baseX + 25, waterLine - 13, 3, 8);
-        ctx.fillStyle = "#2dd4bf"; ctx.fillRect(baseX + 18, waterLine - 15, 17, 3);
-        ctx.fillRect(baseX + 22, waterLine - 17, 9, 2);
+        // Islote con palmeras y arrecife lejano
+        ctx.fillStyle = "#fde68a"; ctx.fillRect(baseX + 2, waterLine - 2, 50, 5);
+        ctx.fillStyle = "#0d9488"; ctx.fillRect(baseX + 10, waterLine - 5, 34, 3);
+        ctx.fillStyle = "#115e59"; ctx.fillRect(baseX + 22, waterLine - 14, 3, 9);
+        ctx.fillRect(baseX + 33, waterLine - 11, 2, 6);
+        ctx.fillStyle = "#2dd4bf"; ctx.fillRect(baseX + 15, waterLine - 16, 17, 3);
+        ctx.fillRect(baseX + 29, waterLine - 13, 10, 2);
         return;
       }
       ctx.fillStyle = "#57534e"; ctx.fillRect(baseX, waterLine - 3, 46, 7);
@@ -1234,7 +1256,6 @@
       ctx.fillStyle = "#fef08a"; ctx.fillRect(towerX + 4, waterLine - 27, 4, 3);
       ctx.fillStyle = "#991b1b"; ctx.fillRect(towerX + 3, waterLine - 30, 6, 3);
 
-      // Haz del faro en atardecer, noche y lluvia
       const rainLight = state.weather.active ? state.weatherIntensity * 0.78 : 0;
       const lightStrength = Math.max(blend.sunset * 0.65, blend.night, rainLight);
       const sweep = Math.sin(t * 0.0022);
@@ -1255,10 +1276,13 @@
         ctx.fillStyle = "rgba(224,242,254,0.45)";
         ctx.fillRect(s.dir === 1 ? x - 6 : x + 22, y + 3, 6, 1);
         if (isArctic) {
-          ctx.fillStyle = "#f97316"; ctx.fillRect(x + 2, y - 3, 18, 3);
-          ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 4, y, 14, 3);
-          ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 7, y - 8, 7, 5);
-          ctx.fillStyle = "#7dd3fc"; ctx.fillRect(x + 8, y - 6, 5, 2);
+          // Rompehielos polar con proa inclinada y puente
+          ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 3, y, 17, 2);
+          ctx.fillStyle = "#ea580c"; ctx.fillRect(x + 1, y - 3, 21, 3);
+          ctx.fillStyle = "#fb923c"; ctx.fillRect(x + (s.dir === 1 ? 18 : 1), y - 2, 4, 2);
+          ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 7, y - 8, 8, 5);
+          ctx.fillStyle = "#38bdf8"; ctx.fillRect(x + 8, y - 6, 6, 2);
+          ctx.fillStyle = "#cbd5e1"; ctx.fillRect(x + 10, y - 12, 2, 4);
         } else if (isReef) {
           ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 2, y, 20, 2);
           ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 1, y - 3, 22, 3);
@@ -1317,7 +1341,14 @@
       ctx.fillStyle = sea; ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
       if (isReef) {
-        const rayPulse = 0.07 + 0.04 * Math.sin(t * 0.002);
+        // Siluetas de coral suaves en el fondo y reflejos de brisa
+        ctx.fillStyle = "rgba(13, 148, 136, 0.38)";
+        for (let cx = 14; cx < canvas.width; cx += 48) {
+          ctx.fillRect(cx, canvas.height - 10, 12, 10);
+          ctx.fillRect(cx + 2, canvas.height - 16, 4, 6);
+          ctx.fillRect(cx + 7, canvas.height - 14, 3, 4);
+        }
+        const rayPulse = 0.06 + 0.04 * Math.sin(t * 0.002);
         ctx.fillStyle = `rgba(204, 251, 241, ${rayPulse.toFixed(3)})`;
         for (let i = 0; i < 4; i++) {
           const rx = 44 + i * 74 + Math.round(Math.sin(t * 0.001 + i) * 6);
@@ -1346,18 +1377,18 @@
         ctx.fillRect(x, WATER_Y + (w > 0.65 ? -1 : 0), 2, 2);
       }
 
-      // Brisa marina suave en Arrecife (ondas + destellos, sin viento raro)
+      // Brisa marina en Arrecife: ondas suaves + espuma flotante animada
       if (isReef && state.weatherIntensity > 0.05) {
-        const a = (state.weatherIntensity * 0.42).toFixed(3);
+        const a = (state.weatherIntensity * 0.55).toFixed(3);
         ctx.fillStyle = `rgba(240, 253, 250, ${a})`;
-        for (let i = 0; i < 6; i++) {
-          const bx = ((i * 58 + Math.floor(t * 0.022)) % (canvas.width + 24)) - 12;
-          const by = WATER_Y - 1 + (i % 2) * 2;
-          ctx.fillRect(bx, by, 8, 1);
+        for (let i = 0; i < 8; i++) {
+          const bx = ((i * 44 + Math.floor(t * 0.018)) % (canvas.width + 20)) - 10;
+          const by = WATER_Y + 4 + (i % 3) * 6 + Math.round(Math.sin(t * 0.003 + i) * 1);
+          ctx.fillRect(bx, by, 6, 1);
+          ctx.fillRect(bx + 8, by + 2, 2, 1);
         }
       }
 
-      // Lluvia / nieve con transición suave
       if (state.weatherIntensity > 0.05 && !isReef) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, state.weatherIntensity);

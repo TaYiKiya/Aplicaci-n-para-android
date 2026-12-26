@@ -272,8 +272,8 @@
     const MAX_RELIC_COUNT = 5;
     const DAY_CYCLE_MS = 6 * 60 * 1000;
 
-    const STORAGE_KEY = "pesca_pixel_msp_v12";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11"];
+    const STORAGE_KEY = "pesca_pixel_msp_v13";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board", "pesca_pixel_msp_v4", "pesca_pixel_msp_v5", "pesca_pixel_msp_v6", "pesca_pixel_msp_v7", "pesca_pixel_msp_v8", "pesca_pixel_msp_v9", "pesca_pixel_msp_v10", "pesca_pixel_msp_v11", "pesca_pixel_msp_v12"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -1033,21 +1033,35 @@
       const isArctic = state.map === "arctic";
       for (const s of state.bgShips) {
         const x = Math.round(s.x), y = WATER_Y + 1;
-        ctx.fillStyle = "rgba(255,255,255,0.78)";
-        ctx.fillRect(s.dir === 1 ? x - 11 : x + 21, y + 1, 11, 2);
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.fillRect(s.dir === 1 ? x - 12 : x + 22, y + 1, 12, 2);
+        ctx.fillStyle = "rgba(224,242,254,0.45)";
+        ctx.fillRect(s.dir === 1 ? x - 6 : x + 22, y + 3, 6, 1);
         if (isArctic) {
           ctx.fillStyle = "#f97316"; ctx.fillRect(x + 2, y - 3, 18, 3);
           ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 4, y, 14, 3);
           ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 7, y - 8, 7, 5);
           ctx.fillStyle = "#7dd3fc"; ctx.fillRect(x + 8, y - 6, 5, 2);
         } else if (s.kind === "sail") {
-          ctx.fillStyle = "#78350f"; ctx.fillRect(x + 9, y - 16, 2, 15);
-          ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 11, y - 15, 4, 12);
-          ctx.fillStyle = "#92400e"; ctx.fillRect(x + 2, y - 2, 18, 3);
+          // Velero clásico con mástil, vela mayor con sombra y casco de madera
+          ctx.fillStyle = "#451a03"; ctx.fillRect(x + 10, y - 18, 2, 17);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(x + 12, y - 16, 4, 13);
+          ctx.fillRect(x + 16, y - 13, 2, 9);
+          ctx.fillStyle = "#e2e8f0"; ctx.fillRect(x + 12, y - 5, 5, 2);
+          ctx.fillStyle = "#ef4444"; ctx.fillRect(x + 10, y - 20, 3, 2);
+          ctx.fillStyle = "#92400e"; ctx.fillRect(x + 1, y - 3, 21, 3);
+          ctx.fillStyle = "#78350f"; ctx.fillRect(x + 3, y, 17, 2);
+          ctx.fillStyle = "#fbbf24"; ctx.fillRect(x + 4, y - 2, 15, 1);
         } else {
-          ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 5, y - 8, 8, 5);
-          ctx.fillStyle = "#ef4444"; ctx.fillRect(x + 11, y - 12, 3, 4);
-          ctx.fillStyle = "#334155"; ctx.fillRect(x + 1, y - 3, 20, 3);
+          // Barco carguero clásico con cabina, chimenea y estela
+          ctx.fillStyle = "#1e293b"; ctx.fillRect(x + 1, y - 3, 21, 3);
+          ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 3, y, 17, 2);
+          ctx.fillStyle = "#38bdf8"; ctx.fillRect(x + 2, y - 2, 19, 1);
+          ctx.fillStyle = "#f8fafc"; ctx.fillRect(x + 5, y - 9, 9, 6);
+          ctx.fillStyle = "#7dd3fc"; ctx.fillRect(x + 7, y - 7, 2, 2); ctx.fillRect(x + 11, y - 7, 2, 2);
+          ctx.fillStyle = "#dc2626"; ctx.fillRect(x + 12, y - 14, 3, 5);
+          ctx.fillStyle = "#e2e8f0"; ctx.fillRect(x + 13, y - 17, 2, 2); ctx.fillRect(x + 15, y - 19, 3, 2);
         }
       }
     }
@@ -1101,12 +1115,14 @@
         drawSprite(ctx, SPRITES[f.relicId], rx, ry, false, 1);
       }
       if (f.isShiny) {
-        const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 3);
+        const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 4);
         ctx.fillStyle = "#fde047";
-        ctx.fillRect(sx, sy - 1, 1, 3);
-        ctx.fillRect(sx - 1, sy, 3, 1);
+        ctx.fillRect(sx, sy - 2, 1, 5);
+        ctx.fillRect(sx - 2, sy, 5, 1);
         ctx.fillStyle = "#fef08a";
         ctx.fillRect(sx, sy, 1, 1);
+        ctx.fillRect(sx - 1, sy - 1, 1, 1);
+        ctx.fillRect(sx + 1, sy + 1, 1, 1);
       }
     }
 

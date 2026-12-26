@@ -18,7 +18,7 @@
     }
     .app-layout {
       width: 100%;
-      max-width: 1140px;
+      max-width: 1160px;
       display: grid;
       grid-template-columns: 300px minmax(0, 1fr);
       gap: 12px;
@@ -26,6 +26,11 @@
     }
     @media (max-width: 860px) {
       .app-layout { grid-template-columns: 1fr; }
+    }
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .main-col {
       display: flex;
@@ -66,7 +71,7 @@
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 8px;
     }
-    button, input, select {
+    button, input {
       font-family: inherit;
       font-size: 12px;
     }
@@ -91,7 +96,7 @@
       padding: 12px 16px;
       flex: 1;
     }
-    .leaderboard {
+    .panel {
       background: #132238;
       border: 3px solid #38bdf8;
       padding: 10px 12px;
@@ -99,7 +104,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .leaderboard-head {
+    .panel-head {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -146,7 +151,7 @@
       flex: 1;
       text-align: center;
     }
-    .leaderboard-meta { font-size: 11px; color: #bae6fd; line-height: 1.35; }
+    .meta { font-size: 11px; color: #bae6fd; line-height: 1.35; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -158,6 +163,40 @@
       text-align: left;
     }
     th { color: #fde047; }
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 11px;
+    }
+    .dex-item {
+      background: #0b1320;
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dex-item.found {
+      border-color: #4ade80;
+    }
+    .dex-sub {
+      color: #94a3b8;
+      font-size: 10px;
+    }
+    .relic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .relic-row {
+      display: flex;
+      justify-content: space-between;
+      background: #0b1320;
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      padding: 5px 7px;
+    }
     .toast {
       position: absolute;
       top: 10px;
@@ -178,42 +217,60 @@
 </head>
 <body>
   <div class="app-layout">
-    <aside class="leaderboard">
-      <div class="leaderboard-head">
-        <strong>RANKING MUNDIAL</strong>
-        <span class="owner-badge">OWNER</span>
-      </div>
-
-      <div class="audio-row">
-        <button id="musicBtn" type="button">♪ Música: OFF</button>
-        <button id="trackBtn" type="button">Pista: Brisa</button>
-      </div>
-
-      <div class="map-row">
-        <button id="mapOceanBtn" type="button" class="active-map">Mar Abierto</button>
-        <button id="mapArcticBtn" type="button">Mar Antártico</button>
-      </div>
-
-      <div class="leaderboard-form">
-        <input id="playerName" type="text" maxlength="24" placeholder="Tu apodo..." />
-        <div class="leaderboard-actions">
-          <button id="submitScoreBtn" type="button">Guardar score</button>
-          <button id="refreshBoardBtn" type="button">Actualizar</button>
+    <aside class="side-col">
+      <section class="panel">
+        <div class="panel-head">
+          <strong>RANKING MUNDIAL</strong>
+          <span class="owner-badge">OWNER</span>
         </div>
-      </div>
 
-      <div id="boardStatus" class="leaderboard-meta"></div>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Jugador</th>
-            <th>Score</th>
-            <th>Peces</th>
-          </tr>
-        </thead>
-        <tbody id="boardBody"></tbody>
-      </table>
+        <div class="audio-row">
+          <button id="musicBtn" type="button">♪ Música: OFF</button>
+          <button id="trackBtn" type="button">Pista: Cardumen</button>
+        </div>
+
+        <div class="map-row">
+          <button id="mapOceanBtn" type="button" class="active-map">Mar Abierto</button>
+          <button id="mapArcticBtn" type="button">Mar Antártico</button>
+        </div>
+
+        <div class="leaderboard-form">
+          <input id="playerName" type="text" maxlength="24" placeholder="Tu apodo..." />
+          <div class="leaderboard-actions">
+            <button id="submitScoreBtn" type="button">Guardar score</button>
+            <button id="refreshBoardBtn" type="button">Actualizar</button>
+          </div>
+        </div>
+
+        <div id="boardStatus" class="meta"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jugador</th>
+              <th>Score</th>
+              <th>Peces</th>
+            </tr>
+          </thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <strong>BITÁCORA (DEX)</strong>
+          <span id="dexCount" class="meta">0/8</span>
+        </div>
+        <div id="dexGrid" class="dex-grid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <strong>RELIQUIAS Y BASURA</strong>
+          <span id="bonusSummary" class="meta">+0%</span>
+        </div>
+        <div id="relicList" class="relic-list"></div>
+      </section>
     </aside>
 
     <div class="main-col">
@@ -249,13 +306,12 @@
   </div>
 
   <script>
-    // Opcional: conecta tu endpoint global (GET -> [{ name, score, caught }], POST -> { name, score, caught })
     const GLOBAL_SCORE_ENDPOINT = "";
-    const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000; // 15 minutos
+    const BOARD_SYNC_INTERVAL_MS = 15 * 60 * 1000;
     const OWNER_CANONICAL = "TaYiKiYa (Owner)";
 
-    const STORAGE_KEY = "pesca_pixel_msp_v3";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board"];
+    const STORAGE_KEY = "pesca_pixel_msp_v4";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v1_board", "pesca_pixel_msp_v2_board", "pesca_pixel_msp_v3_board"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -333,7 +389,6 @@
     };
 
     const SPRITES = {
-      // Mar abierto
       sardina: {
         palette: { ".": null, "b": "#2563eb", "s": "#cbd5e1", "w": "#f8fafc", "e": "#0f172a" },
         rows: ["..b.....", ".bbbsss.", "bsssswes", ".bbbsss.", "..b....."]
@@ -350,7 +405,6 @@
         palette: { ".": null, "n": "#0284c7", "c": "#7dd3fc", "s": "#e2e8f0", "e": "#0f172a" },
         rows: [".....cc.......", "....nnnn......", "...nccccn.....", "..ncccecnnssss", "...nccccn.....", "....nnnn......", ".....cc......."]
       },
-      // Mar antártico
       hielo: {
         palette: { ".": null, "c": "#bae6fd", "w": "#f8fafc", "b": "#38bdf8", "e": "#0f172a" },
         rows: ["..c.....", ".cccwww.", "cwwwwewc", ".cccwww.", "..c....."]
@@ -366,6 +420,23 @@
       dragon: {
         palette: { ".": null, "v": "#6366f1", "c": "#67e8f9", "w": "#f8fafc", "e": "#0f172a" },
         rows: [".....cc.......", "....vvvv......", "...vccccv.....", "..vcccecvvwwww", "...vccccv.....", "....vvvv......", ".....cc......."]
+      },
+      // Reliquias y basura marina
+      bota: {
+        palette: { ".": null, "b": "#78350f", "d": "#451a03", "s": "#94a3b8" },
+        rows: ["..bb..", "..bb..", "..bb..", ".bbbb.", "bbbbbb", "ssssss"]
+      },
+      lata: {
+        palette: { ".": null, "r": "#dc2626", "s": "#e2e8f0", "w": "#f8fafc" },
+        rows: [".ssss.", "srrrrs", "srwwrs", "srrrrs", ".ssss."]
+      },
+      brujula: {
+        palette: { ".": null, "y": "#facc15", "n": "#ef4444", "w": "#f8fafc" },
+        rows: ["..yy..", ".ywwy.", "ywnnwy", "ywwnwy", ".ywwy.", "..yy.."]
+      },
+      corona: {
+        palette: { ".": null, "y": "#fde047", "c": "#38bdf8", "r": "#ef4444" },
+        rows: ["y.c..r.y", "yy.cc.yy", "yyyyyyyy", ".yyyyyy."]
       }
     };
 
@@ -384,8 +455,15 @@
       ]
     };
 
+    const RELICS = [
+      { id: "bota", name: "Bota Vieja", stat: "hookSpeed", pct: 6, label: "+6% vel. sedal", value: 4 },
+      { id: "lata", name: "Lata Oxidada", stat: "boatSpeed", pct: 5, label: "+5% vel. bote", value: 5 },
+      { id: "brujula", name: "Brújula Antigua", stat: "value", pct: 7, label: "+7% valor peces", value: 22 },
+      { id: "corona", name: "Corona Hundida", stat: "value", pct: 12, label: "+12% valor peces", value: 55 }
+    ];
+
     const state = {
-      map: "ocean", // ocean | arctic
+      map: "ocean",
       coins: 0,
       bestScore: 0,
       caught: 0,
@@ -396,6 +474,8 @@
       boatIdx: 0,
       boatX: 145,
       playerName: OWNER_CANONICAL,
+      dex: {}, // { [id]: { count, shiny } }
+      relics: {}, // { [id]: count }
       hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
       keys: {},
       fish: [],
@@ -405,32 +485,41 @@
       lastBoardSyncAt: Date.now()
     };
 
-    // --- Música arcade variable (3 pistas con distinto ritmo y notas) ---
+    // --- Música arcade: más pistas con energía estilo Cardumen y Oleaje ---
     const arcadeAudio = {
       ctx: null,
       enabled: false,
       timer: null,
       trackIdx: 0,
       step: 0,
-      tracksSinceRotate: 0,
       tracks: [
-        {
-          name: "Brisa",
-          tempoMs: 220,
-          wave: "square",
-          notes: [392, 440, 523.25, 659.25, 587.33, 523.25, 440, 392, 329.63, 392, 493.88, 587.33, 523.25, 493.88, 440, 392]
-        },
-        {
-          name: "Oleaje",
-          tempoMs: 175,
-          wave: "triangle",
-          notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392]
-        },
         {
           name: "Cardumen",
           tempoMs: 145,
           wave: "square",
+          repeatCycles: 4,
           notes: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25, 0, 440, 523.25, 587.33, 659.25]
+        },
+        {
+          name: "Cardumen Turbo",
+          tempoMs: 132,
+          wave: "square",
+          repeatCycles: 4,
+          notes: [659.25, 783.99, 987.77, 783.99, 880, 783.99, 659.25, 587.33, 659.25, 0, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25]
+        },
+        {
+          name: "Oleaje",
+          tempoMs: 170,
+          wave: "triangle",
+          repeatCycles: 3,
+          notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392]
+        },
+        {
+          name: "Arrecife",
+          tempoMs: 150,
+          wave: "square",
+          repeatCycles: 3,
+          notes: [440, 523.25, 659.25, 523.25, 587.33, 698.46, 880, 698.46, 659.25, 587.33, 523.25, 440, 392, 493.88, 587.33, 659.25]
         }
       ],
       ensure() {
@@ -438,9 +527,7 @@
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) this.ctx = new AudioCtx();
         }
-        if (this.ctx && this.ctx.state === "suspended") {
-          this.ctx.resume().catch(() => {});
-        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       },
       updateLabel() {
         document.getElementById("musicBtn").textContent = this.enabled ? "♪ Música: ON" : "♪ Música: OFF";
@@ -463,12 +550,12 @@
       startLoop() {
         this.stopLoop();
         const track = this.tracks[this.trackIdx];
+        const maxSteps = track.notes.length * track.repeatCycles;
         this.timer = setInterval(() => {
           if (!this.enabled || !this.ctx) return;
           const freq = track.notes[this.step % track.notes.length];
           this.step++;
-          // Cambia automáticamente de ritmo cada 4 compases (64 pasos)
-          if (this.step % 64 === 0) {
+          if (this.step >= maxSteps) {
             this.cycleTrack(false);
             return;
           }
@@ -507,9 +594,7 @@
 
     function normalizePlayerKey(name) {
       const clean = String(name || "").trim().toLowerCase();
-      if (clean.includes("owner") || clean.startsWith("tayiki") || clean.startsWith("tayii")) {
-        return "owner_tayikiya";
-      }
+      if (clean.includes("owner") || clean.startsWith("tayiki") || clean.startsWith("tayii")) return "owner_tayikiya";
       return clean;
     }
 
@@ -526,23 +611,17 @@
           const data = JSON.parse(raw);
           if (typeof data.bestScore === "number") state.bestScore = data.bestScore;
           if (typeof data.map === "string" && FISH_BY_MAP[data.map]) state.map = data.map;
-          if (typeof data.playerName === "string" && data.playerName.trim()) {
-            state.playerName = normalizeDisplayName(data.playerName);
-          }
+          if (typeof data.playerName === "string" && data.playerName.trim()) state.playerName = normalizeDisplayName(data.playerName);
+          if (data.dex && typeof data.dex === "object") state.dex = data.dex;
+          if (data.relics && typeof data.relics === "object") state.relics = data.relics;
         }
-        // Migra y limpia registros heredados (quita "Pescador" y unifica Owner)
         const merged = [];
         for (const key of LEGACY_KEYS) {
           const list = JSON.parse(localStorage.getItem(key) || "[]");
           if (Array.isArray(list)) {
             for (const item of list) {
-              if (!item || !item.name) continue;
-              if (item.name.toLowerCase() === "pescador") continue;
-              merged.push({
-                name: normalizeDisplayName(item.name),
-                score: Number(item.score) || 0,
-                caught: Number(item.caught) || 0
-              });
+              if (!item || !item.name || item.name.toLowerCase() === "pescador") continue;
+              merged.push({ name: normalizeDisplayName(item.name), score: Number(item.score) || 0, caught: Number(item.caught) || 0 });
             }
           }
           localStorage.removeItem(key);
@@ -558,7 +637,9 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore,
           playerName: state.playerName,
-          map: state.map
+          map: state.map,
+          dex: state.dex,
+          relics: state.relics
         }));
       } catch (_) {}
     }
@@ -604,22 +685,61 @@
       `).join("");
     }
 
+    function renderDexAndRelics() {
+      const allFish = [...FISH_BY_MAP.ocean, ...FISH_BY_MAP.arctic];
+      let found = 0;
+      document.getElementById("dexGrid").innerHTML = allFish.map(f => {
+        const entry = state.dex[f.id] || { count: 0, shiny: false };
+        if (entry.count > 0) found++;
+        return `
+          <div class="dex-item ${entry.count > 0 ? "found" : ""}">
+            <strong>${entry.count > 0 ? f.name : "???"}</strong>
+            <span class="dex-sub">${entry.count > 0 ? `x${entry.count}${entry.shiny ? " ✨" : ""}` : "Sin capturar"}</span>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("dexCount").textContent = `${found}/${allFish.length}`;
+
+      const bonuses = getRelicBonuses();
+      document.getElementById("bonusSummary").textContent = `+${bonuses.valuePct}% val · +${bonuses.hookPct}% sedal`;
+      document.getElementById("relicList").innerHTML = RELICS.map(r => {
+        const cnt = state.relics[r.id] || 0;
+        return `
+          <div class="relic-row">
+            <span>${r.name} (x${cnt})</span>
+            <span>${r.label}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getRelicBonuses() {
+      let valuePct = 0, hookPct = 0, boatPct = 0;
+      for (const r of RELICS) {
+        const cnt = state.relics[r.id] || 0;
+        if (!cnt) continue;
+        if (r.stat === "value") valuePct += cnt * r.pct;
+        if (r.stat === "hookSpeed") hookPct += cnt * r.pct;
+        if (r.stat === "boatSpeed") boatPct += cnt * r.pct;
+      }
+      return { valuePct, hookPct, boatPct };
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
     function updateBoardStatus(msg) {
       const minsLeft = Math.max(1, Math.ceil((BOARD_SYNC_INTERVAL_MS - (Date.now() - state.lastBoardSyncAt)) / 60000));
-      const mode = GLOBAL_SCORE_ENDPOINT ? "Ranking mundial activo" : "Ranking local (sin backend global)";
-      document.getElementById("boardStatus").textContent =
-        `${mode}. ${msg || ""} Auto-sync cada 15 min (próx. ~${minsLeft}m).`.trim();
+      const mode = GLOBAL_SCORE_ENDPOINT ? "Ranking global activo" : "Modo local (sin servidor externo)";
+      document.getElementById("boardStatus").textContent = `${mode}. ${msg || ""} Auto-sync 15m (~${minsLeft}m).`.trim();
     }
 
     async function fetchBoard() {
       state.lastBoardSyncAt = Date.now();
       if (!GLOBAL_SCORE_ENDPOINT) {
         renderBoard(getLocalBoard());
-        updateBoardStatus("Solo actualiza tu fila al pulsar Guardar score.");
+        updateBoardStatus("Guarda con tu botón.");
         return;
       }
       try {
@@ -630,18 +750,14 @@
         updateBoardStatus("Sincronizado.");
       } catch (_) {
         renderBoard(getLocalBoard());
-        updateBoardStatus("Sin red; mostrando respaldo local.");
+        updateBoardStatus("Sin red; respaldo local.");
       }
     }
 
     async function submitScore() {
       const input = document.getElementById("playerName");
       const raw = (input.value || state.playerName || "").trim();
-      if (!raw) {
-        showToast("Escribe tu apodo antes de guardar");
-        input.focus();
-        return;
-      }
+      if (!raw) { showToast("Escribe tu apodo"); input.focus(); return; }
       const name = normalizeDisplayName(raw);
       state.playerName = name;
       input.value = name;
@@ -649,8 +765,7 @@
 
       const scoreToSave = Math.max(state.bestScore, state.coins);
       const entry = { name, score: scoreToSave, caught: state.caught };
-      const localTop = upsertLocalBoard(entry);
-      renderBoard(localTop);
+      renderBoard(upsertLocalBoard(entry));
       arcadeAudio.sfx(784, 0.12);
 
       if (!GLOBAL_SCORE_ENDPOINT) {
@@ -668,15 +783,11 @@
         showToast(`¡Score de ${name} enviado!`);
       } catch (_) {
         updateBoardStatus("Guardado local (error de red).");
-        showToast("Guardado local (error de red)");
       }
     }
 
     function syncBestScore() {
-      if (state.coins > state.bestScore) {
-        state.bestScore = state.coins;
-        saveLocalSave();
-      }
+      if (state.coins > state.bestScore) { state.bestScore = state.coins; saveLocalSave(); }
     }
 
     function getSpriteSize(id) {
@@ -684,11 +795,23 @@
       return { w: sp.rows[0].length, h: sp.rows.length };
     }
     function maxDepthY() { return Math.min(212, WATER_Y + 38 + (state.depthLvl - 1) * 28); }
-    function boatSpeed() { return 1.1 + (state.speedLvl - 1) * 0.35; }
-    function hookDropSpeed() { return 1.55 + (state.hookLvl - 1) * 0.45; }
-    function hookReelSpeed() { return 1.35 + (state.hookLvl - 1) * 0.42; }
+    function boatSpeed() {
+      const b = getRelicBonuses();
+      return (1.1 + (state.speedLvl - 1) * 0.35) * (1 + b.boatPct / 100);
+    }
+    function hookDropSpeed() {
+      const b = getRelicBonuses();
+      return (1.55 + (state.hookLvl - 1) * 0.45) * (1 + b.hookPct / 100);
+    }
+    function hookReelSpeed() {
+      const b = getRelicBonuses();
+      return (1.35 + (state.hookLvl - 1) * 0.42) * (1 + b.hookPct / 100);
+    }
     function hookCapacity() { return Math.min(4, 1 + (state.hookLvl - 1)); }
-    function valueMultiplier() { return 1 + (state.valueLvl - 1) * 0.35; }
+    function valueMultiplier() {
+      const b = getRelicBonuses();
+      return (1 + (state.valueLvl - 1) * 0.35) * (1 + b.valuePct / 100);
+    }
     function targetFishCount() { return state.event.active ? 28 : 14; }
 
     function showToast(text) {
@@ -696,16 +819,33 @@
       el.textContent = text;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1700);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
     function spawnFish() {
+      const isRelic = Math.random() < 0.14;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      if (isRelic) {
+        const relic = RELICS[Math.floor(Math.random() * RELICS.length)];
+        const size = getSpriteSize(relic.id);
+        state.fish.push({
+          ...relic,
+          kind: "relic",
+          w: size.w, h: size.h, dir,
+          isShiny: false,
+          x: dir === 1 ? -size.w - 6 : canvas.width + 6,
+          y: WATER_Y + 26 + Math.random() * Math.max(24, maxDepthY() - WATER_Y - 36),
+          phase: Math.random() * Math.PI * 2
+        });
+        return;
+      }
       const pool = FISH_BY_MAP[state.map];
       const type = pool[Math.floor(Math.random() * pool.length)];
-      const dir = Math.random() < 0.5 ? 1 : -1;
       const size = getSpriteSize(type.id);
       state.fish.push({
-        ...type, w: size.w, h: size.h, dir,
+        ...type,
+        kind: "fish",
+        w: size.w, h: size.h, dir,
         isShiny: Math.random() < 0.12,
         x: dir === 1 ? -size.w - 6 : canvas.width + 6,
         y: type.minY + Math.random() * (type.maxY - type.minY),
@@ -811,32 +951,16 @@
         evEl.textContent = "Normal";
         evEl.className = "";
       }
+      renderDexAndRelics();
     }
 
-    document.getElementById("upSpeed").onclick = () => {
-      const cost = 20 * state.speedLvl;
-      if (state.coins >= cost) { state.coins -= cost; state.speedLvl++; updateShopUI(); }
-    };
-    document.getElementById("upHook").onclick = () => {
-      const cost = 22 * state.hookLvl;
-      if (state.coins >= cost) { state.coins -= cost; state.hookLvl++; updateShopUI(); }
-    };
-    document.getElementById("upDepth").onclick = () => {
-      const cost = 25 * state.depthLvl;
-      if (state.coins >= cost && state.depthLvl < 5) { state.coins -= cost; state.depthLvl++; updateShopUI(); }
-    };
-    document.getElementById("upValue").onclick = () => {
-      const cost = 30 * state.valueLvl;
-      if (state.coins >= cost) { state.coins -= cost; state.valueLvl++; updateShopUI(); }
-    };
+    document.getElementById("upSpeed").onclick = () => { const c = 20 * state.speedLvl; if (state.coins >= c) { state.coins -= c; state.speedLvl++; updateShopUI(); } };
+    document.getElementById("upHook").onclick = () => { const c = 22 * state.hookLvl; if (state.coins >= c) { state.coins -= c; state.hookLvl++; updateShopUI(); } };
+    document.getElementById("upDepth").onclick = () => { const c = 25 * state.depthLvl; if (state.coins >= c && state.depthLvl < 5) { state.coins -= c; state.depthLvl++; updateShopUI(); } };
+    document.getElementById("upValue").onclick = () => { const c = 30 * state.valueLvl; if (state.coins >= c) { state.coins -= c; state.valueLvl++; updateShopUI(); } };
     document.getElementById("upBoat").onclick = () => {
-      const nextBoat = BOATS[state.boatIdx + 1];
-      if (nextBoat && state.coins >= nextBoat.price) {
-        state.coins -= nextBoat.price;
-        state.boatIdx++;
-        showToast(`¡Nueva embarcación: ${nextBoat.name}!`);
-        updateShopUI();
-      }
+      const nb = BOATS[state.boatIdx + 1];
+      if (nb && state.coins >= nb.price) { state.coins -= nb.price; state.boatIdx++; showToast(`¡Nueva embarcación: ${nb.name}!`); updateShopUI(); }
     };
 
     document.getElementById("musicBtn").onclick = () => arcadeAudio.toggle();
@@ -882,26 +1006,14 @@
     let uiTick = 0;
 
     function update(dtMs) {
-      if (Date.now() - state.lastBoardSyncAt >= BOARD_SYNC_INTERVAL_MS) {
-        fetchBoard();
-      }
+      if (Date.now() - state.lastBoardSyncAt >= BOARD_SYNC_INTERVAL_MS) fetchBoard();
 
       if (state.event.active) {
         state.event.timerMs -= dtMs;
-        if (state.event.timerMs <= 0) {
-          state.event.active = false;
-          state.event.cooldownMs = 18000;
-          showToast("El cardumen doble se dispersó");
-          updateShopUI();
-        }
+        if (state.event.timerMs <= 0) { state.event.active = false; state.event.cooldownMs = 18000; showToast("El cardumen doble se dispersó"); updateShopUI(); }
       } else {
         state.event.cooldownMs -= dtMs;
-        if (state.event.cooldownMs <= 0) {
-          state.event.active = true;
-          state.event.timerMs = 10000;
-          showToast("¡EVENTO! x2 peces en el mar");
-          updateShopUI();
-        }
+        if (state.event.cooldownMs <= 0) { state.event.active = true; state.event.timerMs = 10000; showToast("¡EVENTO! x2 peces en el mar"); updateShopUI(); }
       }
 
       uiTick += dtMs;
@@ -961,17 +1073,30 @@
             let totalGain = 0;
             const names = [];
             let gotShiny = false;
+            let gotRelic = false;
             for (const f of list) {
-              const shinyMult = f.isShiny ? 3 : 1;
-              totalGain += Math.round(f.value * valueMultiplier() * shinyMult);
-              names.push(f.isShiny ? `✨${f.name}` : f.name);
-              if (f.isShiny) gotShiny = true;
+              if (f.kind === "relic") {
+                state.relics[f.id] = (state.relics[f.id] || 0) + 1;
+                totalGain += f.value;
+                names.push(f.label);
+                gotRelic = true;
+              } else {
+                const entry = state.dex[f.id] || { count: 0, shiny: false };
+                entry.count += 1;
+                if (f.isShiny) entry.shiny = true;
+                state.dex[f.id] = entry;
+                const shinyMult = f.isShiny ? 3 : 1;
+                totalGain += Math.round(f.value * valueMultiplier() * shinyMult);
+                names.push(f.isShiny ? `✨${f.name}` : f.name);
+                if (f.isShiny) gotShiny = true;
+                state.caught += 1;
+              }
             }
             state.coins += totalGain;
-            state.caught += list.length;
             syncBestScore();
-            arcadeAudio.sfx(gotShiny ? 987 : 659, 0.12);
-            showToast(gotShiny ? `¡SHINY! +${totalGain}m (${names.join(" + ")})` : `+${totalGain}m (${names.join(" + ")})`);
+            saveLocalSave();
+            arcadeAudio.sfx(gotRelic ? 1046 : (gotShiny ? 987 : 659), 0.12);
+            showToast(gotRelic ? `¡Reliquia! ${names.join(" + ")}` : (gotShiny ? `¡SHINY! +${totalGain}m (${names.join(" + ")})` : `+${totalGain}m (${names.join(" + ")})`));
           }
           state.hook.caughtList = [];
           state.hook.state = "idle";
@@ -989,10 +1114,7 @@
       for (const b of state.bubbles) {
         b.y -= b.speed;
         b.x += Math.sin(performance.now() * 0.002 + b.y) * 0.12;
-        if (b.y < WATER_Y + 6) {
-          b.y = canvas.height - 4;
-          b.x = Math.random() * canvas.width;
-        }
+        if (b.y < WATER_Y + 6) { b.y = canvas.height - 4; b.x = Math.random() * canvas.width; }
       }
 
       for (const s of state.bgShips) s.x += s.dir * s.speed;
@@ -1017,22 +1139,29 @@
     function drawSun(t, isArctic) {
       const sx = 46;
       const sy = isArctic ? 24 : 18;
-      // Halo suave
-      ctx.fillStyle = isArctic ? "rgba(224, 242, 254, 0.25)" : "rgba(254, 249, 195, 0.35)";
-      ctx.fillRect(sx - 8, sy - 8, 24, 24);
-      // Disco pixelado
-      ctx.fillStyle = isArctic ? "#fef9c3" : "#fde047";
-      ctx.fillRect(sx - 3, sy - 5, 14, 14);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(sx, sy - 2, 5, 5);
-      // Rayos sutiles
-      if (Math.sin(t * 0.004) > 0) {
-        ctx.fillStyle = "#fef08a";
-        ctx.fillRect(sx + 3, sy - 9, 2, 2);
-        ctx.fillRect(sx + 3, sy + 11, 2, 2);
-        ctx.fillRect(sx - 7, sy + 1, 2, 2);
-        ctx.fillRect(sx + 13, sy + 1, 2, 2);
-      }
+      // Halo suave en capas
+      ctx.fillStyle = isArctic ? "rgba(224, 242, 254, 0.18)" : "rgba(254, 249, 195, 0.22)";
+      ctx.fillRect(sx - 12, sy - 12, 32, 32);
+      ctx.fillStyle = isArctic ? "rgba(224, 242, 254, 0.32)" : "rgba(253, 224, 71, 0.28)";
+      ctx.fillRect(sx - 7, sy - 7, 22, 22);
+      // Disco con borde cálido
+      ctx.fillStyle = isArctic ? "#fde68a" : "#f59e0b";
+      ctx.fillRect(sx - 3, sy - 3, 14, 14);
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(sx - 2, sy - 2, 12, 12);
+      ctx.fillStyle = "#fef9c3";
+      ctx.fillRect(sx, sy, 8, 8);
+      // Rayos cardinales y diagonales animados
+      const pulse = Math.sin(t * 0.005) > 0;
+      ctx.fillStyle = pulse ? "#fef08a" : "#fde047";
+      ctx.fillRect(sx + 3, sy - 8, 2, 4);
+      ctx.fillRect(sx + 3, sy + 12, 2, 4);
+      ctx.fillRect(sx - 8, sy + 3, 4, 2);
+      ctx.fillRect(sx + 12, sy + 3, 4, 2);
+      ctx.fillRect(sx - 6, sy - 6, 2, 2);
+      ctx.fillRect(sx + 12, sy - 6, 2, 2);
+      ctx.fillRect(sx - 6, sy + 12, 2, 2);
+      ctx.fillRect(sx + 12, sy + 12, 2, 2);
     }
 
     function drawLighthouseAndIsland(t) {
@@ -1040,14 +1169,12 @@
       const waterLine = WATER_Y + 2;
 
       if (state.map === "arctic") {
-        // Témpano/iceberg con base polar
         ctx.fillStyle = "#38bdf8";
         ctx.fillRect(baseX, waterLine - 3, 48, 7);
         ctx.fillStyle = "#bae6fd";
         ctx.fillRect(baseX + 5, waterLine - 7, 38, 5);
         ctx.fillStyle = "#f8fafc";
         ctx.fillRect(baseX + 10, waterLine - 10, 26, 4);
-        // Pequeña baliza/estación polar
         ctx.fillStyle = "#f97316";
         ctx.fillRect(baseX + 22, waterLine - 18, 6, 8);
         ctx.fillStyle = "#fef08a";
@@ -1055,7 +1182,6 @@
         return;
       }
 
-      // Faro e isla (se mantiene igual al diseño que te gustó)
       ctx.fillStyle = "#57534e";
       ctx.fillRect(baseX, waterLine - 3, 46, 7);
       ctx.fillStyle = "#78716c";
@@ -1098,13 +1224,11 @@
       for (const s of state.bgShips) {
         const x = Math.round(s.x);
         const y = WATER_Y + 1;
-
         ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
         if (s.dir === 1) ctx.fillRect(x - 10, y + 1, 10, 2);
         else ctx.fillRect(x + 20, y + 1, 10, 2);
 
         if (isArctic) {
-          // Rompehielos polar
           ctx.fillStyle = "#f97316";
           ctx.fillRect(x + 1, y - 3, 19, 3);
           ctx.fillStyle = "#0f172a";
@@ -1143,13 +1267,8 @@
     function drawScenery(t) {
       const isArctic = state.map === "arctic";
       const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
-      if (isArctic) {
-        sky.addColorStop(0, "#bae6fd");
-        sky.addColorStop(1, "#f0f9ff");
-      } else {
-        sky.addColorStop(0, "#7dd3fc");
-        sky.addColorStop(1, "#e0f2fe");
-      }
+      if (isArctic) { sky.addColorStop(0, "#bae6fd"); sky.addColorStop(1, "#f0f9ff"); }
+      else { sky.addColorStop(0, "#7dd3fc"); sky.addColorStop(1, "#e0f2fe"); }
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, WATER_Y);
 
@@ -1168,17 +1287,8 @@
       drawBgShips();
 
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
-      if (isArctic) {
-        sea.addColorStop(0, "#e0f2fe");
-        sea.addColorStop(0.18, "#7dd3fc");
-        sea.addColorStop(0.55, "#0369a1");
-        sea.addColorStop(1, "#0c4a6e");
-      } else {
-        sea.addColorStop(0, "#67e8f9");
-        sea.addColorStop(0.18, "#38bdf8");
-        sea.addColorStop(0.55, "#0284c7");
-        sea.addColorStop(1, "#0369a1");
-      }
+      if (isArctic) { sea.addColorStop(0, "#e0f2fe"); sea.addColorStop(0.18, "#7dd3fc"); sea.addColorStop(0.55, "#0369a1"); sea.addColorStop(1, "#0c4a6e"); }
+      else { sea.addColorStop(0, "#67e8f9"); sea.addColorStop(0.18, "#38bdf8"); sea.addColorStop(0.55, "#0284c7"); sea.addColorStop(1, "#0369a1"); }
       ctx.fillStyle = sea;
       ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
 
@@ -1207,7 +1317,7 @@
     }
 
     function drawFishWithShiny(f, t) {
-      drawSprite(SPRITES[f.id], Math.round(f.x), Math.round(f.y), f.dir === -1);
+      drawSprite(SPRITES[f.id], Math.round(f.x), Math.round(f.y), f.kind === "fish" && f.dir === -1);
       if (f.isShiny && Math.sin(t * 0.012 + f.phase) > 0) {
         ctx.fillStyle = "#fef08a";
         const sx = Math.round(f.x + f.w / 2);
@@ -1227,7 +1337,6 @@
     function draw() {
       const t = performance.now();
       drawScenery(t);
-
       ctx.fillStyle = "rgba(240, 249, 255, 0.25)";
       ctx.fillRect(0, maxDepthY(), canvas.width, 1);
 
@@ -1257,10 +1366,7 @@
     document.getElementById("playerName").value = state.playerName;
     document.getElementById("mapOceanBtn").classList.toggle("active-map", state.map === "ocean");
     document.getElementById("mapArcticBtn").classList.toggle("active-map", state.map === "arctic");
-    for (let i = 0; i < 14; i++) {
-      spawnFish();
-      state.fish[i].x = Math.random() * canvas.width;
-    }
+    for (let i = 0; i < 14; i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
     arcadeAudio.updateLabel();
     updateShopUI();
     fetchBoard();

@@ -585,13 +585,12 @@
     const RELIC_MAP = Object.fromEntries(RELICS.map(r => [r.id, r]));
 
     function createFloorPlants() {
-      return Array.from({ length: 12 }, (_, i) => ({
-        x: 16 + i * 26 + ((i % 3) - 1) * 4,
-        h: 15 + (i % 4) * 5,
+      return Array.from({ length: 11 }, (_, i) => ({
+        x: 18 + i * 28 + ((i % 3) - 1) * 3,
+        h: 15 + (i % 4) * 4,
         segs: 4,
         phase: i * 0.72,
-        impulse: 0,
-        kind: i % 3 === 0 ? "fan" : (i % 2 === 0 ? "kelp" : "coral")
+        impulse: 0
       }));
     }
 
@@ -623,14 +622,12 @@
       orcaShadow: { x: 24, y: 112, dir: 1, speed: 0.17 },
       arcticBgFauna: [
         { x: 64, y: 94, dir: 1, speed: 0.14, kind: "fish" },
-        { x: 192, y: 146, dir: -1, speed: 0.12, kind: "fish" },
-        { x: 256, y: 176, dir: 1, speed: 0.09, kind: "seal" }
+        { x: 218, y: 158, dir: -1, speed: 0.12, kind: "seal" }
       ],
       reefTurtle: { x: 24, y: 126, dir: 1, speed: 0.14, phase: 0 },
       reefSilhouettes: [
         { x: 55, y: 98, dir: 1, speed: 0.18 },
-        { x: 210, y: 152, dir: -1, speed: 0.14 },
-        { x: 130, y: 184, dir: 1, speed: 0.12 }
+        { x: 196, y: 168, dir: -1, speed: 0.13 }
       ],
       clouds: [
         { x: 10, y: 8, w: 62, h: 13, speed: 0.09 },
@@ -1105,7 +1102,7 @@
       showToast(`Mapa: ${names[mapId]}`);
     }
 
-    for (let i = 0; i < 55; i++) state.bubbles.push({ x: Math.random() * canvas.width, y: WATER_Y + 8 + Math.random() * (canvas.height - WATER_Y - 12), r: Math.random() < 0.35 ? 2 : 1, speed: 0.16 + Math.random() * 0.24 });
+    for (let i = 0; i < 42; i++) state.bubbles.push({ x: Math.random() * canvas.width, y: WATER_Y + 8 + Math.random() * (canvas.height - WATER_Y - 12), r: Math.random() < 0.35 ? 2 : 1, speed: 0.16 + Math.random() * 0.24 });
     spawnBgShip(); state.bgShips[0].x = 70;
 
     function startCast() {
@@ -1649,16 +1646,32 @@
     function drawPenguins(t) {
       const baseX = 248, waterLine = WATER_Y + 2;
       const waddle = Math.sin(t * 0.005) > 0 ? 0 : 1;
-      const positions = [[baseX - 18, waterLine - 9 + waddle], [baseX + 54, waterLine - 9 + (1 - waddle)]];
-      for (let i = 0; i < positions.length; i++) {
-        const px = Math.round(positions[i][0]);
-        const py = Math.round(positions[i][1]);
-        ctx.fillStyle = "#bae6fd"; ctx.fillRect(px - 1, py + 9, 10, 2);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(px, py, 8, 10);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(px + 2, py + 2, 4, 7);
-        ctx.fillStyle = "#fb923c"; ctx.fillRect(px + (i === 0 ? 6 : 0), py + 3, 2, 2);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(px - 1, py + 3, 2, 4); ctx.fillRect(px + 7, py + 3, 2, 4);
-        ctx.fillStyle = "#f97316"; ctx.fillRect(px + 1, py + 9, 2, 2); ctx.fillRect(px + 5, py + 9, 2, 2);
+      const positions = [
+        { x: baseX - 20, y: waterLine - 11 + waddle, face: 1 },
+        { x: baseX + 54, y: waterLine - 11 + (1 - waddle), face: -1 }
+      ];
+      for (const p of positions) {
+        const px = Math.round(p.x);
+        const py = Math.round(p.y);
+        // Pequeño bloque de hielo bajo cada pingüino
+        ctx.fillStyle = "#7dd3fc"; ctx.fillRect(px - 2, py + 11, 14, 3);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(px - 1, py + 10, 12, 2);
+        // Contorno orca/pingüino nítido
+        ctx.fillStyle = "#020617"; ctx.fillRect(px, py, 10, 11);
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(px + 1, py + 1, 8, 9);
+        // Pecho y cara blanca
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(px + 3, py + 3, 4, 7);
+        ctx.fillRect(p.face === 1 ? px + 5 : px + 1, py + 2, 4, 3);
+        // Ojo
+        ctx.fillStyle = "#020617"; ctx.fillRect(p.face === 1 ? px + 7 : px + 2, py + 3, 1, 1);
+        // Pico naranja
+        ctx.fillStyle = "#fb923c"; ctx.fillRect(p.face === 1 ? px + 9 : px - 1, py + 4, 2, 2);
+        // Aletas
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(px - 1, py + 4 + (1 - waddle), 2, 4);
+        ctx.fillRect(px + 9, py + 4 + waddle, 2, 4);
+        // Patas
+        ctx.fillStyle = "#f97316"; ctx.fillRect(px + 2, py + 10, 2, 2); ctx.fillRect(px + 6, py + 10, 2, 2);
       }
     }
 
@@ -1667,21 +1680,23 @@
       const x = Math.round(os.x), y = Math.round(os.y + Math.sin(t * 0.0018) * 3);
       const f = os.dir;
       ctx.save();
-      ctx.globalAlpha = 0.42;
+      ctx.globalAlpha = 0.72;
       const px = (ox, oy, w, h, col) => {
         ctx.fillStyle = col;
-        ctx.fillRect(f === 1 ? x + ox : x + (34 - ox - w), y + oy, w, h);
+        ctx.fillRect(f === 1 ? x + ox : x + (38 - ox - w), y + oy, w, h);
       };
-      px(3, 3, 24, 7, "#0f172a");
-      px(7, 1, 14, 3, "#1e293b");
-      px(13, -4, 5, 5, "#0f172a");
-      px(14, -6, 3, 2, "#334155");
-      px(-4, 1, 8, 3, "#0f172a");
-      px(-6, 0, 4, 3, "#1e293b");
-      px(-4, 6, 7, 3, "#0f172a");
-      px(10, 8, 5, 3, "#0f172a");
-      px(8, 6, 12, 3, "#f8fafc");
-      px(23, 3, 4, 2, "#f8fafc");
+      // Silueta clara de orca (cabeza, lomo, aleta dorsal alta, cola y vientre blanco)
+      px(2, 4, 28, 7, "#020617");
+      px(6, 2, 18, 3, "#0f172a");
+      px(15, -5, 4, 7, "#020617");
+      px(16, -8, 2, 3, "#1e293b");
+      px(-4, 2, 9, 3, "#020617");
+      px(-7, 1, 4, 3, "#0f172a");
+      px(-4, 7, 9, 3, "#020617");
+      px(11, 10, 5, 3, "#0f172a");
+      // Vientre blanco continuo + mancha ocular
+      px(8, 8, 16, 3, "#f8fafc");
+      px(26, 5, 4, 2, "#f8fafc");
       ctx.restore();
 
       ctx.save();
@@ -1708,7 +1723,7 @@
       const flip = rt.dir === -1;
       const flap = Math.round(Math.sin(t * 0.006 + rt.phase) * 2);
       ctx.save();
-      ctx.globalAlpha = 0.82;
+      ctx.globalAlpha = 0.78;
       ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y + 1, 18, 8);
       ctx.fillStyle = "#14b8a6"; ctx.fillRect(x + 2, y - 1, 14, 7);
       ctx.fillStyle = "#fde047"; ctx.fillRect(x + 4, y, 10, 1);
@@ -1725,7 +1740,7 @@
       ctx.restore();
 
       ctx.save();
-      ctx.globalAlpha = 0.34;
+      ctx.globalAlpha = 0.28;
       ctx.fillStyle = "#fef08a";
       for (const rs of state.reefSilhouettes) {
         const sx = Math.round(rs.x), sy = Math.round(rs.y + Math.sin(t * 0.003 + rs.x) * 1.5);
@@ -1733,6 +1748,44 @@
         ctx.fillRect(rs.dir === 1 ? sx - 3 : sx + 7, sy, 3, 3);
       }
       ctx.restore();
+    }
+
+    function drawReefTrees(baseX, waterLine, t) {
+      const sway = Math.round(Math.sin(t * 0.0018) * 1.5);
+      // Islote de arena
+      ctx.fillStyle = "#d97706"; ctx.fillRect(baseX, waterLine - 1, 56, 4);
+      ctx.fillStyle = "#fde68a"; ctx.fillRect(baseX + 4, waterLine - 3, 48, 3);
+
+      // Palmera 1 (alta, inclinada a la izquierda)
+      const tx1 = baseX + 20;
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(tx1, waterLine - 9, 4, 7);
+      ctx.fillRect(tx1 - 1, waterLine - 16, 4, 7);
+      ctx.fillRect(tx1 - 2, waterLine - 22, 4, 6);
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(tx1 + 1, waterLine - 9, 2, 7);
+      ctx.fillRect(tx1, waterLine - 16, 2, 7);
+      ctx.fillRect(tx1 - 1, waterLine - 22, 2, 6);
+      // Cocos
+      ctx.fillStyle = "#451a03"; ctx.fillRect(tx1 - 3, waterLine - 23, 2, 2); ctx.fillRect(tx1 + 2, waterLine - 23, 2, 2);
+      // Copa frondosa
+      const c1x = tx1 - 1 + sway, c1y = waterLine - 25;
+      ctx.fillStyle = "#15803d"; ctx.fillRect(c1x - 10, c1y, 22, 3); ctx.fillRect(c1x - 5, c1y - 4, 12, 4);
+      ctx.fillStyle = "#22c55e"; ctx.fillRect(c1x - 8, c1y - 1, 18, 2); ctx.fillRect(c1x - 3, c1y - 6, 8, 2);
+      ctx.fillStyle = "#86efac"; ctx.fillRect(c1x - 11, c1y + 1, 3, 1); ctx.fillRect(c1x + 10, c1y + 1, 3, 1);
+
+      // Palmera 2 (más baja, a la derecha)
+      const tx2 = baseX + 39;
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(tx2, waterLine - 8, 4, 6);
+      ctx.fillRect(tx2 + 1, waterLine - 14, 4, 6);
+      ctx.fillRect(tx2 + 2, waterLine - 19, 3, 5);
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(tx2 + 1, waterLine - 8, 2, 6);
+      ctx.fillRect(tx2 + 2, waterLine - 14, 2, 6);
+      const c2x = tx2 + 3 + sway, c2y = waterLine - 21;
+      ctx.fillStyle = "#166534"; ctx.fillRect(c2x - 8, c2y, 17, 3); ctx.fillRect(c2x - 4, c2y - 3, 9, 3);
+      ctx.fillStyle = "#4ade80"; ctx.fillRect(c2x - 6, c2y - 1, 13, 2); ctx.fillRect(c2x - 2, c2y - 5, 5, 2);
     }
 
     function drawFloorPlants(t) {
@@ -1770,27 +1823,14 @@
           const sway = Math.sin(t * 0.0022 + p.phase + s * 0.7) * (1.2 + s * 0.45) + p.impulse * (s + 1) * 1.6;
           curX = Math.round(baseX + sway);
           curY = baseY - (s + 1) * segH;
-          if (isReef) {
-            const cMain = p.kind === "coral" ? "#f43f5e" : (p.kind === "fan" ? "#f59e0b" : "#06b6d4");
-            const cTip = p.kind === "coral" ? "#fda4af" : (p.kind === "fan" ? "#fde047" : "#67e8f9");
-            ctx.fillStyle = cMain;
-            ctx.fillRect(curX, curY, 3, segH);
-            if (s === 1) ctx.fillRect(curX - 3, curY + 1, 3, 2);
-            if (s === 2) ctx.fillRect(curX + 3, curY, 3, 2);
-            if (s === p.segs - 1) {
-              ctx.fillStyle = cTip;
-              ctx.fillRect(curX - 2, curY - 1, 7, 2);
-            }
-          } else {
-            ctx.fillStyle = s === 0 ? "#14532d" : (s % 2 === 0 ? "#15803d" : "#16a34a");
-            ctx.fillRect(curX, curY, 4, segH);
-            ctx.fillStyle = "#22c55e";
-            if (s % 2 === 0) ctx.fillRect(curX + 4, curY, 3, 3);
-            else ctx.fillRect(curX - 3, curY + 1, 3, 3);
-            if (s === p.segs - 1) {
-              ctx.fillStyle = "#86efac";
-              ctx.fillRect(curX + 1, curY - 1, 2, 2);
-            }
+          ctx.fillStyle = s === 0 ? "#14532d" : (s % 2 === 0 ? "#15803d" : "#16a34a");
+          ctx.fillRect(curX, curY, 4, segH);
+          ctx.fillStyle = isReef ? "#4ade80" : "#22c55e";
+          if (s % 2 === 0) ctx.fillRect(curX + 4, curY, 3, 3);
+          else ctx.fillRect(curX - 3, curY + 1, 3, 3);
+          if (s === p.segs - 1) {
+            ctx.fillStyle = "#86efac";
+            ctx.fillRect(curX + 1, curY - 1, 2, 2);
           }
         }
       }
@@ -1823,13 +1863,7 @@
         return;
       }
       if (state.map === "reef") {
-        ctx.fillStyle = "#fde68a"; ctx.fillRect(baseX + 2, waterLine - 2, 50, 5);
-        ctx.fillStyle = "#fb7185"; ctx.fillRect(baseX + 12, waterLine - 6, 6, 4);
-        ctx.fillRect(baseX + 10, waterLine - 8, 10, 2);
-        ctx.fillStyle = "#f59e0b"; ctx.fillRect(baseX + 24, waterLine - 9, 8, 7);
-        ctx.fillRect(baseX + 21, waterLine - 11, 14, 2);
-        ctx.fillStyle = "#2dd4bf"; ctx.fillRect(baseX + 36, waterLine - 7, 9, 5);
-        ctx.fillRect(baseX + 39, waterLine - 10, 5, 3);
+        drawReefTrees(baseX, waterLine, t);
         return;
       }
       ctx.fillStyle = "#57534e"; ctx.fillRect(baseX, waterLine - 3, 46, 7);
@@ -1930,31 +1964,23 @@
       if (isArctic) drawOrcaShadow(t);
       if (isReef) {
         drawReefTurtle(t);
-        ctx.fillStyle = "rgba(19, 78, 74, 0.65)";
-        ctx.fillRect(0, canvas.height - 5, canvas.width, 5);
-        const rayPulse = 0.06 + 0.04 * Math.sin(t * 0.002);
-        ctx.fillStyle = `rgba(204, 251, 241, ${rayPulse.toFixed(3)})`;
-        for (let i = 0; i < 4; i++) {
-          const rx = 44 + i * 74 + Math.round(Math.sin(t * 0.001 + i) * 6);
-          ctx.fillRect(rx, WATER_Y + 2, 10, 46);
-          ctx.fillRect(rx - 4, WATER_Y + 48, 8, 34);
-        }
+        ctx.fillStyle = "rgba(19, 78, 74, 0.55)";
+        ctx.fillRect(0, canvas.height - 4, canvas.width, 4);
       }
 
       drawFloorPlants(t);
 
       const shift = t * 0.0016;
-      for (let row = 0; row < 5; row++) {
-        const yBase = WATER_Y + 12 + row * 34;
-        ctx.fillStyle = row === 0 ? "rgba(224, 242, 254, 0.34)" : "rgba(186, 230, 253, 0.16)";
-        for (let x = 0; x < canvas.width; x += 12) {
+      for (let row = 0; row < 4; row++) {
+        const yBase = WATER_Y + 14 + row * 42;
+        ctx.fillStyle = row === 0 ? "rgba(224, 242, 254, 0.28)" : "rgba(186, 230, 253, 0.12)";
+        for (let x = 0; x < canvas.width; x += 14) {
           const waveY = Math.round(Math.sin(x * 0.05 + shift + row * 1.7) * 2);
           ctx.fillRect(x, yBase + waveY, 6, 1);
-          ctx.fillRect(x + 2, yBase + waveY - 1, 2, 1);
         }
       }
 
-      for (const b of state.bubbles) { ctx.fillStyle = "rgba(240,249,255,0.38)"; ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r); }
+      for (const b of state.bubbles) { ctx.fillStyle = "rgba(240,249,255,0.34)"; ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r); }
 
       const foamShift = Math.floor(t * (isReef ? 0.015 : 0.01));
       for (let x = 0; x < canvas.width; x += 2) {

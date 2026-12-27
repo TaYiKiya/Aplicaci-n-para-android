@@ -180,7 +180,7 @@
       color: #fef08a;
     }
 
-    /* Reproductor interno chiptune + buscador directo de YouTube Music */
+    /* Reproductor interno chiptune + Buscador de canciones embebido */
     .player-bar {
       display: flex;
       flex-direction: column;
@@ -260,6 +260,29 @@
       font-size: 11px;
       text-align: center;
     }
+    .ytm-embed-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      background: #070d17;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      padding: 5px;
+    }
+    .ytm-embed-wrap.active { display: flex; }
+    .ytm-embed-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      background: #040811;
+    }
+    .ytm-embed-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: #fde047;
+    }
     .ytm-history {
       display: flex;
       flex-direction: column;
@@ -328,55 +351,17 @@
       body {
         padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 58px) max(6px, env(safe-area-inset-left));
       }
-      .app-layout {
-        gap: 6px;
-      }
-      .main-col {
-        gap: 4px;
-      }
-      .hud {
-        padding: 4px 8px;
-        font-size: 10px;
-        gap: 4px 8px;
-        border-width: 2px;
-      }
-      .hud-brand .title-tag,
-      .ver-badge {
-        display: none;
-      }
-      .mode-btn {
-        min-height: 24px;
-        padding: 2px 6px;
-        font-size: 10px;
-      }
-      .stage {
-        border-width: 2px;
-        box-shadow: none;
-      }
-      canvas {
-        max-height: calc(100dvh - 108px);
-        width: auto;
-        max-width: 100%;
-        margin: 0 auto;
-      }
-      .toolbar-row {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 4px;
-      }
-      .toolbar-row button {
-        min-height: 32px;
-        padding: 4px 6px;
-        font-size: 10px;
-      }
-      .touch-controls {
-        padding: 4px;
-        gap: 6px;
-      }
-      .touch-controls button {
-        min-height: 44px;
-        padding: 8px 6px;
-        font-size: 12px;
-      }
+      .app-layout { gap: 6px; }
+      .main-col { gap: 4px; }
+      .hud { padding: 4px 8px; font-size: 10px; gap: 4px 8px; border-width: 2px; }
+      .hud-brand .title-tag, .ver-badge { display: none; }
+      .mode-btn { min-height: 24px; padding: 2px 6px; font-size: 10px; }
+      .stage { border-width: 2px; box-shadow: none; }
+      canvas { max-height: calc(100dvh - 108px); width: auto; max-width: 100%; margin: 0 auto; }
+      .toolbar-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+      .toolbar-row button { min-height: 32px; padding: 4px 6px; font-size: 10px; }
+      .touch-controls { padding: 4px; gap: 6px; }
+      .touch-controls button { min-height: 44px; padding: 8px 6px; font-size: 12px; }
       body.afk-mode .stage-audio-bar,
       .stage:fullscreen .stage-audio-bar,
       .stage:-webkit-full-screen .stage-audio-bar {
@@ -393,26 +378,15 @@
       .hud { font-size: 10px; padding: 6px 8px; gap: 4px 7px; border-width: 2px; }
       .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .prestige-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .touch-controls button {
-        min-height: 56px;
-        font-size: 14px;
-        padding: 14px 8px;
-      }
+      .touch-controls button { min-height: 56px; font-size: 14px; padding: 14px 8px; }
       body.afk-mode .stage-controls { top: 82px; }
       body.afk-mode .settings-popover { top: 126px; }
     }
 
     .hud {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
       background: linear-gradient(180deg, #13253f 0%, #0f1c30 100%);
-      border: 3px solid #38bdf8;
-      padding: 8px 12px;
-      font-size: 12px;
-      box-shadow: 0 4px 0 #081220;
+      border: 3px solid #38bdf8; padding: 8px 12px; font-size: 12px; box-shadow: 0 4px 0 #081220;
     }
     .hud-brand { display: inline-flex; align-items: baseline; gap: 6px; margin-right: 4px; }
     .hud-brand .title-tag { color: #f8fafc; font-weight: 700; letter-spacing: 0.03em; }
@@ -421,32 +395,18 @@
       border: 1px solid rgba(253, 224, 71, 0.55); padding: 1px 6px; letter-spacing: 0.05em; font-weight: 700;
     }
     .mode-switch { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-    .mode-btn {
-      padding: 4px 8px;
-      min-height: 28px;
-      font-size: 11px;
-      text-align: center;
-      background: #0b1320;
-      border: 1px solid #7dd3fc;
-    }
-    .mode-btn.active {
-      background: #0284c7;
-      border-color: #fde047;
-      color: #fef08a;
-      font-weight: 700;
-    }
+    .mode-btn { padding: 4px 8px; min-height: 28px; font-size: 11px; text-align: center; background: #0b1320; border: 1px solid #7dd3fc; }
+    .mode-btn.active { background: #0284c7; border-color: #fde047; color: #fef08a; font-weight: 700; }
     .hud strong { color: #fde047; }
     .hud .event-active { color: #4ade80; }
     .hud .timer-active { color: #fb923c; }
     .stage {
       position: relative; width: 100%; border: 4px solid #38bdf8;
-      background: #07192d; overflow: hidden; box-shadow: 0 6px 0 #06101d;
-      touch-action: none;
+      background: #07192d; overflow: hidden; box-shadow: 0 6px 0 #06101d; touch-action: none;
     }
     canvas {
       display: block; width: 100%; height: auto; aspect-ratio: 320 / 256;
-      image-rendering: pixelated; image-rendering: crisp-edges;
-      touch-action: none;
+      image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none;
     }
     .stage-controls { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; gap: 6px; }
     .icon-btn {
@@ -473,8 +433,7 @@
     button, input { font-family: inherit; font-size: 12px; }
     button {
       background: #1a3558; color: #f8fafc; border: 2px solid #7dd3fc; padding: 9px 10px;
-      cursor: pointer; text-align: left; transition: transform 0.06s ease, background 0.12s ease;
-      min-height: 40px;
+      cursor: pointer; text-align: left; transition: transform 0.06s ease, background 0.12s ease; min-height: 40px;
     }
     button:hover:not(:disabled) { background: #2563eb; }
     button:active:not(:disabled) { transform: translateY(1px); }
@@ -483,41 +442,14 @@
     .prestige-btn-perk:hover:not(:disabled) { background: #6d28d9; }
 
     .touch-controls {
-      position: fixed;
-      left: 50%;
-      bottom: max(8px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      width: min(1260px, calc(100% - 16px));
-      z-index: 20;
-      display: grid;
-      grid-template-columns: 1fr 1.35fr 1fr;
-      gap: 8px;
-      background: rgba(9, 17, 30, 0.92);
-      border: 2px solid #38bdf8;
-      padding: 6px;
-      box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
+      position: fixed; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      width: min(1260px, calc(100% - 16px)); z-index: 20; display: grid; grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 8px; background: rgba(9, 17, 30, 0.92); border: 2px solid #38bdf8; padding: 6px;
+      box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
     }
-    .touch-controls button {
-      text-align: center;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 13px 10px;
-      min-height: 50px;
-      touch-action: none;
-      background: #163256;
-      border-color: #7dd3fc;
-    }
-    .touch-controls button.pressed {
-      background: #0284c7;
-      border-color: #fde047;
-      color: #fef08a;
-    }
-    .touch-controls .cast-btn {
-      background: #0f766e;
-      border-color: #4ade80;
-      color: #ecfdf5;
-    }
+    .touch-controls button { text-align: center; font-weight: 700; font-size: 13px; padding: 13px 10px; min-height: 50px; touch-action: none; background: #163256; border-color: #7dd3fc; }
+    .touch-controls button.pressed { background: #0284c7; border-color: #fde047; color: #fef08a; }
+    .touch-controls .cast-btn { background: #0f766e; border-color: #4ade80; color: #ecfdf5; }
 
     .panel {
       background: #112036; border: 3px solid #38bdf8; padding: 10px 12px;
@@ -550,15 +482,9 @@
       pointer-events: none; white-space: nowrap; z-index: 4; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; }
-    .pause-overlay {
-      position: absolute; inset: 0; display: none; place-items: center;
-      background: rgba(7, 13, 23, 0.65); z-index: 3; pointer-events: none;
-    }
+    .pause-overlay { position: absolute; inset: 0; display: none; place-items: center; background: rgba(7, 13, 23, 0.65); z-index: 3; pointer-events: none; }
     .pause-overlay.show { display: grid; }
-    .pause-box {
-      background: #132238; border: 3px solid #fde047; color: #fde047;
-      padding: 10px 18px; font-weight: 700; letter-spacing: 0.08em; font-size: 14px; text-align: center;
-    }
+    .pause-box { background: #132238; border: 3px solid #fde047; color: #fde047; padding: 10px 18px; font-weight: 700; letter-spacing: 0.08em; font-size: 14px; text-align: center; }
   </style>
 </head>
 <body>
@@ -587,7 +513,7 @@
 
       <section class="panel side-default-panel">
         <div class="panel-head">
-          <strong>AUDIO Y YOUTUBE MUSIC</strong>
+          <strong>AUDIO Y MÚSICA</strong>
           <span id="trackLabelBadge" class="meta">Cardumen</span>
         </div>
         <div class="player-bar">
@@ -611,15 +537,29 @@
 
         <div class="ytm-box">
           <div class="panel-head">
-            <strong>BUSCADOR YOUTUBE MUSIC</strong>
-            <span class="meta">Sin muestras</span>
+            <strong>Buscador de canciones</strong>
+            <span class="meta">Embebido</span>
           </div>
           <div class="ytm-controls">
-            <input id="ytmSearchInput" type="search" placeholder="Ej: Recibimos Gracia Soberana Música" />
-            <button id="ytmSearchBtn" type="button">Buscar</button>
+            <input id="ytmSearchInput" type="search" placeholder="canción" />
+            <button id="ytmSearchBtn" type="button">Reproducir</button>
+          </div>
+          <div id="ytmEmbedWrap" class="ytm-embed-wrap">
+            <iframe
+              id="ytmEmbedFrame"
+              class="ytm-embed-frame"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              title="Reproductor embebido de canciones"
+            ></iframe>
+            <div class="ytm-embed-meta">
+              <span id="ytmEmbedLabel" class="ytm-title">Sin pista cargada</span>
+              <button id="ytmExternalBtn" class="ytm-open-btn" type="button">YT Music</button>
+              <button id="ytmStopEmbedBtn" class="ytm-open-btn" type="button">✕</button>
+            </div>
           </div>
           <div id="ytmHistory" class="ytm-history"></div>
-          <div class="meta">Abre tu búsqueda exacta en YouTube Music sin recortes ni saltos automáticos.</div>
+          <div class="meta">Pega un enlace/ID de YouTube o escribe una canción para cargarla aquí mismo.</div>
         </div>
       </section>
 
@@ -684,12 +624,13 @@
         <div class="stage-audio-bar" role="group" aria-label="Música en AFK y pantalla completa">
           <button id="stageMusicBtn" type="button">⏯ Play</button>
           <button id="stageTrackBtn" type="button">⏭ Pista</button>
-          <button id="stageYtmBtn" type="button">🎵 YT Music</button>
+          <button id="stageYtmBtn" type="button">🎵 Canciones</button>
         </div>
-        <div id="stageYtmDrawer" class="stage-ytm-drawer" role="dialog" aria-label="Buscador YouTube Music">
+        <div id="stageYtmDrawer" class="stage-ytm-drawer" role="dialog" aria-label="Buscador de canciones">
+          <div class="panel-head"><strong>Buscador de canciones</strong></div>
           <div class="ytm-controls">
-            <input id="drawerYtmInput" type="search" placeholder="Buscar en YouTube Music..." />
-            <button id="drawerYtmBtn" type="button">Buscar</button>
+            <input id="drawerYtmInput" type="search" placeholder="canción" />
+            <button id="drawerYtmBtn" type="button">Reproducir</button>
             <button id="drawerCloseBtn" type="button">✕</button>
           </div>
           <div id="drawerYtmHistory" class="ytm-history"></div>
@@ -897,7 +838,7 @@
       trialCaught: 0,
       bestTrialScore: 0,
       map: "ocean", baitSkin: "classic", timeMode: "cycle", weatherMode: "auto",
-      ytmHistory: [], muted: false,
+      ytmHistory: [], activeEmbedQuery: "", muted: false,
       musicVol: 0.65, ambVol: 0.70,
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
@@ -1123,11 +1064,59 @@
       }
     };
 
+    function extractYouTubeId(input) {
+      const s = (input || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/|music\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function playEmbeddedSong(rawQuery, recordHistory = true) {
+      const q = (rawQuery || "").trim();
+      if (!q) { showToast("Escribe una canción o enlace"); return; }
+      if (recordHistory) {
+        state.ytmHistory = [q, ...(state.ytmHistory || []).filter(item => item.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+        saveLocalSave();
+        renderYtmHistory();
+      }
+      state.activeEmbedQuery = q;
+      const vid = extractYouTubeId(q);
+      const wrap = document.getElementById("ytmEmbedWrap");
+      const frame = document.getElementById("ytmEmbedFrame");
+      const label = document.getElementById("ytmEmbedLabel");
+      if (vid) {
+        frame.src = `https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0`;
+        label.textContent = `▶ ${q}`;
+        showToast("Reproduciendo dentro de la página");
+      } else {
+        frame.src = `https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(q)}&autoplay=1`;
+        label.textContent = `🔍 ${q}`;
+        showToast(`Cargando búsqueda embebida: ${q}`);
+      }
+      wrap.classList.add("active");
+      saveLocalSave();
+    }
+
+    function stopEmbeddedSong() {
+      state.activeEmbedQuery = "";
+      const wrap = document.getElementById("ytmEmbedWrap");
+      const frame = document.getElementById("ytmEmbedFrame");
+      if (frame) frame.src = "";
+      if (wrap) wrap.classList.remove("active");
+      saveLocalSave();
+    }
+
+    function openYouTubeMusicExternal() {
+      const q = (state.activeEmbedQuery || document.getElementById("ytmSearchInput").value || "").trim();
+      if (!q) { showToast("Escribe una canción primero"); return; }
+      window.open(`https://music.youtube.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
+    }
+
     function renderYtmHistory() {
       const list = Array.isArray(state.ytmHistory) ? state.ytmHistory : [];
       const html = list.length
-        ? list.map((q, i) => `<div class="ytm-row"><span class="ytm-title">${q}</span><button class="ytm-open-btn" type="button" data-ytm="${i}">Abrir</button></div>`).join("")
-        : `<div class="meta">Escribe tu canción o alabanza y pulsa Buscar.</div>`;
+        ? list.map((q, i) => `<div class="ytm-row"><span class="ytm-title">${q}</span><button class="ytm-open-btn" type="button" data-ytm="${i}">Play</button></div>`).join("")
+        : `<div class="meta">Escribe una canción o pega un enlace de YouTube.</div>`;
       const mainBox = document.getElementById("ytmHistory");
       const drawerBox = document.getElementById("drawerYtmHistory");
       if (mainBox) mainBox.innerHTML = html;
@@ -1135,23 +1124,9 @@
       document.querySelectorAll(".ytm-open-btn[data-ytm]").forEach(btn => {
         btn.onclick = () => {
           const q = list[Number(btn.getAttribute("data-ytm"))];
-          if (q) openYouTubeMusicQuery(q, false);
+          if (q) playEmbeddedSong(q, false);
         };
       });
-    }
-
-    function openYouTubeMusicQuery(rawQuery, recordHistory = true) {
-      const q = (rawQuery || "").trim();
-      if (!q) { showToast("Escribe lo que quieres escuchar"); return; }
-      if (recordHistory) {
-        const next = [q, ...(state.ytmHistory || []).filter(item => item.toLowerCase() !== q.toLowerCase())].slice(0, 6);
-        state.ytmHistory = next;
-        saveLocalSave();
-        renderYtmHistory();
-      }
-      const url = `https://music.youtube.com/search?q=${encodeURIComponent(q)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-      showToast(`Abriendo en YouTube Music: ${q}`);
     }
 
     function formatClock(ms) {
@@ -1198,6 +1173,7 @@
           if (typeof d.timeMode === "string" && ["cycle", "day", "sunset", "night"].includes(d.timeMode)) state.timeMode = d.timeMode;
           if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
           if (Array.isArray(d.ytmHistory)) state.ytmHistory = d.ytmHistory.filter(x => typeof x === "string").slice(0, 6);
+          if (typeof d.activeEmbedQuery === "string") state.activeEmbedQuery = d.activeEmbedQuery;
           if (typeof d.muted === "boolean") state.muted = d.muted;
           if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
           if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
@@ -1221,7 +1197,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
           map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
-          ytmHistory: state.ytmHistory, muted: state.muted,
+          ytmHistory: state.ytmHistory, activeEmbedQuery: state.activeEmbedQuery, muted: state.muted,
           musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
         }));
       } catch (_) {}
@@ -1544,9 +1520,11 @@
     document.getElementById("playerSeekSlider").oninput = (e) => arcadeAudio.seekPct(Number(e.target.value));
 
     const ytmInput = document.getElementById("ytmSearchInput");
-    document.getElementById("ytmSearchBtn").onclick = () => openYouTubeMusicQuery(ytmInput.value, true);
+    document.getElementById("ytmSearchBtn").onclick = () => playEmbeddedSong(ytmInput.value, true);
+    document.getElementById("ytmExternalBtn").onclick = openYouTubeMusicExternal;
+    document.getElementById("ytmStopEmbedBtn").onclick = stopEmbeddedSong;
     ytmInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); openYouTubeMusicQuery(ytmInput.value, true); }
+      if (e.key === "Enter") { e.preventDefault(); playEmbeddedSong(ytmInput.value, true); }
     });
 
     document.getElementById("stageMusicBtn").onclick = () => arcadeAudio.togglePlay();
@@ -1559,7 +1537,7 @@
     document.getElementById("drawerYtmBtn").onclick = () => {
       const v = document.getElementById("drawerYtmInput").value;
       ytmInput.value = v;
-      openYouTubeMusicQuery(v, true);
+      playEmbeddedSong(v, true);
     };
     document.getElementById("drawerCloseBtn").onclick = () => document.getElementById("stageYtmDrawer").classList.remove("open");
 
@@ -1673,9 +1651,7 @@
             state.afkHook.state = "dropping";
             state.afkHook.x = anchorX;
             state.afkHook.y = WATER_Y - 2;
-            state.afkHook.targetY = bestFish
-              ? Math.max(WATER_Y + 14, Math.min(canvas.height - 16, bestFish.y + bestFish.h * 0.5))
-              : Math.min(canvas.height - 24, WATER_Y + 115);
+            state.afkHook.targetY = bestFish ? Math.max(WATER_Y + 14, Math.min(canvas.height - 16, bestFish.y + bestFish.h * 0.5)) : Math.min(canvas.height - 24, WATER_Y + 115);
             state.afkHook.caught = null;
             state.afkHook.willCatch = Math.random() < 0.72;
             state.afkCastCooldownMs = 4200 + Math.random() * 3400;
@@ -2055,6 +2031,10 @@
     setBaitSkin(state.baitSkin || "classic");
     syncMapButtons(state.map);
     renderYtmHistory();
+    if (state.activeEmbedQuery) {
+      ytmInput.value = state.activeEmbedQuery;
+      playEmbeddedSong(state.activeEmbedQuery, false);
+    }
     for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
     for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
     arcadeAudio.syncPlayerUI(); updateShopUI(); requestAnimationFrame(loop);

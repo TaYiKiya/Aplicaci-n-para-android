@@ -180,7 +180,7 @@
       color: #fef08a;
     }
 
-    /* Reproductor interno chiptune + Buscador de canciones limpio */
+    /* Reproductor interno + Catálogo musical embebido */
     .player-bar {
       display: flex;
       flex-direction: column;
@@ -278,6 +278,42 @@
       background: #13253f;
       border-color: #fde047;
       color: #fef08a;
+    }
+    .catalog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 158px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .catalog-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #070d17;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      padding: 5px 7px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .catalog-item.playing {
+      border-color: #4ade80;
+      background: #0f293a;
+      color: #fef08a;
+    }
+    .catalog-name {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .catalog-tag {
+      color: #7dd3fc;
+      font-size: 9px;
+      flex-shrink: 0;
     }
     #ytApiHost { display: none; }
 
@@ -499,19 +535,19 @@
         <div class="song-box">
           <div class="panel-head">
             <strong>Buscador de canciones</strong>
-            <span class="meta">Audio limpio</span>
+            <span id="catalogCountBadge" class="meta">36 pistas</span>
           </div>
           <div class="song-controls">
             <input id="songSearchInput" type="search" placeholder="Canción" autocomplete="off" />
             <button id="songSearchBtn" type="button">Buscar</button>
           </div>
           <div class="song-status">
-            <span id="songAudioLabel">Sin audio externo</span>
+            <span id="songAudioLabel">Catálogo interno listo</span>
             <button id="songStopBtn" class="song-mini-btn" type="button">Detener</button>
           </div>
+          <div id="catalogList" class="catalog-list"></div>
           <audio id="customAudioPlayer" preload="none" controls style="width:100%;height:28px;display:none;"></audio>
           <div id="ytApiHost"></div>
-          <div class="meta">Escribe una canción para abrirla en YouTube Music o pega un enlace/ID de YouTube o .mp3/.ogg para reproducir completo.</div>
         </div>
       </section>
 
@@ -554,7 +590,7 @@
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
           <button id="modeAfkBtn" class="mode-btn" type="button">AFK</button>
-          <button id="modeTrialBtn" class="mode-btn" type="button">45m</button>
+          <button id="modeTrialBtn" type="button">45m</button>
         </div>
         <div id="coinsWrap">MONEDAS: <strong id="coins">0</strong></div>
         <div id="bestWrap">RÉCORD: <strong id="bestTrial">0</strong></div>
@@ -585,6 +621,7 @@
             <button id="drawerSongBtn" type="button">Buscar</button>
             <button id="drawerCloseBtn" type="button">✕</button>
           </div>
+          <div id="drawerCatalogList" class="catalog-list"></div>
         </div>
         <div id="pauseOverlay" class="pause-overlay"><div id="pauseBox" class="pause-box">PAUSA</div></div>
         <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Ajustes">
@@ -881,15 +918,46 @@
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }
 
+    function buildCatalogTracks() {
+      const scales = [
+        [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25],
+        [293.66, 349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99],
+        [329.63, 392.00, 493.88, 587.33, 659.25, 783.99, 880.00, 987.77],
+        [220.00, 261.63, 329.63, 392.00, 440.00, 523.25, 659.25, 783.99]
+      ];
+      const genres = ["Arcade", "Coral", "Lo-Fi", "Brisa", "Abisal", "Puerto"];
+      const names = [
+        "Cardumen", "Cardumen Coral", "Cardumen Brisa", "Arrecife", "Oleaje",
+        "Marea Alta", "Farallón", "Brújula Dorada", "Bahía Neón", "Deriva Ártica",
+        "Espuma Lunar", "Gaviotas", "Ancla Firme", "Corriente Sur", "Sonda 8-Bit",
+        "Atardecer Cobre", "Faro Nocturno", "Islote Verde", "Rompehielos", "Perla Azul",
+        "Bitácora", "Calma Chicha", "Viento Alisio", "Laguna Cristal", "Sonar Profundo",
+        "Sombra Marina", "Travesía", "Estela Blanca", "Cabo Horno", "Marea Baja",
+        "Horizonte", "Eco de Coral", "Timón", "Noche Polar", "Refugio", "Trébol Marino"
+      ];
+      const baseTracks = [
+        { name: "Cardumen", genre: "Arcade", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25, 0, 440, 523.25, 587.33, 659.25] },
+        { name: "Cardumen Coral", genre: "Coral", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [587.33, 659.25, 783.99, 0, 880, 783.99, 659.25, 523.25, 587.33, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 440] },
+        { name: "Cardumen Brisa", genre: "Brisa", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [659.25, 0, 783.99, 880, 987.77, 880, 783.99, 659.25, 523.25, 659.25, 783.99, 0, 659.25, 587.33, 523.25, 587.33] },
+        { name: "Arrecife", genre: "Coral", tempoMs: 150, wave: "square", repeatCycles: 8, notes: [440, 523.25, 659.25, 523.25, 587.33, 698.46, 880, 698.46, 659.25, 587.33, 523.25, 440, 392, 493.88, 587.33, 659.25] },
+        { name: "Oleaje", genre: "Lo-Fi", tempoMs: 170, wave: "triangle", repeatCycles: 8, notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392] }
+      ];
+      const tracks = [...baseTracks];
+      for (let i = baseTracks.length; i < names.length; i++) {
+        const sc = scales[i % scales.length];
+        const wave = i % 3 === 0 ? "triangle" : "square";
+        const tempoMs = 140 + ((i * 7) % 55);
+        const pattern = [0, 2, 4, 5, 4, 2, 3, 1, 4, 5, 7, 5, 4, 2, 1, 0];
+        const notes = pattern.map((idx, n) => (n === 1 || n === 11) && i % 2 === 0 ? 0 : sc[(idx + i) % sc.length]);
+        tracks.push({ name: names[i], genre: genres[i % genres.length], tempoMs, wave, repeatCycles: 8, notes });
+      }
+      return tracks;
+    }
+
     const arcadeAudio = {
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0, ambGain: null, ambFilter: null, ambLfoGain: null,
-      tracks: [
-        { name: "Cardumen", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [523.25, 0, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25, 0, 440, 523.25, 587.33, 659.25] },
-        { name: "Cardumen Coral", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [587.33, 659.25, 783.99, 0, 880, 783.99, 659.25, 523.25, 587.33, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 440] },
-        { name: "Cardumen Brisa", tempoMs: 145, wave: "square", repeatCycles: 10, notes: [659.25, 0, 783.99, 880, 987.77, 880, 783.99, 659.25, 523.25, 659.25, 783.99, 0, 659.25, 587.33, 523.25, 587.33] },
-        { name: "Arrecife", tempoMs: 150, wave: "square", repeatCycles: 8, notes: [440, 523.25, 659.25, 523.25, 587.33, 698.46, 880, 698.46, 659.25, 587.33, 523.25, 440, 392, 493.88, 587.33, 659.25] },
-        { name: "Oleaje", tempoMs: 170, wave: "triangle", repeatCycles: 8, notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392] }
-      ],
+      filterText: "",
+      tracks: buildCatalogTracks(),
       effectiveVol() { return state.muted ? 0 : state.musicVol; },
       ensure() {
         try {
@@ -923,6 +991,37 @@
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * ambEff : 0, this.ctx.currentTime, 0.45);
         this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.45);
       },
+      renderCatalog() {
+        const q = (this.filterText || "").trim().toLowerCase();
+        const items = this.tracks
+          .map((t, idx) => ({ t, idx }))
+          .filter(({ t }) => !q || t.name.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q));
+        const html = items.length
+          ? items.map(({ t, idx }) => `<div class="catalog-item ${idx === this.trackIdx && this.enabled ? "playing" : ""}" data-track="${idx}"><span class="catalog-name">${t.name}</span><span class="catalog-tag">${t.genre}</span></div>`).join("")
+          : `<div class="meta">Sin coincidencias en el catálogo.</div>`;
+        const mainEl = document.getElementById("catalogList");
+        const drawerEl = document.getElementById("drawerCatalogList");
+        if (mainEl) mainEl.innerHTML = html;
+        if (drawerEl) drawerEl.innerHTML = html;
+        document.querySelectorAll(".catalog-item[data-track]").forEach(el => {
+          el.onclick = () => {
+            const idx = Number(el.getAttribute("data-track"));
+            this.playTrack(idx);
+          };
+        });
+        const badge = document.getElementById("catalogCountBadge");
+        if (badge) badge.textContent = `${items.length}/${this.tracks.length}`;
+      },
+      playTrack(idx) {
+        this.trackIdx = ((idx % this.tracks.length) + this.tracks.length) % this.tracks.length;
+        this.step = 0;
+        this.ensure();
+        this.enabled = true;
+        this.startLoop();
+        this.updateAmbient(state.weatherIntensity, state.map);
+        this.syncPlayerUI();
+        showToast(`Reproduciendo: ${this.tracks[this.trackIdx].name}`);
+      },
       syncPlayerUI() {
         const chipTrack = this.tracks[this.trackIdx];
         const badge = document.getElementById("trackLabelBadge");
@@ -951,6 +1050,7 @@
         const pVal = document.getElementById("playerVolVal");
         if (pVol && document.activeElement !== pVol) pVol.value = String(Math.round(state.musicVol * 100));
         if (pVal) pVal.textContent = `${pct}%`;
+        this.renderCatalog();
       },
       togglePlay() {
         this.ensure();
@@ -1065,35 +1165,57 @@
         try { ytPlayer.stopVideo(); } catch (_) {}
       }
       pendingYtId = "";
-      document.getElementById("songAudioLabel").textContent = "Sin audio externo";
+      arcadeAudio.filterText = "";
+      document.getElementById("songSearchInput").value = "";
+      document.getElementById("drawerSongInput").value = "";
+      document.getElementById("songAudioLabel").textContent = "Catálogo interno listo";
+      arcadeAudio.renderCatalog();
     }
 
     function handleSongSearch(rawQuery) {
       const q = (rawQuery || "").trim();
-      if (!q) { showToast("Escribe una canción"); return; }
       const audioLabel = document.getElementById("songAudioLabel");
+      if (!q) {
+        arcadeAudio.filterText = "";
+        arcadeAudio.renderCatalog();
+        audioLabel.textContent = "Catálogo interno listo";
+        return;
+      }
       if (isDirectAudioUrl(q)) {
+        arcadeAudio.stopLoop();
+        arcadeAudio.enabled = false;
         if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
         customAudio.src = q;
         customAudio.volume = state.muted ? 0 : state.musicVol;
         customAudio.style.display = "block";
         customAudio.play().catch(() => {});
         audioLabel.textContent = "Audio directo";
-        showToast("Reproduciendo audio completo");
+        arcadeAudio.syncPlayerUI();
+        showToast("Reproduciendo audio en la página");
         return;
       }
       const vid = extractYouTubeId(q);
       if (vid) {
+        arcadeAudio.stopLoop();
+        arcadeAudio.enabled = false;
         customAudio.pause();
         customAudio.style.display = "none";
         ensureYouTubeApi(vid);
         audioLabel.textContent = `YT ID: ${vid}`;
+        arcadeAudio.syncPlayerUI();
         showToast("Reproduciendo vía YouTube IFrame API");
         return;
       }
-      window.open(`https://music.youtube.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
-      audioLabel.textContent = "Abierto en YT Music";
-      showToast(`Buscando: ${q}`);
+      arcadeAudio.filterText = q;
+      arcadeAudio.renderCatalog();
+      const matchIdx = arcadeAudio.tracks.findIndex(t => t.name.toLowerCase().includes(q.toLowerCase()) || t.genre.toLowerCase().includes(q.toLowerCase()));
+      if (matchIdx >= 0) {
+        arcadeAudio.playTrack(matchIdx);
+        audioLabel.textContent = `Catálogo: ${arcadeAudio.tracks[matchIdx].name}`;
+      } else {
+        audioLabel.textContent = `Sin match: ${q}`;
+        showToast("No hay coincidencia en el catálogo interno");
+      }
     }
 
     function formatClock(ms) {
@@ -1284,20 +1406,29 @@
       const valueMult = override?.valueMult ?? (0.85 + Math.random() * 0.37);
       let y = override?.y ?? (type.minY + Math.random() * Math.max(4, type.maxY - type.minY - size.h));
       let x = override?.x ?? (dir === 1 ? -size.w - 6 : canvas.width + 6);
-      if (scale > 1 && !override?.schoolId) {
-        for (const other of state.fish) {
-          if (other.scale > 1 && Math.abs(other.y - y) < 18) {
-            y = type.minY + ((y - type.minY + 22) % Math.max(10, type.maxY - type.minY - size.h));
-            if (Math.abs(other.x - x) < 34) x += dir === 1 ? -40 : 40;
-          }
+      if (!override?.schoolId) {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const overlap = state.fish.some(other =>
+            Math.abs(other.x - x) < (other.w + size.w) * 0.65 + 8 &&
+            Math.abs(other.y - y) < (other.h + size.h) * 0.65 + 6
+          );
+          if (!overlap) break;
+          y = type.minY + Math.random() * Math.max(4, type.maxY - type.minY - size.h);
+          x += dir === 1 ? -(18 + Math.random() * 24) : (18 + Math.random() * 24);
         }
       }
       state.fish.push({ ...type, kind: "fish", scale, valueMult, w: size.w, h: size.h, dir, relicId: override?.relicId ?? (Math.random() < relicAttachChance ? type.relicPool[Math.floor(Math.random() * type.relicPool.length)] : null), schoolId: override?.schoolId || null, isShiny: override?.isShiny ?? (Math.random() < shinyChance), x, y, phase: override?.phase ?? (Math.random() * Math.PI * 2) });
     }
     function spawnSchool() {
       const pool = (FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean).filter(f => !f.big), type = pool[Math.floor(Math.random() * pool.length)], dir = Math.random() < 0.5 ? 1 : -1, schoolId = "s_" + (++state.schoolCounter);
-      const baseY = type.minY + Math.random() * Math.max(12, type.maxY - type.minY - 34), startX = dir === 1 ? -14 : canvas.width + 14;
-      for (let i = 0; i < 10; i++) spawnFish({ type, dir, scale: 1, schoolId, relicId: null, isShiny: false, x: startX - dir * (i % 5) * 11, y: baseY + Math.floor(i / 5) * 9 + ((i % 5) % 2 === 0 ? -2 : 2), phase: i * 0.45 });
+      const baseY = type.minY + Math.random() * Math.max(16, type.maxY - type.minY - 38), startX = dir === 1 ? -14 : canvas.width + 14;
+      for (let i = 0; i < 8; i++) {
+        const jitterX = (Math.random() - 0.5) * 14;
+        const jitterY = (Math.random() - 0.5) * 16;
+        const spreadX = (i * 15 + Math.random() * 9) * dir;
+        const y = Math.max(type.minY, Math.min(type.maxY - 8, baseY + jitterY));
+        spawnFish({ type, dir, scale: 1, schoolId, relicId: null, isShiny: false, x: startX - spreadX + jitterX, y, phase: Math.random() * Math.PI * 2 });
+      }
       if (state.gameMode !== "afk") showToast(`¡Cardumen de ${type.name}!`);
     }
     function spawnHazard() {
@@ -1488,6 +1619,13 @@
     const songInput = document.getElementById("songSearchInput");
     document.getElementById("songSearchBtn").onclick = () => handleSongSearch(songInput.value);
     document.getElementById("songStopBtn").onclick = stopExternalAudio;
+    songInput.addEventListener("input", () => {
+      const q = songInput.value.trim();
+      if (!isDirectAudioUrl(q) && !extractYouTubeId(q)) {
+        arcadeAudio.filterText = q;
+        arcadeAudio.renderCatalog();
+      }
+    });
     songInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); handleSongSearch(songInput.value); }
     });
@@ -1498,7 +1636,14 @@
       const drawer = document.getElementById("stageYtmDrawer");
       drawer.classList.toggle("open");
       document.getElementById("drawerSongInput").value = songInput.value;
+      arcadeAudio.renderCatalog();
     };
+    document.getElementById("drawerSongInput").addEventListener("input", () => {
+      const v = document.getElementById("drawerSongInput").value;
+      songInput.value = v;
+      arcadeAudio.filterText = v.trim();
+      arcadeAudio.renderCatalog();
+    });
     document.getElementById("drawerSongBtn").onclick = () => {
       const v = document.getElementById("drawerSongInput").value;
       songInput.value = v;
@@ -1722,7 +1867,15 @@
       const fishMult = getFishSpeedMult();
       for (const f of state.fish) {
         f.x += f.dir * f.speed * fishMult; f.y += Math.sin(performance.now() * 0.0035 + f.phase) * 0.09;
-        if (f.scale > 1) { for (const other of state.fish) { if (other === f || other.scale <= 1) continue; const dx = f.x - other.x, dy = f.y - other.y; if (Math.abs(dx) < 28 && Math.abs(dy) < 16) { f.y += dy >= 0 ? 0.35 : -0.35; f.y = Math.max(f.minY, Math.min(f.maxY - f.h, f.y)); } } }
+        for (const other of state.fish) {
+          if (other === f) continue;
+          const dx = f.x - other.x, dy = f.y - other.y;
+          const minDx = (f.w + other.w) * 0.5 + 4, minDy = (f.h + other.h) * 0.5 + 3;
+          if (Math.abs(dx) < minDx && Math.abs(dy) < minDy) {
+            f.y += (dy >= 0 ? 0.25 : -0.25) * (f.scale > 1 ? 1.4 : 0.8);
+            f.y = Math.max(f.minY, Math.min(f.maxY - f.h, f.y));
+          }
+        }
         for (const p of state.floorPlants) if (Math.abs(f.x - p.x) < 16 && f.y > canvas.height - p.h - 26) p.impulse = Math.max(-1.5, Math.min(1.5, p.impulse + f.dir * 0.12));
       }
       for (const p of state.floorPlants) p.impulse *= 0.94;

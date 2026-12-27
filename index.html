@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.15</title>
+  <title>Pesca Pixel - MSP · V.4.16</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -29,6 +29,13 @@
       grid-template-columns: 320px minmax(0, 1fr);
       gap: 12px;
       align-items: start;
+    }
+    body.sidebar-hidden .app-layout {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 1120px;
+    }
+    body.sidebar-hidden .side-col {
+      display: none !important;
     }
     .side-col { display: flex; flex-direction: column; gap: 10px; }
     .main-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -245,7 +252,7 @@
       gap: 5px;
       flex-wrap: wrap;
     }
-    .song-controls input {
+    .song-controls input[type="search"] {
       flex: 1 1 140px;
       min-width: 0;
       background: #070d17;
@@ -268,6 +275,7 @@
       gap: 6px;
       font-size: 10px;
       color: #fde047;
+      flex-wrap: wrap;
     }
     .song-mini-btn {
       min-height: 26px;
@@ -343,10 +351,10 @@
       .side-boats-panel { grid-column: 1 / -1; }
     }
 
-    /* Tablet / portátil en HORIZONTAL (landscape): mapa completo visible sin zoom manual */
-    @media (max-width: 1180px) and (orientation: landscape) {
+    /* Tablet / portátil en HORIZONTAL (landscape): mapa completo visible + controles separados a los bordes */
+    @media (max-width: 1280px) and (orientation: landscape) {
       body {
-        padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 56px) max(6px, env(safe-area-inset-left));
+        padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 70px) max(6px, env(safe-area-inset-left));
       }
       .app-layout { gap: 6px; }
       .main-col { gap: 5px; align-items: center; }
@@ -354,7 +362,7 @@
       .stage {
         width: auto;
         max-width: 100%;
-        height: min(calc(100dvh - 156px), 74vw);
+        height: min(calc(100dvh - 168px), 74vw);
         aspect-ratio: 320 / 256;
         border-width: 2px;
         box-shadow: none;
@@ -375,8 +383,41 @@
       .shop { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
       .shop button { min-height: 34px; padding: 5px 6px; font-size: 10px; }
       .prestige-panel { width: 100%; }
-      .touch-controls { padding: 4px; gap: 6px; }
-      .touch-controls button { min-height: 44px; padding: 8px 6px; font-size: 12px; }
+
+      /* Ergonomía pulgares en tablet horizontal: IZQ y DER en extremos, ANZUELO en esquina derecha superior/baja accesible */
+      .touch-controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        transform: none;
+        width: 100%;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        backdrop-filter: none;
+        padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        pointer-events: none;
+      }
+      .touch-controls .move-cluster {
+        display: flex;
+        gap: 10px;
+        pointer-events: auto;
+      }
+      .touch-controls .cast-cluster {
+        display: flex;
+        pointer-events: auto;
+      }
+      .touch-controls button {
+        min-height: 56px;
+        min-width: 96px;
+        padding: 10px 16px;
+        font-size: 13px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      }
       body.afk-mode .stage-audio-bar,
       .stage:fullscreen .stage-audio-bar,
       .stage:-webkit-full-screen .stage-audio-bar {
@@ -388,11 +429,12 @@
     @media (max-width: 932px) and (orientation: landscape) {
       .hud-brand .title-tag, .ver-badge { display: none; }
       .mode-btn { min-height: 24px; padding: 2px 6px; font-size: 10px; }
-      .stage { height: min(calc(100dvh - 144px), 76vw); }
+      .stage { height: min(calc(100dvh - 154px), 76vw); }
       .shop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .touch-controls button { min-width: 78px; padding: 8px 12px; }
     }
 
-    /* Celular en VERTICAL (portrait): amigable y con controles grandes */
+    /* Celular / tablet en VERTICAL (portrait): barra inferior compacta */
     @media (max-width: 680px) and (orientation: portrait) {
       body {
         padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(10px, env(safe-area-inset-bottom)) + 78px) max(6px, env(safe-area-inset-left));
@@ -417,7 +459,7 @@
       font-size: 10px; color: #fde047; background: #0b1320;
       border: 1px solid rgba(253, 224, 71, 0.55); padding: 1px 6px; letter-spacing: 0.05em; font-weight: 700;
     }
-    .mode-switch { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .mode-switch { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; }
     .mode-btn { padding: 4px 8px; min-height: 28px; font-size: 11px; text-align: center; background: #0b1320; border: 1px solid #7dd3fc; }
     .mode-btn.active { background: #0284c7; border-color: #fde047; color: #fef08a; font-weight: 700; }
     .hud strong { color: #fde047; }
@@ -466,10 +508,14 @@
 
     .touch-controls {
       position: fixed; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-      width: min(1260px, calc(100% - 16px)); z-index: 20; display: grid; grid-template-columns: 1fr 1.35fr 1fr;
+      width: min(1260px, calc(100% - 16px)); z-index: 20; display: flex; justify-content: space-between; align-items: stretch;
       gap: 8px; background: rgba(9, 17, 30, 0.92); border: 2px solid #38bdf8; padding: 6px;
       box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
     }
+    .touch-controls .move-cluster { display: flex; flex: 1; gap: 8px; }
+    .touch-controls .move-cluster button { flex: 1; }
+    .touch-controls .cast-cluster { display: flex; flex: 1.1; }
+    .touch-controls .cast-cluster button { flex: 1; }
     .touch-controls button { text-align: center; font-weight: 700; font-size: 13px; padding: 13px 10px; min-height: 50px; touch-action: none; background: #163256; border-color: #7dd3fc; }
     .touch-controls button.pressed { background: #0284c7; border-color: #fde047; color: #fef08a; }
     .touch-controls .cast-btn { background: #0f766e; border-color: #4ade80; color: #ecfdf5; }
@@ -564,12 +610,16 @@
             <span id="catalogCountBadge" class="meta">36 pistas</span>
           </div>
           <div class="song-controls">
-            <input id="songSearchInput" type="search" placeholder="Canción" autocomplete="off" />
+            <input id="songSearchInput" type="search" placeholder="Canción, URL .mp3 o ID YT" autocomplete="off" />
             <button id="songSearchBtn" type="button">Buscar</button>
           </div>
           <div class="song-status">
             <span id="songAudioLabel">Catálogo interno listo</span>
-            <button id="songStopBtn" class="song-mini-btn" type="button">Detener</button>
+            <div style="display:flex;gap:4px;">
+              <button id="localAudioBtn" class="song-mini-btn" type="button">Archivo</button>
+              <button id="songStopBtn" class="song-mini-btn" type="button">Detener</button>
+            </div>
+            <input id="localAudioInput" type="file" accept="audio/*" style="display:none;" />
           </div>
           <div id="catalogList" class="catalog-list"></div>
           <audio id="customAudioPlayer" preload="none" controls style="width:100%;height:28px;display:none;"></audio>
@@ -611,9 +661,10 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.15</span>
+          <span class="ver-badge">V.4.16</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
+          <button id="toggleSidebarBtn" class="mode-btn" type="button" title="Mostrar u ocultar panel lateral">☰ Panel</button>
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
           <button id="modeAfkBtn" class="mode-btn" type="button">AFK</button>
           <button id="modeTrialBtn" type="button">Contrarreloj (45 min)</button>
@@ -721,21 +772,25 @@
   </div>
 
   <div class="touch-controls" role="group" aria-label="Controles táctiles">
-    <button id="btnLeft" type="button">◄ IZQ</button>
-    <button id="btnCast" class="cast-btn" type="button">ANZUELO / TIRAR</button>
-    <button id="btnRight" type="button">DER ►</button>
+    <div class="move-cluster">
+      <button id="btnLeft" type="button">◄ IZQ</button>
+      <button id="btnRight" type="button">DER ►</button>
+    </div>
+    <div class="cast-cluster">
+      <button id="btnCast" class="cast-btn" type="button">ANZUELO / TIRAR</button>
+    </div>
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.15";
+    const GAME_VERSION = "V.4.16";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v415";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v416";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -873,6 +928,7 @@
 
     const state = {
       gameMode: "normal",
+      sidebarHidden: false,
       trialRemainingMs: TRIAL_DURATION_MS,
       trialFinished: false,
       trialScore: 0,
@@ -884,7 +940,7 @@
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
       speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, magnetLvl: 1, lureLvl: 1, boatIdx: 0,
-      boatX: 145, prevBoatX: 145, afkDir: 1, afkCastCooldownMs: 3600,
+      boatX: 145, prevBoatX: 145, boatVelX: 0, afkDir: 1, afkCastCooldownMs: 3600,
       afkHook: { state: "idle", x: 157, y: WATER_Y, targetY: 168, caught: null, willCatch: true },
       dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
       questsByMap: { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() },
@@ -1008,6 +1064,7 @@
     }
 
     const customAudio = document.getElementById("customAudioPlayer");
+    let localAudioUrl = "";
     let ytPlayer = null, ytApiReady = false, pendingYtId = "";
 
     function applyAudioVolumes() {
@@ -1244,6 +1301,10 @@
       customAudio.pause();
       customAudio.removeAttribute("src");
       customAudio.style.display = "none";
+      if (localAudioUrl) {
+        URL.revokeObjectURL(localAudioUrl);
+        localAudioUrl = "";
+      }
       if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
         try { ytPlayer.stopVideo(); } catch (_) {}
       }
@@ -1335,6 +1396,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const d = JSON.parse(raw);
+          if (typeof d.sidebarHidden === "boolean") state.sidebarHidden = d.sidebarHidden;
           if (typeof d.bestScore === "number") state.bestScore = d.bestScore;
           if (typeof d.bestTrialScore === "number") state.bestTrialScore = d.bestTrialScore;
           if (typeof d.prestige === "number") state.prestige = d.prestige;
@@ -1365,11 +1427,21 @@
     function saveLocalSave() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          sidebarHidden: state.sidebarHidden,
           bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
           map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
           muted: state.muted, musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
         }));
       } catch (_) {}
+    }
+
+    function syncSidebarState() {
+      document.body.classList.toggle("sidebar-hidden", state.sidebarHidden);
+      const btn = document.getElementById("toggleSidebarBtn");
+      if (btn) {
+        btn.textContent = state.sidebarHidden ? "☰ Mostrar panel" : "☰ Ocultar panel";
+        btn.classList.toggle("active", !state.sidebarHidden);
+      }
     }
 
     function setGameMode(mode) {
@@ -1661,6 +1733,13 @@
     tabDefaultBtn.onclick = () => { document.body.classList.remove("boats-tab-active"); tabDefaultBtn.classList.add("active"); tabBoatsBtn.classList.remove("active"); };
     tabBoatsBtn.onclick = () => { document.body.classList.add("boats-tab-active"); tabBoatsBtn.classList.add("active"); tabDefaultBtn.classList.remove("active"); syncSideBoatButtons(); };
 
+    document.getElementById("toggleSidebarBtn").onclick = () => {
+      state.sidebarHidden = !state.sidebarHidden;
+      syncSidebarState();
+      saveLocalSave();
+      showToast(state.sidebarHidden ? "Panel lateral oculto" : "Panel lateral visible");
+    };
+
     document.getElementById("modeNormalBtn").onclick = () => setGameMode("normal");
     document.getElementById("modeAfkBtn").onclick = () => setGameMode("afk");
     document.getElementById("modeTrialBtn").onclick = () => setGameMode("trial45");
@@ -1704,6 +1783,24 @@
     document.getElementById("playerSeekSlider").oninput = (e) => arcadeAudio.seekPct(Number(e.target.value));
 
     const songInput = document.getElementById("songSearchInput");
+    const localAudioInput = document.getElementById("localAudioInput");
+    document.getElementById("localAudioBtn").onclick = () => localAudioInput.click();
+    localAudioInput.onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      arcadeAudio.stopLoop();
+      arcadeAudio.enabled = false;
+      if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
+      if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
+      localAudioUrl = URL.createObjectURL(file);
+      customAudio.src = localAudioUrl;
+      applyAudioVolumes();
+      customAudio.style.display = "block";
+      customAudio.play().catch(() => {});
+      document.getElementById("songAudioLabel").textContent = `Local: ${file.name}`;
+      arcadeAudio.syncPlayerUI(true);
+      showToast(`Reproduciendo: ${file.name}`);
+    };
     document.getElementById("songSearchBtn").onclick = () => handleSongSearch(songInput.value);
     document.getElementById("songStopBtn").onclick = stopExternalAudio;
     songInput.addEventListener("input", () => {
@@ -1897,9 +1994,17 @@
           }
         }
       } else if (state.hook.state === "idle") {
-        if (moveLeft) state.boatX -= boatSpeed() * step;
-        if (moveRight) state.boatX += boatSpeed() * step;
+        const targetVel = (moveLeft ? -1 : 0) + (moveRight ? 1 : 0);
+        if (targetVel !== 0) {
+          state.boatVelX += (targetVel * boatSpeed() - state.boatVelX) * Math.min(1, 0.45 * step);
+        } else {
+          state.boatVelX *= Math.pow(0.72, step);
+          if (Math.abs(state.boatVelX) < 0.04) state.boatVelX = 0;
+        }
+        state.boatX += state.boatVelX * step;
         state.boatX = Math.max(6, Math.min(canvas.width - 30, state.boatX));
+      } else {
+        state.boatVelX = 0;
       }
 
       const boatDeltaX = state.boatX - state.prevBoatX;
@@ -2243,6 +2348,7 @@
     function loop(now) { const dtMs = Math.max(0, Math.min(100, (now || performance.now()) - lastTime)); lastTime = now || performance.now(); update(dtMs); draw(); requestAnimationFrame(loop); }
 
     loadLocalSave();
+    syncSidebarState();
     document.getElementById("timeModeSelect").value = state.timeMode; document.getElementById("weatherModeSelect").value = state.weatherMode;
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100); pVolSlider.value = Math.round(state.musicVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`; document.getElementById("playerVolVal").textContent = `${musicSlider.value}%`;

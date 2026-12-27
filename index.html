@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.14</title>
+  <title>Pesca Pixel - MSP · V.4.15</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -14,7 +14,7 @@
       display: flex;
       justify-content: center;
       min-height: 100dvh;
-      padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) calc(max(12px, env(safe-area-inset-bottom)) + 74px) max(8px, env(safe-area-inset-left));
+      padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) calc(max(12px, env(safe-area-inset-bottom)) + 78px) max(8px, env(safe-area-inset-left));
     }
     body.afk-mode {
       padding: 0;
@@ -80,11 +80,11 @@
     body.afk-mode .main-col { width: 100vw; height: 100dvh; gap: 0; justify-content: center; }
     body.afk-mode .hud {
       position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: max(8px, env(safe-area-inset-top));
+      left: max(8px, env(safe-area-inset-left));
+      right: max(8px, env(safe-area-inset-right));
       z-index: 25;
-      opacity: 0.82;
+      opacity: 0.88;
       transition: opacity 0.25s ease;
     }
     body.afk-mode .hud:hover { opacity: 1; }
@@ -126,7 +126,7 @@
       border: 2px solid #38bdf8;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(6px);
-      opacity: 0.88;
+      opacity: 0.9;
       transition: opacity 0.2s ease;
     }
     .afk-map-bar:hover { opacity: 1; }
@@ -152,7 +152,7 @@
     .stage:fullscreen .stage-audio-bar,
     .stage:-webkit-full-screen .stage-audio-bar {
       position: fixed;
-      left: 14px;
+      left: max(12px, env(safe-area-inset-left));
       bottom: max(12px, env(safe-area-inset-bottom));
       z-index: 32;
       display: inline-flex;
@@ -162,7 +162,7 @@
       border: 2px solid #7dd3fc;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(6px);
-      opacity: 0.88;
+      opacity: 0.9;
       transition: opacity 0.2s ease;
     }
     .stage-audio-bar:hover { opacity: 1; }
@@ -180,7 +180,7 @@
       color: #fef08a;
     }
 
-    /* Reproductor interno tipo barra (Juego Chiptune + Buscador directo) */
+    /* Reproductor interno chiptune + buscador directo de YouTube Music */
     .player-bar {
       display: flex;
       flex-direction: column;
@@ -232,7 +232,7 @@
       cursor: pointer;
     }
 
-    .search-box {
+    .ytm-box {
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -240,12 +240,12 @@
       border: 1px solid #fde047;
       padding: 7px 8px;
     }
-    .search-controls {
+    .ytm-controls {
       display: flex;
       gap: 5px;
       flex-wrap: wrap;
     }
-    .search-controls input {
+    .ytm-controls input {
       flex: 1 1 140px;
       min-width: 0;
       background: #070d17;
@@ -254,105 +254,65 @@
       padding: 6px 8px;
       font-size: 11px;
     }
-    .search-controls button {
+    .ytm-controls button {
       min-height: 32px;
       padding: 5px 8px;
       font-size: 11px;
       text-align: center;
     }
-    .search-results {
+    .ytm-history {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 185px;
+      max-height: 150px;
       overflow-y: auto;
     }
-    .search-row {
+    .ytm-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
       background: #070d17;
       border: 1px solid rgba(125, 211, 252, 0.35);
-      padding: 4px 6px;
+      padding: 5px 7px;
       font-size: 10px;
     }
-    .search-row.playing {
-      border-color: #4ade80;
-      background: #0c2229;
-    }
-    .search-row img {
-      width: 28px;
-      height: 28px;
-      object-fit: cover;
-      border: 1px solid #38bdf8;
-      flex-shrink: 0;
-    }
-    .search-meta {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-    }
-    .search-title {
+    .ytm-title {
       color: #f8fafc;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
     }
-    .search-artist {
-      color: #94a3b8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .search-play-btn {
+    .ytm-open-btn {
       min-height: 26px;
       padding: 2px 7px;
       font-size: 10px;
       text-align: center;
       flex-shrink: 0;
-    }
-    .external-links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-    .external-links button {
-      min-height: 28px;
-      padding: 4px 6px;
-      font-size: 10px;
-      text-align: center;
-      background: #112036;
-      border: 1px solid #7dd3fc;
+      background: #13253f;
+      border-color: #fde047;
+      color: #fef08a;
     }
 
-    /* Overlay interno de búsqueda dentro del stage en AFK / pantalla completa */
-    .stage-search-drawer {
+    /* Cajón de búsqueda dentro del stage en AFK / pantalla completa */
+    .stage-ytm-drawer {
       display: none;
       position: fixed;
-      left: 14px;
+      left: max(12px, env(safe-area-inset-left));
       bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
-      width: min(360px, calc(100vw - 28px));
+      width: min(360px, calc(100vw - 24px));
       z-index: 33;
       background: rgba(11, 19, 32, 0.96);
       border: 2px solid #fde047;
       padding: 8px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      flex-direction: column;
+      gap: 6px;
     }
-    .stage-search-drawer.open { display: flex; flex-direction: column; gap: 6px; }
-
-    @media (max-width: 960px) {
-      body.afk-mode .stage-audio-bar,
-      .stage:fullscreen .stage-audio-bar,
-      .stage:-webkit-full-screen .stage-audio-bar {
-        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
-      }
-      .stage-search-drawer {
-        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 96px);
-      }
-    }
+    .stage-ytm-drawer.open { display: flex; }
 
     /* Tablet */
     @media (max-width: 1024px) {
@@ -362,14 +322,84 @@
       .side-tab-bar { grid-column: 1 / -1; }
       .side-boats-panel { grid-column: 1 / -1; }
     }
-    /* Celular */
-    @media (max-width: 680px) {
+
+    /* Celular en HORIZONTAL (landscape): HUD compacto y sin scroll forzado */
+    @media (max-width: 932px) and (orientation: landscape) {
+      body {
+        padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 58px) max(6px, env(safe-area-inset-left));
+      }
+      .app-layout {
+        gap: 6px;
+      }
+      .main-col {
+        gap: 4px;
+      }
+      .hud {
+        padding: 4px 8px;
+        font-size: 10px;
+        gap: 4px 8px;
+        border-width: 2px;
+      }
+      .hud-brand .title-tag,
+      .ver-badge {
+        display: none;
+      }
+      .mode-btn {
+        min-height: 24px;
+        padding: 2px 6px;
+        font-size: 10px;
+      }
+      .stage {
+        border-width: 2px;
+        box-shadow: none;
+      }
+      canvas {
+        max-height: calc(100dvh - 108px);
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+      .toolbar-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .toolbar-row button {
+        min-height: 32px;
+        padding: 4px 6px;
+        font-size: 10px;
+      }
+      .touch-controls {
+        padding: 4px;
+        gap: 6px;
+      }
+      .touch-controls button {
+        min-height: 44px;
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+      body.afk-mode .stage-audio-bar,
+      .stage:fullscreen .stage-audio-bar,
+      .stage:-webkit-full-screen .stage-audio-bar {
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 44px);
+      }
+    }
+
+    /* Celular en VERTICAL (portrait): amigable y con controles grandes */
+    @media (max-width: 680px) and (orientation: portrait) {
+      body {
+        padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(10px, env(safe-area-inset-bottom)) + 78px) max(6px, env(safe-area-inset-left));
+      }
       .side-col { grid-template-columns: 1fr; }
-      .hud { font-size: 11px; padding: 6px 8px; gap: 6px; }
+      .hud { font-size: 10px; padding: 6px 8px; gap: 4px 7px; border-width: 2px; }
       .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .prestige-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      body.afk-mode .stage-controls { top: 88px; }
-      body.afk-mode .settings-popover { top: 132px; }
+      .touch-controls button {
+        min-height: 56px;
+        font-size: 14px;
+        padding: 14px 8px;
+      }
+      body.afk-mode .stage-controls { top: 82px; }
+      body.afk-mode .settings-popover { top: 126px; }
     }
 
     .hud {
@@ -436,7 +466,6 @@
     .settings-popover input[type="range"] { width: 100%; accent-color: #fde047; cursor: pointer; }
     .settings-note { font-size: 10px; color: #94a3b8; line-height: 1.3; }
     .toolbar-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    @media (max-width: 520px) { .toolbar-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .toolbar-row button { text-align: center; }
     .toolbar-row button.active-skin { background: #0f766e; border-color: #fde047; color: #fef08a; }
     .shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; }
@@ -558,7 +587,7 @@
 
       <section class="panel side-default-panel">
         <div class="panel-head">
-          <strong>AUDIO Y MÚSICA</strong>
+          <strong>AUDIO Y YOUTUBE MUSIC</strong>
           <span id="trackLabelBadge" class="meta">Cardumen</span>
         </div>
         <div class="player-bar">
@@ -580,21 +609,17 @@
           </div>
         </div>
 
-        <div class="search-box">
+        <div class="ytm-box">
           <div class="panel-head">
-            <strong>BUSCAR MÚSICA</strong>
-            <span id="searchStatusBadge" class="meta">Sin token</span>
+            <strong>BUSCADOR YOUTUBE MUSIC</strong>
+            <span class="meta">Sin muestras</span>
           </div>
-          <div class="search-controls">
-            <input id="musicSearchInput" type="search" placeholder="Canción, artista o estilo..." />
-            <button id="musicSearchBtn" type="button">Buscar</button>
+          <div class="ytm-controls">
+            <input id="ytmSearchInput" type="search" placeholder="Ej: Recibimos Gracia Soberana Música" />
+            <button id="ytmSearchBtn" type="button">Buscar</button>
           </div>
-          <div id="musicSearchResults" class="search-results"></div>
-          <div class="external-links">
-            <button id="openYtSearchBtn" type="button">Abrir en YouTube</button>
-            <button id="openYtmSearchBtn" type="button">Abrir en YT Music</button>
-          </div>
-          <audio id="previewAudio" preload="none"></audio>
+          <div id="ytmHistory" class="ytm-history"></div>
+          <div class="meta">Abre tu búsqueda exacta en YouTube Music sin recortes ni saltos automáticos.</div>
         </div>
       </section>
 
@@ -632,15 +657,15 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.14</span>
+          <span class="ver-badge">V.4.15</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
-          <button id="modeAfkBtn" class="mode-btn" type="button">AFK Fondo</button>
-          <button id="modeTrialBtn" class="mode-btn" type="button">Contra reloj 45m</button>
+          <button id="modeAfkBtn" class="mode-btn" type="button">AFK</button>
+          <button id="modeTrialBtn" class="mode-btn" type="button">45m</button>
         </div>
         <div id="coinsWrap">MONEDAS: <strong id="coins">0</strong></div>
-        <div id="bestWrap">RÉCORD 45m: <strong id="bestTrial">0</strong></div>
+        <div id="bestWrap">RÉCORD: <strong id="bestTrial">0</strong></div>
         <div id="caughtWrap">PECES: <strong id="caught">0</strong></div>
         <div id="streakWrap">RACHA: <strong id="streakLabel">x1</strong></div>
         <div id="timerWrap" style="display:none;">TIEMPO: <strong id="trialTimer" class="timer-active">45:00</strong></div>
@@ -659,15 +684,15 @@
         <div class="stage-audio-bar" role="group" aria-label="Música en AFK y pantalla completa">
           <button id="stageMusicBtn" type="button">⏯ Play</button>
           <button id="stageTrackBtn" type="button">⏭ Pista</button>
-          <button id="stageSearchBtn" type="button">🔎 Buscar</button>
+          <button id="stageYtmBtn" type="button">🎵 YT Music</button>
         </div>
-        <div id="stageSearchDrawer" class="stage-search-drawer" role="dialog" aria-label="Buscador de música">
-          <div class="search-controls">
-            <input id="drawerSearchInput" type="search" placeholder="Buscar canción..." />
-            <button id="drawerSearchBtn" type="button">Buscar</button>
+        <div id="stageYtmDrawer" class="stage-ytm-drawer" role="dialog" aria-label="Buscador YouTube Music">
+          <div class="ytm-controls">
+            <input id="drawerYtmInput" type="search" placeholder="Buscar en YouTube Music..." />
+            <button id="drawerYtmBtn" type="button">Buscar</button>
             <button id="drawerCloseBtn" type="button">✕</button>
           </div>
-          <div id="drawerSearchResults" class="search-results"></div>
+          <div id="drawerYtmHistory" class="ytm-history"></div>
         </div>
         <div id="pauseOverlay" class="pause-overlay"><div id="pauseBox" class="pause-box">PAUSA</div></div>
         <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Ajustes">
@@ -747,15 +772,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.14";
+    const GAME_VERSION = "V.4.15";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v414";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v415";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -872,7 +897,7 @@
       trialCaught: 0,
       bestTrialScore: 0,
       map: "ocean", baitSkin: "classic", timeMode: "cycle", weatherMode: "auto",
-      lastQuery: "", muted: false,
+      ytmHistory: [], muted: false,
       musicVol: 0.65, ambVol: 0.70,
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
@@ -964,10 +989,6 @@
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }
 
-    const previewAudio = document.getElementById("previewAudio");
-    let searchTracks = [];
-    let currentSearchIdx = -1;
-
     const arcadeAudio = {
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0, ambGain: null, ambFilter: null, ambLfoGain: null,
       tracks: [
@@ -978,7 +999,6 @@
         { name: "Oleaje", tempoMs: 170, wave: "triangle", repeatCycles: 8, notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392] }
       ],
       effectiveVol() { return state.muted ? 0 : state.musicVol; },
-      isPreviewActive() { return currentSearchIdx >= 0 && !previewAudio.paused; },
       ensure() {
         try {
           if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
@@ -1006,45 +1026,34 @@
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
         const ambEff = state.muted ? 0 : state.ambVol;
-        const active = (this.enabled || this.isPreviewActive()) && !state.pausedByTab && !state.manualPause;
+        const active = this.enabled && !state.pausedByTab && !state.manualPause;
         this.ambGain.gain.setTargetAtTime((active ? (0.016 + intensity * 0.026) : 0) * ambEff, this.ctx.currentTime, 0.45);
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * ambEff : 0, this.ctx.currentTime, 0.45);
         this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.45);
       },
       syncPlayerUI() {
-        const previewPlaying = this.isPreviewActive();
-        const activeTrack = previewPlaying ? searchTracks[currentSearchIdx] : null;
         const chipTrack = this.tracks[this.trackIdx];
-
         const badge = document.getElementById("trackLabelBadge");
-        if (badge) badge.textContent = activeTrack ? activeTrack.trackName : chipTrack.name;
+        if (badge) badge.textContent = chipTrack.name;
 
-        const isAnyPlaying = this.enabled || previewPlaying;
-        const playTxt = isAnyPlaying ? "⏸ Pausa" : "⏯ Play";
+        const playTxt = this.enabled ? "⏸ Pausa" : "⏯ Play";
         const playBtn = document.getElementById("playPauseBtn");
-        if (playBtn) { playBtn.textContent = playTxt; playBtn.classList.toggle("active-play", isAnyPlaying); }
+        if (playBtn) { playBtn.textContent = playTxt; playBtn.classList.toggle("active-play", this.enabled); }
         const stageMusicBtn = document.getElementById("stageMusicBtn");
-        if (stageMusicBtn) { stageMusicBtn.textContent = isAnyPlaying ? "⏸ Pausa" : "⏯ Play"; stageMusicBtn.classList.toggle("music-on", isAnyPlaying); }
+        if (stageMusicBtn) { stageMusicBtn.textContent = playTxt; stageMusicBtn.classList.toggle("music-on", this.enabled); }
         const stageTrackBtn = document.getElementById("stageTrackBtn");
         if (stageTrackBtn) stageTrackBtn.textContent = `⏭ ${chipTrack.name}`;
 
+        const totalSteps = chipTrack.notes.length * chipTrack.repeatCycles;
+        const curStep = this.step % Math.max(1, totalSteps);
         const seek = document.getElementById("playerSeekSlider");
         const curEl = document.getElementById("playerTimeCur");
         const totEl = document.getElementById("playerTimeTot");
-        if (previewPlaying && Number.isFinite(previewAudio.duration) && previewAudio.duration > 0) {
-          if (seek && document.activeElement !== seek) seek.value = String(Math.round((previewAudio.currentTime / previewAudio.duration) * 100));
-          if (curEl) curEl.textContent = fmtSec(previewAudio.currentTime);
-          if (totEl) totEl.textContent = fmtSec(previewAudio.duration);
-        } else {
-          const totalSteps = chipTrack.notes.length * chipTrack.repeatCycles;
-          const curStep = this.step % Math.max(1, totalSteps);
-          if (seek && document.activeElement !== seek) seek.value = String(Math.round((curStep / Math.max(1, totalSteps)) * 100));
-          if (curEl) curEl.textContent = fmtSec((curStep * chipTrack.tempoMs) / 1000);
-          if (totEl) totEl.textContent = fmtSec((totalSteps * chipTrack.tempoMs) / 1000);
-        }
+        if (seek && document.activeElement !== seek) seek.value = String(Math.round((curStep / Math.max(1, totalSteps)) * 100));
+        if (curEl) curEl.textContent = fmtSec((curStep * chipTrack.tempoMs) / 1000);
+        if (totEl) totEl.textContent = fmtSec((totalSteps * chipTrack.tempoMs) / 1000);
 
         const eff = this.effectiveVol();
-        previewAudio.volume = eff;
         const pct = Math.round(eff * 100);
         const pVol = document.getElementById("playerVolSlider");
         const pVal = document.getElementById("playerVolVal");
@@ -1053,24 +1062,12 @@
       },
       togglePlay() {
         this.ensure();
-        if (currentSearchIdx >= 0 && previewAudio.src) {
-          if (!previewAudio.paused) { previewAudio.pause(); this.syncPlayerUI(); return; }
-          this.stopLoop();
-          this.enabled = false;
-          previewAudio.play().catch(() => {});
-          this.syncPlayerUI();
-          return;
-        }
         this.enabled = !this.enabled;
         if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
         else { this.stopLoop(); this.updateAmbient(0, state.map); }
         this.syncPlayerUI();
       },
       prevTrack() {
-        if (searchTracks.length > 0 && currentSearchIdx >= 0) {
-          playSearchTrack((currentSearchIdx - 1 + searchTracks.length) % searchTracks.length);
-          return;
-        }
         const len = this.tracks.length;
         this.trackIdx = (this.trackIdx - 1 + len) % len;
         this.step = 0;
@@ -1079,11 +1076,8 @@
         showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
       nextTrack() {
-        if (searchTracks.length > 0 && currentSearchIdx >= 0) {
-          playSearchTrack((currentSearchIdx + 1) % searchTracks.length);
-          return;
-        }
-        this.trackIdx = (this.trackIdx + 1) % this.tracks.length;
+        const len = this.tracks.length;
+        this.trackIdx = (this.trackIdx + 1) % len;
         this.step = 0;
         if (this.enabled) this.startLoop();
         this.syncPlayerUI();
@@ -1091,11 +1085,6 @@
       },
       seekPct(pct) {
         const clamped = Math.max(0, Math.min(100, pct));
-        if (currentSearchIdx >= 0 && Number.isFinite(previewAudio.duration) && previewAudio.duration > 0) {
-          previewAudio.currentTime = (clamped / 100) * previewAudio.duration;
-          this.syncPlayerUI();
-          return;
-        }
         const track = this.tracks[this.trackIdx];
         const totalSteps = track.notes.length * track.repeatCycles;
         this.step = Math.floor((clamped / 100) * totalSteps);
@@ -1134,86 +1123,36 @@
       }
     };
 
-    function renderSearchResults() {
-      const html = searchTracks.map((t, idx) => {
-        const isPlay = idx === currentSearchIdx && !previewAudio.paused;
-        return `<div class="search-row ${isPlay ? "playing" : ""}">
-          ${t.artwork ? `<img src="${t.artwork}" alt="" />` : ""}
-          <div class="search-meta">
-            <span class="search-title">${t.trackName}</span>
-            <span class="search-artist">${t.artistName}</span>
-          </div>
-          <button class="search-play-btn" type="button" data-idx="${idx}">${isPlay ? "⏸" : "▶"}</button>
-        </div>`;
-      }).join("");
-      const mainBox = document.getElementById("musicSearchResults");
-      const drawerBox = document.getElementById("drawerSearchResults");
+    function renderYtmHistory() {
+      const list = Array.isArray(state.ytmHistory) ? state.ytmHistory : [];
+      const html = list.length
+        ? list.map((q, i) => `<div class="ytm-row"><span class="ytm-title">${q}</span><button class="ytm-open-btn" type="button" data-ytm="${i}">Abrir</button></div>`).join("")
+        : `<div class="meta">Escribe tu canción o alabanza y pulsa Buscar.</div>`;
+      const mainBox = document.getElementById("ytmHistory");
+      const drawerBox = document.getElementById("drawerYtmHistory");
       if (mainBox) mainBox.innerHTML = html;
       if (drawerBox) drawerBox.innerHTML = html;
-      document.querySelectorAll(".search-play-btn[data-idx]").forEach(btn => {
+      document.querySelectorAll(".ytm-open-btn[data-ytm]").forEach(btn => {
         btn.onclick = () => {
-          const idx = Number(btn.getAttribute("data-idx"));
-          if (idx === currentSearchIdx && !previewAudio.paused) {
-            previewAudio.pause();
-            arcadeAudio.syncPlayerUI();
-            renderSearchResults();
-          } else {
-            playSearchTrack(idx);
-          }
+          const q = list[Number(btn.getAttribute("data-ytm"))];
+          if (q) openYouTubeMusicQuery(q, false);
         };
       });
     }
 
-    function playSearchTrack(idx) {
-      const item = searchTracks[idx];
-      if (!item || !item.previewUrl) return;
-      currentSearchIdx = idx;
-      arcadeAudio.stopLoop();
-      arcadeAudio.enabled = false;
-      previewAudio.src = item.previewUrl;
-      previewAudio.volume = arcadeAudio.effectiveVol();
-      previewAudio.play().catch(() => {});
-      arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
-      arcadeAudio.syncPlayerUI();
-      renderSearchResults();
-      showToast(`Reproduciendo: ${item.trackName}`);
-    }
-
-    async function runMusicSearch(query) {
-      const q = (query || "").trim();
-      if (!q) { showToast("Escribe una canción o artista"); return; }
-      state.lastQuery = q;
-      saveLocalSave();
-      const badge = document.getElementById("searchStatusBadge");
-      if (badge) badge.textContent = "Buscando...";
-      try {
-        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=6`;
-        const res = await fetch(url);
-        const data = await res.json();
-        searchTracks = (data.results || [])
-          .filter(r => r.previewUrl)
-          .map(r => ({
-            trackName: r.trackName || "Canción",
-            artistName: r.artistName || "Artista",
-            artwork: r.artworkUrl60 || "",
-            previewUrl: r.previewUrl
-          }));
-        currentSearchIdx = -1;
-        if (badge) badge.textContent = searchTracks.length ? `${searchTracks.length} temas` : "Sin audio";
-        renderSearchResults();
-        if (!searchTracks.length) showToast("No se encontraron previews");
-      } catch (_) {
-        if (badge) badge.textContent = "Error red";
-        showToast("No se pudo buscar ahora");
+    function openYouTubeMusicQuery(rawQuery, recordHistory = true) {
+      const q = (rawQuery || "").trim();
+      if (!q) { showToast("Escribe lo que quieres escuchar"); return; }
+      if (recordHistory) {
+        const next = [q, ...(state.ytmHistory || []).filter(item => item.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+        state.ytmHistory = next;
+        saveLocalSave();
+        renderYtmHistory();
       }
+      const url = `https://music.youtube.com/search?q=${encodeURIComponent(q)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      showToast(`Abriendo en YouTube Music: ${q}`);
     }
-
-    previewAudio.addEventListener("ended", () => {
-      if (searchTracks.length > 0 && currentSearchIdx + 1 < searchTracks.length) playSearchTrack(currentSearchIdx + 1);
-      else { arcadeAudio.syncPlayerUI(); renderSearchResults(); }
-    });
-    previewAudio.addEventListener("pause", () => { arcadeAudio.syncPlayerUI(); renderSearchResults(); });
-    previewAudio.addEventListener("play", () => { arcadeAudio.syncPlayerUI(); renderSearchResults(); });
 
     function formatClock(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
@@ -1258,7 +1197,7 @@
           if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
           if (typeof d.timeMode === "string" && ["cycle", "day", "sunset", "night"].includes(d.timeMode)) state.timeMode = d.timeMode;
           if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
-          if (typeof d.lastQuery === "string") state.lastQuery = d.lastQuery;
+          if (Array.isArray(d.ytmHistory)) state.ytmHistory = d.ytmHistory.filter(x => typeof x === "string").slice(0, 6);
           if (typeof d.muted === "boolean") state.muted = d.muted;
           if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
           if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
@@ -1282,7 +1221,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
           map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
-          lastQuery: state.lastQuery, muted: state.muted,
+          ytmHistory: state.ytmHistory, muted: state.muted,
           musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
         }));
       } catch (_) {}
@@ -1387,7 +1326,6 @@
     function togglePause() {
       if (state.gameMode === "afk") { showToast("En modo AFK el fondo sigue corriendo"); return; }
       state.manualPause = !state.manualPause;
-      if (state.manualPause && !previewAudio.paused) previewAudio.pause();
       document.getElementById("pauseBox").textContent = "PAUSA";
       document.getElementById("pauseOverlay").classList.toggle("show", state.manualPause);
       document.getElementById("pauseBtn").classList.toggle("active", state.manualPause);
@@ -1605,32 +1543,25 @@
     document.getElementById("muteBtn").onclick = () => arcadeAudio.toggleMute();
     document.getElementById("playerSeekSlider").oninput = (e) => arcadeAudio.seekPct(Number(e.target.value));
 
-    document.getElementById("musicSearchBtn").onclick = () => runMusicSearch(document.getElementById("musicSearchInput").value);
-    document.getElementById("musicSearchInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); runMusicSearch(e.target.value); }
+    const ytmInput = document.getElementById("ytmSearchInput");
+    document.getElementById("ytmSearchBtn").onclick = () => openYouTubeMusicQuery(ytmInput.value, true);
+    ytmInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); openYouTubeMusicQuery(ytmInput.value, true); }
     });
-    document.getElementById("openYtSearchBtn").onclick = () => {
-      const q = (document.getElementById("musicSearchInput").value || state.lastQuery || "lofi").trim();
-      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
-    };
-    document.getElementById("openYtmSearchBtn").onclick = () => {
-      const q = (document.getElementById("musicSearchInput").value || state.lastQuery || "lofi").trim();
-      window.open(`https://music.youtube.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
-    };
 
     document.getElementById("stageMusicBtn").onclick = () => arcadeAudio.togglePlay();
     document.getElementById("stageTrackBtn").onclick = () => arcadeAudio.nextTrack();
-    document.getElementById("stageSearchBtn").onclick = () => {
-      const drawer = document.getElementById("stageSearchDrawer");
+    document.getElementById("stageYtmBtn").onclick = () => {
+      const drawer = document.getElementById("stageYtmDrawer");
       drawer.classList.toggle("open");
-      document.getElementById("drawerSearchInput").value = document.getElementById("musicSearchInput").value;
+      document.getElementById("drawerYtmInput").value = ytmInput.value;
     };
-    document.getElementById("drawerSearchBtn").onclick = () => {
-      const v = document.getElementById("drawerSearchInput").value;
-      document.getElementById("musicSearchInput").value = v;
-      runMusicSearch(v);
+    document.getElementById("drawerYtmBtn").onclick = () => {
+      const v = document.getElementById("drawerYtmInput").value;
+      ytmInput.value = v;
+      openYouTubeMusicQuery(v, true);
     };
-    document.getElementById("drawerCloseBtn").onclick = () => document.getElementById("stageSearchDrawer").classList.remove("open");
+    document.getElementById("drawerCloseBtn").onclick = () => document.getElementById("stageYtmDrawer").classList.remove("open");
 
     document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean");
     document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic");
@@ -2119,11 +2050,11 @@
 
     loadLocalSave();
     document.getElementById("timeModeSelect").value = state.timeMode; document.getElementById("weatherModeSelect").value = state.weatherMode;
-    document.getElementById("musicSearchInput").value = state.lastQuery;
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100); pVolSlider.value = Math.round(state.musicVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`; document.getElementById("playerVolVal").textContent = `${musicSlider.value}%`;
     setBaitSkin(state.baitSkin || "classic");
     syncMapButtons(state.map);
+    renderYtmHistory();
     for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
     for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
     arcadeAudio.syncPlayerUI(); updateShopUI(); requestAnimationFrame(loop);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.16</title>
+  <title>Pesca Pixel - MSP · V.4.17</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -100,6 +100,7 @@
       box-shadow: none;
       width: 100vw;
       height: 100dvh;
+      max-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -125,15 +126,15 @@
       left: 50%;
       bottom: max(12px, env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      z-index: 31;
+      z-index: 2147483646;
       display: inline-flex;
       gap: 6px;
       padding: 6px 8px;
-      background: rgba(11, 19, 32, 0.9);
+      background: rgba(11, 19, 32, 0.92);
       border: 2px solid #38bdf8;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(6px);
-      opacity: 0.9;
+      opacity: 0.92;
       transition: opacity 0.2s ease;
     }
     .afk-map-bar:hover { opacity: 1; }
@@ -161,15 +162,15 @@
       position: fixed;
       left: max(12px, env(safe-area-inset-left));
       bottom: max(12px, env(safe-area-inset-bottom));
-      z-index: 32;
+      z-index: 2147483647;
       display: inline-flex;
       gap: 6px;
       padding: 6px 8px;
-      background: rgba(11, 19, 32, 0.9);
+      background: rgba(11, 19, 32, 0.92);
       border: 2px solid #7dd3fc;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(6px);
-      opacity: 0.9;
+      opacity: 0.92;
       transition: opacity 0.2s ease;
     }
     .stage-audio-bar:hover { opacity: 1; }
@@ -332,7 +333,7 @@
       left: max(12px, env(safe-area-inset-left));
       bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
       width: min(360px, calc(100vw - 24px));
-      z-index: 33;
+      z-index: 2147483647;
       background: rgba(11, 19, 32, 0.96);
       border: 2px solid #fde047;
       padding: 8px;
@@ -428,7 +429,7 @@
     /* Celular en HORIZONTAL (landscape): HUD aún más compacto */
     @media (max-width: 932px) and (orientation: landscape) {
       .hud-brand .title-tag, .ver-badge { display: none; }
-      .mode-btn { min-height: 24px; padding: 2px 6px; font-size: 10px; }
+      .mode-switch .mode-btn { min-height: 28px; padding: 3px 6px; font-size: 10px; }
       .stage { height: min(calc(100dvh - 154px), 76vw); }
       .shop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .touch-controls button { min-width: 78px; padding: 8px 12px; }
@@ -459,9 +460,37 @@
       font-size: 10px; color: #fde047; background: #0b1320;
       border: 1px solid rgba(253, 224, 71, 0.55); padding: 1px 6px; letter-spacing: 0.05em; font-weight: 700;
     }
-    .mode-switch { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-    .mode-btn { padding: 4px 8px; min-height: 28px; font-size: 11px; text-align: center; background: #0b1320; border: 1px solid #7dd3fc; }
-    .mode-btn.active { background: #0284c7; border-color: #fde047; color: #fef08a; font-weight: 700; }
+    /* Botones de modo y panel estrictamente del mismo tamaño */
+    .mode-switch {
+      display: flex;
+      gap: 4px;
+      flex: 1 1 360px;
+      align-items: stretch;
+    }
+    .mode-switch .mode-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 30px;
+      min-height: 30px;
+      padding: 0 8px;
+      font-size: 10px;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: #0b1320;
+      border: 1px solid #7dd3fc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mode-switch .mode-btn.active {
+      background: #0284c7;
+      border-color: #fde047;
+      color: #fef08a;
+      font-weight: 700;
+    }
     .hud strong { color: #fde047; }
     .hud .event-active { color: #4ade80; }
     .hud .timer-active { color: #fb923c; }
@@ -661,13 +690,13 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.16</span>
+          <span class="ver-badge">V.4.17</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
-          <button id="toggleSidebarBtn" class="mode-btn" type="button" title="Mostrar u ocultar panel lateral">☰ Panel</button>
+          <button id="toggleSidebarBtn" class="mode-btn" type="button" title="Mostrar u ocultar panel lateral">Panel</button>
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
           <button id="modeAfkBtn" class="mode-btn" type="button">AFK</button>
-          <button id="modeTrialBtn" type="button">Contrarreloj (45 min)</button>
+          <button id="modeTrialBtn" class="mode-btn">Contrarreloj</button>
         </div>
         <div id="coinsWrap">MONEDAS: <strong id="coins">0</strong></div>
         <div id="bestWrap">RÉCORD: <strong id="bestTrial">0</strong></div>
@@ -731,12 +760,11 @@
           <button id="resetRunBtn" type="button" style="text-align:center;border-color:#fda4af;color:#fecdd3;">Reiniciar mejoras de sesión</button>
         </div>
         <div id="toast" class="toast"></div>
-      </div>
-
-      <div class="afk-map-bar" role="group" aria-label="Mapa en AFK y pantalla completa">
-        <button id="afkMapOceanBtn" class="active-map" type="button">Mar Abierto</button>
-        <button id="afkMapArcticBtn" type="button">Antártico</button>
-        <button id="afkMapReefBtn" type="button">Arrecife</button>
+        <div class="afk-map-bar" role="group" aria-label="Mapa en AFK y pantalla completa">
+          <button id="afkMapOceanBtn" class="active-map" type="button">Mar Abierto</button>
+          <button id="afkMapArcticBtn" type="button">Antártico</button>
+          <button id="afkMapReefBtn" type="button">Arrecife</button>
+        </div>
       </div>
 
       <div class="toolbar-row">
@@ -782,15 +810,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.16";
+    const GAME_VERSION = "V.4.17";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v416";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v417";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -1439,7 +1467,7 @@
       document.body.classList.toggle("sidebar-hidden", state.sidebarHidden);
       const btn = document.getElementById("toggleSidebarBtn");
       if (btn) {
-        btn.textContent = state.sidebarHidden ? "☰ Mostrar panel" : "☰ Ocultar panel";
+        btn.textContent = "Panel";
         btn.classList.toggle("active", !state.sidebarHidden);
       }
     }
@@ -1750,6 +1778,10 @@
         else await document.exitFullscreen();
       } catch (_) { showToast("Usa el modo AFK o F11 del navegador"); }
     };
+    document.addEventListener("fullscreenchange", () => {
+      syncMapButtons(state.map);
+      arcadeAudio.syncPlayerUI(true);
+    });
 
     domCache.pauseBtn.onclick = togglePause;
     document.getElementById("skinClassic").onclick = () => setBaitSkin("classic"); document.getElementById("skinCyan").onclick = () => setBaitSkin("cyan"); document.getElementById("skinRuby").onclick = () => setBaitSkin("ruby"); document.getElementById("skinGold").onclick = () => setBaitSkin("gold");

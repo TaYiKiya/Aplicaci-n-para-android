@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.13</title>
+  <title>Pesca Pixel - MSP · V.4.14</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -180,7 +180,7 @@
       color: #fef08a;
     }
 
-    /* Reproductor interno tipo barra (Juego Chiptune + Cuenta personal) */
+    /* Reproductor interno tipo barra (Juego Chiptune + Buscador directo) */
     .player-bar {
       display: flex;
       flex-direction: column;
@@ -231,7 +231,8 @@
       accent-color: #fde047;
       cursor: pointer;
     }
-    .account-box {
+
+    .search-box {
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -239,38 +240,96 @@
       border: 1px solid #fde047;
       padding: 7px 8px;
     }
-    .stream-embed-box {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      border-top: 1px solid rgba(125, 211, 252, 0.35);
-      padding-top: 6px;
-    }
-    .stream-embed-box.open { display: flex; }
-    .stream-embed-box iframe {
-      width: 100%;
-      height: 84px;
-      border: 0;
-      background: #040811;
-    }
-    .stream-controls {
+    .search-controls {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
-    .stream-controls select,
-    .stream-controls input {
+    .search-controls input {
+      flex: 1 1 140px;
+      min-width: 0;
       background: #070d17;
       color: #f8fafc;
       border: 1px solid #7dd3fc;
       padding: 6px 8px;
       font-size: 11px;
-      min-width: 0;
     }
-    .stream-controls input { flex: 1 1 140px; }
+    .search-controls button {
+      min-height: 32px;
+      padding: 5px 8px;
+      font-size: 11px;
+      text-align: center;
+    }
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #070d17;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 4px 6px;
+      font-size: 10px;
+    }
+    .search-row.playing {
+      border-color: #4ade80;
+      background: #0c2229;
+    }
+    .search-row img {
+      width: 28px;
+      height: 28px;
+      object-fit: cover;
+      border: 1px solid #38bdf8;
+      flex-shrink: 0;
+    }
+    .search-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .search-title {
+      color: #f8fafc;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .search-artist {
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .search-play-btn {
+      min-height: 26px;
+      padding: 2px 7px;
+      font-size: 10px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .external-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .external-links button {
+      min-height: 28px;
+      padding: 4px 6px;
+      font-size: 10px;
+      text-align: center;
+      background: #112036;
+      border: 1px solid #7dd3fc;
+    }
 
-    /* Overlay interno de streaming dentro del stage en AFK / pantalla completa */
-    .stage-stream-drawer {
+    /* Overlay interno de búsqueda dentro del stage en AFK / pantalla completa */
+    .stage-search-drawer {
       display: none;
       position: fixed;
       left: 14px;
@@ -282,8 +341,7 @@
       padding: 8px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
     }
-    .stage-stream-drawer.open { display: flex; flex-direction: column; gap: 6px; }
-    .stage-stream-drawer iframe { width: 100%; height: 84px; border: 0; background: #040811; }
+    .stage-search-drawer.open { display: flex; flex-direction: column; gap: 6px; }
 
     @media (max-width: 960px) {
       body.afk-mode .stage-audio-bar,
@@ -291,7 +349,7 @@
       .stage:-webkit-full-screen .stage-audio-bar {
         bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
       }
-      .stage-stream-drawer {
+      .stage-search-drawer {
         bottom: calc(max(12px, env(safe-area-inset-bottom)) + 96px);
       }
     }
@@ -500,7 +558,7 @@
 
       <section class="panel side-default-panel">
         <div class="panel-head">
-          <strong>AUDIO DEL JUEGO</strong>
+          <strong>AUDIO Y MÚSICA</strong>
           <span id="trackLabelBadge" class="meta">Cardumen</span>
         </div>
         <div class="player-bar">
@@ -522,38 +580,21 @@
           </div>
         </div>
 
-        <div class="account-box">
+        <div class="search-box">
           <div class="panel-head">
-            <strong>CUENTA DE MÚSICA</strong>
-            <span id="accountBadge" class="meta">Sin token</span>
+            <strong>BUSCAR MÚSICA</strong>
+            <span id="searchStatusBadge" class="meta">Sin token</span>
           </div>
-          <div class="stream-controls">
-            <select id="streamProviderSelect" aria-label="Servicio de cuenta">
-              <option value="spotify">Spotify (Cuenta)</option>
-              <option value="ytmusic">YouTube Music (Cuenta)</option>
-            </select>
-            <button id="connectAccountBtn" type="button">Conectar cuenta</button>
+          <div class="search-controls">
+            <input id="musicSearchInput" type="search" placeholder="Canción, artista o estilo..." />
+            <button id="musicSearchBtn" type="button">Buscar</button>
           </div>
-          <div class="stream-controls">
-            <input id="spotifyTokenInput" type="password" placeholder="Token Spotify Web API (opcional)" />
-            <button id="saveTokenBtn" type="button">Guardar</button>
+          <div id="musicSearchResults" class="search-results"></div>
+          <div class="external-links">
+            <button id="openYtSearchBtn" type="button">Abrir en YouTube</button>
+            <button id="openYtmSearchBtn" type="button">Abrir en YT Music</button>
           </div>
-          <div class="stream-controls">
-            <input id="streamUrlInput" type="url" placeholder="Tu enlace de track/playlist/álbum (sin muestras)" />
-            <button id="streamLoadBtn" type="button">Cargar</button>
-          </div>
-          <div class="player-transport">
-            <button id="apiPrevBtn" type="button">⏮ API</button>
-            <button id="apiPlayBtn" type="button">⏯ API</button>
-            <button id="apiNextBtn" type="button">⏭ API</button>
-            <button id="streamClearBtn" type="button">Limpiar</button>
-          </div>
-          <div id="streamEmbedBox" class="stream-embed-box">
-            <iframe id="streamIframe" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-          </div>
-          <div class="meta" id="streamStatusText">
-            Conecta tu cuenta en pestaña limpia o pega tu enlace. <b>API</b> controla tu dispositivo activo de Spotify si guardas un token.
-          </div>
+          <audio id="previewAudio" preload="none"></audio>
         </div>
       </section>
 
@@ -591,7 +632,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.13</span>
+          <span class="ver-badge">V.4.14</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
@@ -618,16 +659,15 @@
         <div class="stage-audio-bar" role="group" aria-label="Música en AFK y pantalla completa">
           <button id="stageMusicBtn" type="button">⏯ Play</button>
           <button id="stageTrackBtn" type="button">⏭ Pista</button>
-          <button id="stageStreamBtn" type="button">🎛 Enlace</button>
+          <button id="stageSearchBtn" type="button">🔎 Buscar</button>
         </div>
-        <div id="stageStreamDrawer" class="stage-stream-drawer" role="dialog" aria-label="Reproductor interno">
-          <div class="player-transport">
-            <button id="drawerPrevBtn" type="button">⏮</button>
-            <button id="drawerPlayBtn" type="button">⏯</button>
-            <button id="drawerNextBtn" type="button">⏭</button>
+        <div id="stageSearchDrawer" class="stage-search-drawer" role="dialog" aria-label="Buscador de música">
+          <div class="search-controls">
+            <input id="drawerSearchInput" type="search" placeholder="Buscar canción..." />
+            <button id="drawerSearchBtn" type="button">Buscar</button>
             <button id="drawerCloseBtn" type="button">✕</button>
           </div>
-          <iframe id="stageStreamIframe" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          <div id="drawerSearchResults" class="search-results"></div>
         </div>
         <div id="pauseOverlay" class="pause-overlay"><div id="pauseBox" class="pause-box">PAUSA</div></div>
         <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Ajustes">
@@ -707,15 +747,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.13";
+    const GAME_VERSION = "V.4.14";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v413";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v414";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -832,7 +872,7 @@
       trialCaught: 0,
       bestTrialScore: 0,
       map: "ocean", baitSkin: "classic", timeMode: "cycle", weatherMode: "auto",
-      streamProvider: "spotify", spotifyToken: "", streamUrl: "", muted: false,
+      lastQuery: "", muted: false,
       musicVol: 0.65, ambVol: 0.70,
       coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
@@ -924,6 +964,10 @@
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }
 
+    const previewAudio = document.getElementById("previewAudio");
+    let searchTracks = [];
+    let currentSearchIdx = -1;
+
     const arcadeAudio = {
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0, ambGain: null, ambFilter: null, ambLfoGain: null,
       tracks: [
@@ -934,6 +978,7 @@
         { name: "Oleaje", tempoMs: 170, wave: "triangle", repeatCycles: 8, notes: [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23, 440, 587.33, 440, 349.23, 329.63, 392, 493.88, 392] }
       ],
       effectiveVol() { return state.muted ? 0 : state.musicVol; },
+      isPreviewActive() { return currentSearchIdx >= 0 && !previewAudio.paused; },
       ensure() {
         try {
           if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
@@ -961,39 +1006,46 @@
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
         const ambEff = state.muted ? 0 : state.ambVol;
-        const active = this.enabled && !state.pausedByTab && !state.manualPause;
+        const active = (this.enabled || this.isPreviewActive()) && !state.pausedByTab && !state.manualPause;
         this.ambGain.gain.setTargetAtTime((active ? (0.016 + intensity * 0.026) : 0) * ambEff, this.ctx.currentTime, 0.45);
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * ambEff : 0, this.ctx.currentTime, 0.45);
         this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.45);
       },
       syncPlayerUI() {
-        const track = this.tracks[this.trackIdx];
-        const badge = document.getElementById("trackLabelBadge");
-        if (badge) badge.textContent = track.name;
-        const playTxt = this.enabled ? "⏸ Pausa" : "⏯ Play";
-        const playBtn = document.getElementById("playPauseBtn");
-        if (playBtn) { playBtn.textContent = playTxt; playBtn.classList.toggle("active-play", this.enabled); }
-        const stageMusicBtn = document.getElementById("stageMusicBtn");
-        if (stageMusicBtn) { stageMusicBtn.textContent = this.enabled ? "⏸ Pausa" : "⏯ Play"; stageMusicBtn.classList.toggle("music-on", this.enabled); }
-        const stageTrackBtn = document.getElementById("stageTrackBtn");
-        if (stageTrackBtn) stageTrackBtn.textContent = `⏭ ${track.name}`;
-        const drawerPlayBtn = document.getElementById("drawerPlayBtn");
-        if (drawerPlayBtn) drawerPlayBtn.textContent = this.enabled ? "⏸" : "⏯";
-        const muteBtn = document.getElementById("muteBtn");
-        if (muteBtn) muteBtn.textContent = state.muted ? "🔇" : "🔊";
+        const previewPlaying = this.isPreviewActive();
+        const activeTrack = previewPlaying ? searchTracks[currentSearchIdx] : null;
+        const chipTrack = this.tracks[this.trackIdx];
 
-        const totalSteps = track.notes.length * track.repeatCycles;
-        const curStep = this.step % Math.max(1, totalSteps);
-        const curSec = (curStep * track.tempoMs) / 1000;
-        const totSec = (totalSteps * track.tempoMs) / 1000;
+        const badge = document.getElementById("trackLabelBadge");
+        if (badge) badge.textContent = activeTrack ? activeTrack.trackName : chipTrack.name;
+
+        const isAnyPlaying = this.enabled || previewPlaying;
+        const playTxt = isAnyPlaying ? "⏸ Pausa" : "⏯ Play";
+        const playBtn = document.getElementById("playPauseBtn");
+        if (playBtn) { playBtn.textContent = playTxt; playBtn.classList.toggle("active-play", isAnyPlaying); }
+        const stageMusicBtn = document.getElementById("stageMusicBtn");
+        if (stageMusicBtn) { stageMusicBtn.textContent = isAnyPlaying ? "⏸ Pausa" : "⏯ Play"; stageMusicBtn.classList.toggle("music-on", isAnyPlaying); }
+        const stageTrackBtn = document.getElementById("stageTrackBtn");
+        if (stageTrackBtn) stageTrackBtn.textContent = `⏭ ${chipTrack.name}`;
+
         const seek = document.getElementById("playerSeekSlider");
-        if (seek && document.activeElement !== seek) seek.value = String(Math.round((curStep / Math.max(1, totalSteps)) * 100));
         const curEl = document.getElementById("playerTimeCur");
         const totEl = document.getElementById("playerTimeTot");
-        if (curEl) curEl.textContent = fmtSec(curSec);
-        if (totEl) totEl.textContent = fmtSec(totSec);
+        if (previewPlaying && Number.isFinite(previewAudio.duration) && previewAudio.duration > 0) {
+          if (seek && document.activeElement !== seek) seek.value = String(Math.round((previewAudio.currentTime / previewAudio.duration) * 100));
+          if (curEl) curEl.textContent = fmtSec(previewAudio.currentTime);
+          if (totEl) totEl.textContent = fmtSec(previewAudio.duration);
+        } else {
+          const totalSteps = chipTrack.notes.length * chipTrack.repeatCycles;
+          const curStep = this.step % Math.max(1, totalSteps);
+          if (seek && document.activeElement !== seek) seek.value = String(Math.round((curStep / Math.max(1, totalSteps)) * 100));
+          if (curEl) curEl.textContent = fmtSec((curStep * chipTrack.tempoMs) / 1000);
+          if (totEl) totEl.textContent = fmtSec((totalSteps * chipTrack.tempoMs) / 1000);
+        }
 
-        const pct = Math.round((state.muted ? 0 : state.musicVol) * 100);
+        const eff = this.effectiveVol();
+        previewAudio.volume = eff;
+        const pct = Math.round(eff * 100);
         const pVol = document.getElementById("playerVolSlider");
         const pVal = document.getElementById("playerVolVal");
         if (pVol && document.activeElement !== pVol) pVol.value = String(Math.round(state.musicVol * 100));
@@ -1001,12 +1053,24 @@
       },
       togglePlay() {
         this.ensure();
+        if (currentSearchIdx >= 0 && previewAudio.src) {
+          if (!previewAudio.paused) { previewAudio.pause(); this.syncPlayerUI(); return; }
+          this.stopLoop();
+          this.enabled = false;
+          previewAudio.play().catch(() => {});
+          this.syncPlayerUI();
+          return;
+        }
         this.enabled = !this.enabled;
         if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
         else { this.stopLoop(); this.updateAmbient(0, state.map); }
         this.syncPlayerUI();
       },
       prevTrack() {
+        if (searchTracks.length > 0 && currentSearchIdx >= 0) {
+          playSearchTrack((currentSearchIdx - 1 + searchTracks.length) % searchTracks.length);
+          return;
+        }
         const len = this.tracks.length;
         this.trackIdx = (this.trackIdx - 1 + len) % len;
         this.step = 0;
@@ -1015,6 +1079,10 @@
         showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
       nextTrack() {
+        if (searchTracks.length > 0 && currentSearchIdx >= 0) {
+          playSearchTrack((currentSearchIdx + 1) % searchTracks.length);
+          return;
+        }
         this.trackIdx = (this.trackIdx + 1) % this.tracks.length;
         this.step = 0;
         if (this.enabled) this.startLoop();
@@ -1022,9 +1090,15 @@
         showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
       seekPct(pct) {
+        const clamped = Math.max(0, Math.min(100, pct));
+        if (currentSearchIdx >= 0 && Number.isFinite(previewAudio.duration) && previewAudio.duration > 0) {
+          previewAudio.currentTime = (clamped / 100) * previewAudio.duration;
+          this.syncPlayerUI();
+          return;
+        }
         const track = this.tracks[this.trackIdx];
         const totalSteps = track.notes.length * track.repeatCycles;
-        this.step = Math.floor((Math.max(0, Math.min(100, pct)) / 100) * totalSteps);
+        this.step = Math.floor((clamped / 100) * totalSteps);
         this.syncPlayerUI();
       },
       toggleMute() {
@@ -1060,60 +1134,86 @@
       }
     };
 
-    function syncAccountBadge() {
-      const badge = document.getElementById("accountBadge");
-      if (!badge) return;
-      if (state.spotifyToken) { badge.textContent = "Spotify API"; badge.style.color = "#4ade80"; }
-      else { badge.textContent = state.streamProvider === "ytmusic" ? "YT Music" : "Sin token"; badge.style.color = "#bae6fd"; }
+    function renderSearchResults() {
+      const html = searchTracks.map((t, idx) => {
+        const isPlay = idx === currentSearchIdx && !previewAudio.paused;
+        return `<div class="search-row ${isPlay ? "playing" : ""}">
+          ${t.artwork ? `<img src="${t.artwork}" alt="" />` : ""}
+          <div class="search-meta">
+            <span class="search-title">${t.trackName}</span>
+            <span class="search-artist">${t.artistName}</span>
+          </div>
+          <button class="search-play-btn" type="button" data-idx="${idx}">${isPlay ? "⏸" : "▶"}</button>
+        </div>`;
+      }).join("");
+      const mainBox = document.getElementById("musicSearchResults");
+      const drawerBox = document.getElementById("drawerSearchResults");
+      if (mainBox) mainBox.innerHTML = html;
+      if (drawerBox) drawerBox.innerHTML = html;
+      document.querySelectorAll(".search-play-btn[data-idx]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          if (idx === currentSearchIdx && !previewAudio.paused) {
+            previewAudio.pause();
+            arcadeAudio.syncPlayerUI();
+            renderSearchResults();
+          } else {
+            playSearchTrack(idx);
+          }
+        };
+      });
     }
 
-    async function spotifyApiCommand(endpoint, method = "POST") {
-      if (!state.spotifyToken) { showToast("Guarda un Token de Spotify Web API para usar API"); return; }
-      try {
-        const res = await fetch(`https://api.spotify.com/v1/me/player/${endpoint}`, {
-          method,
-          headers: { Authorization: `Bearer ${state.spotifyToken}` }
-        });
-        document.getElementById("streamStatusText").textContent = (res.status === 204 || res.ok)
-          ? `Spotify API: ${endpoint} enviado.`
-          : `Spotify API respondió ${res.status} (revisa token / sesión Premium).`;
-      } catch (_) {
-        document.getElementById("streamStatusText").textContent = "Error de red al contactar Spotify API.";
-      }
+    function playSearchTrack(idx) {
+      const item = searchTracks[idx];
+      if (!item || !item.previewUrl) return;
+      currentSearchIdx = idx;
+      arcadeAudio.stopLoop();
+      arcadeAudio.enabled = false;
+      previewAudio.src = item.previewUrl;
+      previewAudio.volume = arcadeAudio.effectiveVol();
+      previewAudio.play().catch(() => {});
+      arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
+      arcadeAudio.syncPlayerUI();
+      renderSearchResults();
+      showToast(`Reproduciendo: ${item.trackName}`);
     }
 
-    function buildUserEmbedUrl(rawUrl) {
-      const val = (rawUrl || "").trim();
-      const sp = val.match(/open\.spotify\.com\/(track|playlist|album|episode)\/([a-zA-Z0-9]+)/);
-      if (sp) return `https://open.spotify.com/embed/${sp[1]}/${sp[2]}`;
-      const ytList = val.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-      if (ytList) return `https://www.youtube.com/embed/videoseries?list=${ytList[1]}`;
-      const ytVid = val.match(/(?:v=|youtu\.be\/|music\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]+)/);
-      if (ytVid) return `https://www.youtube.com/embed/${ytVid[1]}`;
-      return "";
-    }
-
-    function loadStreamIntoGame() {
-      const raw = document.getElementById("streamUrlInput").value.trim() || state.streamUrl;
-      state.streamUrl = raw;
+    async function runMusicSearch(query) {
+      const q = (query || "").trim();
+      if (!q) { showToast("Escribe una canción o artista"); return; }
+      state.lastQuery = q;
       saveLocalSave();
-      const box = document.getElementById("streamEmbedBox");
-      const iframe = document.getElementById("streamIframe");
-      const stageIframe = document.getElementById("stageStreamIframe");
-      const status = document.getElementById("streamStatusText");
-      const embedUrl = buildUserEmbedUrl(raw);
-      if (!embedUrl) {
-        box.classList.remove("open");
-        iframe.src = "";
-        stageIframe.src = "";
-        status.textContent = "Sin enlace cargado (no se usan muestras por defecto).";
-        return;
+      const badge = document.getElementById("searchStatusBadge");
+      if (badge) badge.textContent = "Buscando...";
+      try {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=6`;
+        const res = await fetch(url);
+        const data = await res.json();
+        searchTracks = (data.results || [])
+          .filter(r => r.previewUrl)
+          .map(r => ({
+            trackName: r.trackName || "Canción",
+            artistName: r.artistName || "Artista",
+            artwork: r.artworkUrl60 || "",
+            previewUrl: r.previewUrl
+          }));
+        currentSearchIdx = -1;
+        if (badge) badge.textContent = searchTracks.length ? `${searchTracks.length} temas` : "Sin audio";
+        renderSearchResults();
+        if (!searchTracks.length) showToast("No se encontraron previews");
+      } catch (_) {
+        if (badge) badge.textContent = "Error red";
+        showToast("No se pudo buscar ahora");
       }
-      box.classList.add("open");
-      iframe.src = embedUrl;
-      stageIframe.src = embedUrl;
-      status.textContent = "Enlace personal cargado (los controles internos del iframe dependen del navegador).";
     }
+
+    previewAudio.addEventListener("ended", () => {
+      if (searchTracks.length > 0 && currentSearchIdx + 1 < searchTracks.length) playSearchTrack(currentSearchIdx + 1);
+      else { arcadeAudio.syncPlayerUI(); renderSearchResults(); }
+    });
+    previewAudio.addEventListener("pause", () => { arcadeAudio.syncPlayerUI(); renderSearchResults(); });
+    previewAudio.addEventListener("play", () => { arcadeAudio.syncPlayerUI(); renderSearchResults(); });
 
     function formatClock(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
@@ -1158,9 +1258,7 @@
           if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
           if (typeof d.timeMode === "string" && ["cycle", "day", "sunset", "night"].includes(d.timeMode)) state.timeMode = d.timeMode;
           if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
-          if (typeof d.streamProvider === "string" && ["spotify", "ytmusic"].includes(d.streamProvider)) state.streamProvider = d.streamProvider;
-          if (typeof d.spotifyToken === "string") state.spotifyToken = d.spotifyToken;
-          if (typeof d.streamUrl === "string") state.streamUrl = d.streamUrl;
+          if (typeof d.lastQuery === "string") state.lastQuery = d.lastQuery;
           if (typeof d.muted === "boolean") state.muted = d.muted;
           if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
           if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
@@ -1184,7 +1282,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
           map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
-          streamProvider: state.streamProvider, spotifyToken: state.spotifyToken, streamUrl: state.streamUrl, muted: state.muted,
+          lastQuery: state.lastQuery, muted: state.muted,
           musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
         }));
       } catch (_) {}
@@ -1289,6 +1387,7 @@
     function togglePause() {
       if (state.gameMode === "afk") { showToast("En modo AFK el fondo sigue corriendo"); return; }
       state.manualPause = !state.manualPause;
+      if (state.manualPause && !previewAudio.paused) previewAudio.pause();
       document.getElementById("pauseBox").textContent = "PAUSA";
       document.getElementById("pauseOverlay").classList.toggle("show", state.manualPause);
       document.getElementById("pauseBtn").classList.toggle("active", state.manualPause);
@@ -1506,34 +1605,32 @@
     document.getElementById("muteBtn").onclick = () => arcadeAudio.toggleMute();
     document.getElementById("playerSeekSlider").oninput = (e) => arcadeAudio.seekPct(Number(e.target.value));
 
+    document.getElementById("musicSearchBtn").onclick = () => runMusicSearch(document.getElementById("musicSearchInput").value);
+    document.getElementById("musicSearchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); runMusicSearch(e.target.value); }
+    });
+    document.getElementById("openYtSearchBtn").onclick = () => {
+      const q = (document.getElementById("musicSearchInput").value || state.lastQuery || "lofi").trim();
+      window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
+    };
+    document.getElementById("openYtmSearchBtn").onclick = () => {
+      const q = (document.getElementById("musicSearchInput").value || state.lastQuery || "lofi").trim();
+      window.open(`https://music.youtube.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
+    };
+
     document.getElementById("stageMusicBtn").onclick = () => arcadeAudio.togglePlay();
     document.getElementById("stageTrackBtn").onclick = () => arcadeAudio.nextTrack();
-    document.getElementById("stageStreamBtn").onclick = () => {
-      loadStreamIntoGame();
-      document.getElementById("stageStreamDrawer").classList.toggle("open");
+    document.getElementById("stageSearchBtn").onclick = () => {
+      const drawer = document.getElementById("stageSearchDrawer");
+      drawer.classList.toggle("open");
+      document.getElementById("drawerSearchInput").value = document.getElementById("musicSearchInput").value;
     };
-    document.getElementById("drawerPrevBtn").onclick = () => arcadeAudio.prevTrack();
-    document.getElementById("drawerPlayBtn").onclick = () => arcadeAudio.togglePlay();
-    document.getElementById("drawerNextBtn").onclick = () => arcadeAudio.nextTrack();
-    document.getElementById("drawerCloseBtn").onclick = () => document.getElementById("stageStreamDrawer").classList.remove("open");
-
-    document.getElementById("streamProviderSelect").onchange = (e) => { state.streamProvider = e.target.value; saveLocalSave(); syncAccountBadge(); };
-    document.getElementById("connectAccountBtn").onclick = () => {
-      window.open(state.streamProvider === "spotify" ? "https://open.spotify.com/" : "https://music.youtube.com/", "_blank", "noopener,noreferrer");
-      showToast(`Abriendo ${state.streamProvider === "spotify" ? "Spotify" : "YouTube Music"}`);
+    document.getElementById("drawerSearchBtn").onclick = () => {
+      const v = document.getElementById("drawerSearchInput").value;
+      document.getElementById("musicSearchInput").value = v;
+      runMusicSearch(v);
     };
-    document.getElementById("saveTokenBtn").onclick = () => { state.spotifyToken = document.getElementById("spotifyTokenInput").value.trim(); saveLocalSave(); syncAccountBadge(); showToast("Token guardado"); };
-    document.getElementById("streamLoadBtn").onclick = () => loadStreamIntoGame();
-    document.getElementById("apiPrevBtn").onclick = () => spotifyApiCommand("previous", "POST");
-    document.getElementById("apiPlayBtn").onclick = () => spotifyApiCommand("play", "PUT");
-    document.getElementById("apiNextBtn").onclick = () => spotifyApiCommand("next", "POST");
-    document.getElementById("streamClearBtn").onclick = () => {
-      state.streamUrl = ""; document.getElementById("streamUrlInput").value = "";
-      document.getElementById("streamEmbedBox").classList.remove("open");
-      document.getElementById("streamIframe").src = ""; document.getElementById("stageStreamIframe").src = "";
-      document.getElementById("streamStatusText").textContent = "Enlace limpiado.";
-      saveLocalSave();
-    };
+    document.getElementById("drawerCloseBtn").onclick = () => document.getElementById("stageSearchDrawer").classList.remove("open");
 
     document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean");
     document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic");
@@ -1541,7 +1638,11 @@
 
     window.addEventListener("resize", syncAfkCanvasSize);
     document.addEventListener("visibilitychange", () => { state.pausedByTab = document.hidden; lastTime = performance.now(); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); });
-    window.addEventListener("keydown", (e) => { const k = e.key.toLowerCase(); state.keys[k] = true; if (k === "p") { togglePause(); return; } if (e.code === "Space" || e.key === "ArrowDown" || k === "s") startCast(); });
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      const k = e.key.toLowerCase(); state.keys[k] = true; if (k === "p") { togglePause(); return; } if (e.code === "Space" || e.key === "ArrowDown" || k === "s") startCast();
+    });
     window.addEventListener("keyup", (e) => { state.keys[e.key.toLowerCase()] = false; });
 
     function bindHold(id, key) {
@@ -2018,15 +2119,11 @@
 
     loadLocalSave();
     document.getElementById("timeModeSelect").value = state.timeMode; document.getElementById("weatherModeSelect").value = state.weatherMode;
-    document.getElementById("streamProviderSelect").value = state.streamProvider;
-    document.getElementById("spotifyTokenInput").value = state.spotifyToken;
-    document.getElementById("streamUrlInput").value = state.streamUrl;
+    document.getElementById("musicSearchInput").value = state.lastQuery;
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100); pVolSlider.value = Math.round(state.musicVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`; document.getElementById("playerVolVal").textContent = `${musicSlider.value}%`;
     setBaitSkin(state.baitSkin || "classic");
     syncMapButtons(state.map);
-    syncAccountBadge();
-    if (state.streamUrl) loadStreamIntoGame();
     for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
     for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
     arcadeAudio.syncPlayerUI(); updateShopUI(); requestAnimationFrame(loop);

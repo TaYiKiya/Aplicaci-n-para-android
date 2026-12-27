@@ -334,29 +334,47 @@
     }
     .stage-ytm-drawer.open { display: flex; }
 
-    /* Tablet */
-    @media (max-width: 1024px) {
+    /* Tablet y pantallas intermedias: priorizar mapa completo sin recortes */
+    @media (max-width: 1120px) {
       .app-layout { grid-template-columns: 1fr; }
-      .main-col { order: -1; }
+      .main-col { order: -1; width: 100%; }
       .side-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .side-tab-bar { grid-column: 1 / -1; }
       .side-boats-panel { grid-column: 1 / -1; }
     }
 
-    /* Celular en HORIZONTAL (landscape): HUD compacto y sin scroll forzado */
-    @media (max-width: 932px) and (orientation: landscape) {
+    /* Tablet / portátil en HORIZONTAL (landscape): mapa completo visible sin zoom manual */
+    @media (max-width: 1180px) and (orientation: landscape) {
       body {
-        padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 58px) max(6px, env(safe-area-inset-left));
+        padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 56px) max(6px, env(safe-area-inset-left));
       }
       .app-layout { gap: 6px; }
-      .main-col { gap: 4px; }
-      .hud { padding: 4px 8px; font-size: 10px; gap: 4px 8px; border-width: 2px; }
-      .hud-brand .title-tag, .ver-badge { display: none; }
-      .mode-btn { min-height: 24px; padding: 2px 6px; font-size: 10px; }
-      .stage { border-width: 2px; box-shadow: none; }
-      canvas { max-height: calc(100dvh - 108px); width: auto; max-width: 100%; margin: 0 auto; }
-      .toolbar-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+      .main-col { gap: 5px; align-items: center; }
+      .hud { width: 100%; padding: 4px 8px; font-size: 10px; gap: 4px 8px; border-width: 2px; }
+      .stage {
+        width: auto;
+        max-width: 100%;
+        height: min(calc(100dvh - 156px), 74vw);
+        aspect-ratio: 320 / 256;
+        border-width: 2px;
+        box-shadow: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+      .toolbar-row { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
       .toolbar-row button { min-height: 32px; padding: 4px 6px; font-size: 10px; }
+      .shop { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .shop button { min-height: 34px; padding: 5px 6px; font-size: 10px; }
+      .prestige-panel { width: 100%; }
       .touch-controls { padding: 4px; gap: 6px; }
       .touch-controls button { min-height: 44px; padding: 8px 6px; font-size: 12px; }
       body.afk-mode .stage-audio-bar,
@@ -364,6 +382,14 @@
       .stage:-webkit-full-screen .stage-audio-bar {
         bottom: calc(max(10px, env(safe-area-inset-bottom)) + 44px);
       }
+    }
+
+    /* Celular en HORIZONTAL (landscape): HUD aún más compacto */
+    @media (max-width: 932px) and (orientation: landscape) {
+      .hud-brand .title-tag, .ver-badge { display: none; }
+      .mode-btn { min-height: 24px; padding: 2px 6px; font-size: 10px; }
+      .stage { height: min(calc(100dvh - 144px), 76vw); }
+      .shop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     /* Celular en VERTICAL (portrait): amigable y con controles grandes */
@@ -590,7 +616,7 @@
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="modeNormalBtn" class="mode-btn active" type="button">Normal</button>
           <button id="modeAfkBtn" class="mode-btn" type="button">AFK</button>
-          <button id="modeTrialBtn" type="button">45m</button>
+          <button id="modeTrialBtn" type="button">Contrarreloj (45 min)</button>
         </div>
         <div id="coinsWrap">MONEDAS: <strong id="coins">0</strong></div>
         <div id="bestWrap">RÉCORD: <strong id="bestTrial">0</strong></div>
@@ -1368,7 +1394,7 @@
         state.trialScore = 0;
         state.trialCaught = 0;
         state.streak = 1;
-        showToast("Contra reloj 45:00 iniciado. ¡A competir!");
+        showToast("Contrarreloj (45 min) iniciado. ¡A competir!");
       } else if (mode === "afk") {
         showToast("Modo AFK: elige tu mapa abajo y pesca real");
       } else {
@@ -1763,7 +1789,7 @@
           state.hook.state = "idle";
           state.hook.caughtList = [];
           syncBestScore();
-          domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score 45m: ${state.trialScore} · Peces: ${state.trialCaught}`;
+          domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score Contrarreloj (45 min): ${state.trialScore} · Peces: ${state.trialCaught}`;
           domCache.pauseOverlay.classList.add("show");
           showToast("¡45 minutos completados!");
           updateShopUI();

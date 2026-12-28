@@ -70,13 +70,8 @@
     .side-boats-grid { display: flex; flex-direction: column; gap: 6px; }
     .side-boats-grid button { width: 100%; }
 
-    /* Las mejoras del barco solo se muestran dentro de su pestaña (nunca en Normal/Contrarreloj fuera de ella ni en AFK) */
-    .shop { display: none; }
-    body.boats-tab-active:not(.afk-mode) .shop {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 8px;
-    }
+    /* Las mejoras del barco solo se muestran en el panel lateral; .shop queda oculto como origen de datos */
+    .shop { display: none !important; }
 
     /* Modo AFK / Fondo de pantalla */
     body.afk-mode .app-layout {
@@ -388,7 +383,6 @@
       }
       .toolbar-row { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
       .toolbar-row button { min-height: 32px; padding: 4px 6px; font-size: 10px; }
-      body.boats-tab-active:not(.afk-mode) .shop { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
       .shop button { min-height: 34px; padding: 5px 6px; font-size: 10px; }
       .prestige-panel { width: 100%; }
 
@@ -438,7 +432,6 @@
       .hud-brand .title-tag, .ver-badge { display: none; }
       .mode-switch .mode-btn { min-height: 28px; padding: 3px 6px; font-size: 10px; }
       .stage { height: min(calc(100dvh - 154px), 76vw); }
-      body.boats-tab-active:not(.afk-mode) .shop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .touch-controls button { min-width: 78px; padding: 8px 12px; }
     }
 
@@ -449,7 +442,6 @@
       }
       .side-col { grid-template-columns: 1fr; }
       .hud { font-size: 10px; padding: 6px 8px; gap: 4px 7px; border-width: 2px; }
-      body.boats-tab-active:not(.afk-mode) .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .prestige-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .touch-controls button { min-height: 56px; font-size: 14px; padding: 14px 8px; }
       body.afk-mode .stage-controls { top: 82px; }

@@ -399,9 +399,6 @@
     .settings-popover label { font-size: 11px; color: #bae6fd; display: flex; flex-direction: column; gap: 4px; }
     .settings-popover select { background: #0b1320; color: #f8fafc; border: 2px solid #7dd3fc; padding: 6px 8px; font-family: inherit; font-size: 12px; }
     .settings-popover input[type="range"] { width: 100%; accent-color: #fde047; cursor: pointer; }
-    .settings-note { font-size: 10px; color: #94a3b8; line-height: 1.3; }
-    .save-io-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .save-io-row button { min-height: 32px; padding: 5px 6px; font-size: 10px; text-align: center; }
     .toolbar-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .toolbar-row button { text-align: center; }
     .toolbar-row button.active-skin { background: #0f766e; border-color: #fde047; color: #fef08a; }
@@ -554,7 +551,7 @@
       <section class="panel side-default-panel">
         <div class="panel-head">
           <strong id="dexTitle">BITÁCORA · MAR ABIERTO</strong>
-          <span id="dexCount" class="meta">0/5</span>
+          <span id="dexCount" class="meta">0/8</span>
         </div>
         <div id="dexGrid" class="dex-grid"></div>
         <div id="prestigeProgressNote" class="meta">Próximo ★: 0/15 · Duplicados: 0m</div>
@@ -583,7 +580,7 @@
           <button id="modeTrialBtn" class="mode-btn">Contrarreloj</button>
         </div>
         <div id="coinsWrap">MONEDAS: <strong id="coins">0</strong></div>
-        <div id="bestWrap">RÉCORD: <strong id="bestTrial">0</strong></div>
+        <div id="bestWrap">RÉCORD CR: <strong id="bestTrial">0</strong></div>
         <div id="caughtWrap">PECES: <strong id="caught">0</strong></div>
         <div id="streakWrap">RACHA: <strong id="streakLabel">x1</strong></div>
         <div id="timerWrap" style="display:none;">TIEMPO: <strong id="trialTimer" class="timer-active">45:00</strong></div>
@@ -637,7 +634,6 @@
               <option value="storm">Forzar visual (sin bonus)</option>
             </select>
           </label>
-          <div class="settings-note">En forcejeo XL/reliquia, pulsa Espacio/S/ANZUELO con ritmo para estabilizar.</div>
           <label>
             Música: <span id="musicVolVal">65%</span>
             <input id="musicVolSlider" type="range" min="0" max="100" value="65" />
@@ -646,11 +642,6 @@
             Ambiente: <span id="ambVolVal">70%</span>
             <input id="ambVolSlider" type="range" min="0" max="100" value="70" />
           </label>
-          <div class="save-io-row">
-            <button id="exportSaveBtn" type="button">Exportar JSON</button>
-            <button id="importSaveBtn" type="button">Importar JSON</button>
-          </div>
-          <input id="importSaveInput" type="file" accept="application/json,.json" style="display:none;" />
           <button id="resetRunBtn" type="button" style="text-align:center;border-color:#fda4af;color:#fecdd3;">Reiniciar mejoras de sesión</button>
         </div>
         <div id="toast" class="toast"></div>
@@ -674,7 +665,6 @@
         <button id="upDepth"></button>
         <button id="upValue"></button>
         <button id="upMagnet"></button>
-        <button id="upLure"></button>
         <button id="upBoat"></button>
       </div>
 
@@ -708,7 +698,7 @@
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
-    const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
+    const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
     const STORAGE_KEY = "pesca_pixel_msp_v419";
@@ -790,21 +780,30 @@
         { id: "salmon", name: "Salmón", minY: 106, maxY: 156, value: 18, speed: 0.57, scale: 1, relicPool: ["brujula", "bota"] },
         { id: "jurel", name: "Jurel", minY: 136, maxY: 186, value: 28, speed: 0.68, scale: 1, relicPool: ["lata", "brujula"] },
         { id: "atun", name: "Atún", minY: 162, maxY: 214, value: 42, speed: 0.77, scale: 2, big: true, relicPool: ["corona", "brujula"] },
-        { id: "espada", name: "Pez Espada", minY: 194, maxY: 242, value: 90, speed: 0.92, scale: 2, big: true, relicPool: ["corona"] }
+        { id: "espada", name: "Pez Espada", minY: 194, maxY: 242, value: 90, speed: 0.92, scale: 2, big: true, relicPool: ["corona"] },
+        { id: "sardina", name: "Calamar", minY: 120, maxY: 175, value: 32, speed: 0.64, scale: 1, relicPool: ["brujula", "lata"] },
+        { id: "manta", name: "Raya", minY: 178, maxY: 228, value: 58, speed: 0.72, scale: 2, big: true, relicPool: ["corona", "brujula"] },
+        { id: "payaso", name: "Pez Globo", minY: 96, maxY: 148, value: 24, speed: 0.48, scale: 1, relicPool: ["bota", "lata"] }
       ],
       arctic: [
         { id: "hielo", name: "Pez Hielo", minY: 76, maxY: 118, value: 10, speed: 0.38, scale: 1, relicPool: ["bota", "lata"] },
         { id: "bacalao", name: "Bacalao Austral", minY: 106, maxY: 156, value: 22, speed: 0.56, scale: 1, relicPool: ["brujula", "lata"] },
         { id: "linterna", name: "Linterna Polar", minY: 136, maxY: 186, value: 34, speed: 0.67, scale: 1, relicPool: ["brujula", "bota"] },
         { id: "merluza", name: "Merluza Negra", minY: 162, maxY: 214, value: 48, speed: 0.75, scale: 2, big: true, relicPool: ["corona", "brujula"] },
-        { id: "dragon", name: "Dragón Polar", minY: 194, maxY: 242, value: 98, speed: 0.90, scale: 2, big: true, relicPool: ["corona"] }
+        { id: "dragon", name: "Dragón Polar", minY: 194, maxY: 242, value: 98, speed: 0.90, scale: 2, big: true, relicPool: ["corona"] },
+        { id: "bacalao", name: "Foca", minY: 118, maxY: 172, value: 38, speed: 0.58, scale: 1, relicPool: ["brujula", "bota"] },
+        { id: "espada", name: "Narval", minY: 184, maxY: 236, value: 108, speed: 0.86, scale: 2, big: true, relicPool: ["corona"] },
+        { id: "hielo", name: "Krill Gigante", minY: 88, maxY: 134, value: 20, speed: 0.44, scale: 1, relicPool: ["lata", "bota"] }
       ],
       reef: [
         { id: "payaso", name: "Pez Payaso", minY: 76, maxY: 118, value: 12, speed: 0.42, scale: 1, relicPool: ["bota", "lata"] },
         { id: "damisela", name: "Damisela", minY: 106, maxY: 156, value: 24, speed: 0.60, scale: 1, relicPool: ["brujula", "lata"] },
         { id: "angel", name: "Pez Ángel", minY: 136, maxY: 186, value: 36, speed: 0.70, scale: 1, relicPool: ["brujula", "bota"] },
         { id: "morena", name: "Morena", minY: 162, maxY: 214, value: 52, speed: 0.79, scale: 2, big: true, relicPool: ["corona", "brujula"] },
-        { id: "manta", name: "Manta Coral", minY: 194, maxY: 242, value: 105, speed: 0.93, scale: 2, big: true, relicPool: ["corona"] }
+        { id: "manta", name: "Manta Coral", minY: 194, maxY: 242, value: 105, speed: 0.93, scale: 2, big: true, relicPool: ["corona"] },
+        { id: "damisela", name: "Caballito", minY: 94, maxY: 142, value: 26, speed: 0.46, scale: 1, relicPool: ["bota", "brujula"] },
+        { id: "dragon", name: "Pez León", minY: 172, maxY: 224, value: 78, speed: 0.82, scale: 2, big: true, relicPool: ["corona", "brujula"] },
+        { id: "jurel", name: "Cirujano", minY: 126, maxY: 178, value: 35, speed: 0.65, scale: 1, relicPool: ["lata", "brujula"] }
       ]
     };
     const ALL_FISH = Object.values(FISH_BY_MAP).flat();
@@ -842,7 +841,10 @@
       pauseOverlay: document.getElementById("pauseOverlay"),
       pauseBox: document.getElementById("pauseBox"),
       retryTrialBtn: document.getElementById("retryTrialBtn"),
-      pauseBtn: document.getElementById("pauseBtn")
+      pauseBtn: document.getElementById("pauseBtn"),
+      _questSig: "",
+      _dexSig: "",
+      _relicSig: ""
     };
 
     function createMapQuests() {
@@ -871,13 +873,13 @@
       coins: 0, bestScore: 0, caught: 0, streak: 1, duplicateRelicCoins: 0,
       prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
-      speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, magnetLvl: 1, lureLvl: 1, boatIdx: 0,
+      speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, magnetLvl: 1, boatIdx: 0,
       boatX: 145, prevBoatX: 145, boatVelX: 0, afkDir: 1, afkCastCooldownMs: 3600, afkIdleMs: 0,
       afkHook: { state: "idle", x: 157, y: WATER_Y, targetY: 168, caught: null, willCatch: true },
       dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
       questsByMap: { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() },
       shakeTimerMs: 0, hitFlashMs: 0, catchFlashMs: 0, sonarPulse: 0, sonarScanTimerMs: 0, manualPause: false,
-      hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [], struggleActive: false, tension: 0.62, struggleElapsedMs: 0 },
+      hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
       keys: {}, fish: [], hazards: [], bgShips: [], bubbles: [], weatherDrops: [], splashes: [], boatWake: [],
       floorPlants: buildFloorPlants(BASE_WIDTH),
       iceChunks: [{ x: 16, y: 224, w: 26, h: 12, phase: 0, kind: "shard" }, { x: 102, y: 232, w: 32, h: 11, phase: 1.4, kind: "floe" }, { x: 204, y: 226, w: 28, h: 12, phase: 2.8, kind: "shard" }, { x: 278, y: 234, w: 24, h: 10, phase: 4.1, kind: "floe" }],
@@ -902,9 +904,6 @@
       state.hook.caughtList = [];
       state.hook.state = "idle";
       state.hook.y = WATER_Y;
-      state.hook.struggleActive = false;
-      state.hook.tension = 0.62;
-      state.hook.struggleElapsedMs = 0;
       state.afkHook.state = "idle";
       state.afkHook.y = WATER_Y;
       state.afkHook.caught = null;
@@ -1009,7 +1008,7 @@
     const customAudio = document.getElementById("customAudioPlayer");
     let localAudioUrl = "";
     let ytPlayer = null, ytApiReady = false, pendingYtId = "";
-    let audioSourceMode = "arcade"; // "arcade" | "custom" | "yt"
+    let audioSourceMode = "arcade";
 
     function applyAudioVolumes() {
       const eff = state.muted ? 0 : state.musicVol;
@@ -1235,7 +1234,10 @@
             events: {
               onReady: (ev) => { applyAudioVolumes(); ev.target.playVideo(); arcadeAudio.syncPlayerUI(false); },
               onStateChange: () => arcadeAudio.syncPlayerUI(false),
-              onError: () => showToast("No se pudo reproducir ese ID en la API")
+              onError: () => {
+                document.getElementById("songAudioLabel").textContent = "YT no disponible (usa catálogo o archivo)";
+                showToast("No se pudo reproducir ese ID en YouTube");
+              }
             }
           });
         } else {
@@ -1248,6 +1250,10 @@
         const tag = document.createElement("script");
         tag.id = "ytIframeApiScript";
         tag.src = "https://www.youtube.com/iframe_api";
+        tag.onerror = () => {
+          document.getElementById("songAudioLabel").textContent = "Sin conexión a YouTube API";
+          showToast("Bloqueado o sin conexión para YouTube");
+        };
         document.head.appendChild(tag);
       }
     }
@@ -1353,7 +1359,6 @@
       if (typeof d.depthLvl === "number") state.depthLvl = Math.max(1, Math.min(MAX_DEPTH_LVL, d.depthLvl));
       if (typeof d.valueLvl === "number") state.valueLvl = Math.max(1, Math.min(MAX_VALUE_LVL, d.valueLvl));
       if (typeof d.magnetLvl === "number") state.magnetLvl = Math.max(1, Math.min(MAX_MAGNET_LVL, d.magnetLvl));
-      if (typeof d.lureLvl === "number") state.lureLvl = Math.max(1, Math.min(MAX_LURE_LVL, d.lureLvl));
       if (typeof d.boatIdx === "number") state.boatIdx = Math.max(0, Math.min(3, d.boatIdx));
       if (typeof d.bestScore === "number") state.bestScore = d.bestScore;
       if (typeof d.bestTrialScore === "number") state.bestTrialScore = d.bestTrialScore;
@@ -1385,7 +1390,7 @@
         sidebarHidden: state.sidebarHidden,
         coins: state.coins, caught: state.caught, streak: state.streak, duplicateRelicCoins: state.duplicateRelicCoins,
         trialScore: state.trialScore, trialCaught: state.trialCaught, trialRemainingMs: state.trialRemainingMs, trialFinished: state.trialFinished,
-        speedLvl: state.speedLvl, hookLvl: state.hookLvl, depthLvl: state.depthLvl, valueLvl: state.valueLvl, magnetLvl: state.magnetLvl, lureLvl: state.lureLvl, boatIdx: state.boatIdx,
+        speedLvl: state.speedLvl, hookLvl: state.hookLvl, depthLvl: state.depthLvl, valueLvl: state.valueLvl, magnetLvl: state.magnetLvl, boatIdx: state.boatIdx,
         bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
         map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
         muted: state.muted, musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
@@ -1470,6 +1475,9 @@
 
     function renderQuests() {
       const qMap = state.questsByMap[state.map] || createMapQuests(), entries = Object.entries(qMap);
+      const sig = `${state.map}|${state.gameMode}|` + entries.map(([k, q]) => `${k}:${q.progress}:${q.claimed ? 1 : 0}`).join(",");
+      if (sig === domCache._questSig) return;
+      domCache._questSig = sig;
       domCache.questSummary.textContent = `${entries.filter(([, q]) => q.claimed).length}/${entries.length}`;
       domCache.questList.innerHTML = entries.map(([key, q]) => {
         const pct = Math.min(100, Math.round((q.progress / q.target) * 100)), done = q.progress >= q.target;
@@ -1492,16 +1500,24 @@
 
     function renderDexAndRelics() {
       const titles = { ocean: "BITÁCORA · MAR ABIERTO", arctic: "BITÁCORA · MAR ANTÁRTICO", reef: "BITÁCORA · ARRECIFE" }, pool = FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean;
-      let found = 0; domCache.dexTitle.textContent = titles[state.map] || titles.ocean;
-      domCache.dexGrid.innerHTML = pool.map(f => { const e = state.dex[f.id] || { count: 0, shiny: false }; if (e.count > 0) found++; return `<div class="dex-item ${e.count > 0 ? "found" : ""}"><strong>${e.count > 0 ? f.name : "???"}${f.big ? '<span class="xl-tag">XL</span>' : ""}</strong><span class="dex-sub">${e.count > 0 ? `x${e.count}${e.shiny ? " ✨" : ""}` : "Sin capturar"}</span></div>`; }).join("");
-      domCache.dexCount.textContent = `${found}/${pool.length}`;
-      const b = getRelicBonuses(); domCache.bonusSummary.textContent = `+${b.valuePct}% val · +${b.hookPct}% sedal`;
-      domCache.relicList.innerHTML = RELICS.map(r => `<div class="relic-row"><span>${r.name} (${Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0)}/${MAX_RELIC_COUNT})</span><span>${r.label}</span></div>`).join("");
       const unlockedAll = ALL_FISH.filter(f => (state.dex[f.id]?.count || 0) > 0).length;
       const req = getPrestigeRequirement();
-      domCache.prestigeProgressNote.textContent = `Próximo ★: ${unlockedAll}/${req} dex · Duplicados: +${state.duplicateRelicCoins}m`;
-      domCache.prestigeBtn.textContent = `Expedición / Prestigio ★${state.prestige} (${unlockedAll}/${req} dex)`;
-      domCache.prestigeBtn.disabled = unlockedAll < req || state.gameMode === "afk";
+      const dexSig = `${state.map}|${state.gameMode}|${state.prestige}|${state.duplicateRelicCoins}|${unlockedAll}|` + pool.map(f => `${f.id}:${state.dex[f.id]?.count || 0}:${state.dex[f.id]?.shiny ? 1 : 0}`).join(",");
+      if (dexSig !== domCache._dexSig) {
+        domCache._dexSig = dexSig;
+        let found = 0; domCache.dexTitle.textContent = titles[state.map] || titles.ocean;
+        domCache.dexGrid.innerHTML = pool.map(f => { const e = state.dex[f.id] || { count: 0, shiny: false }; if (e.count > 0) found++; return `<div class="dex-item ${e.count > 0 ? "found" : ""}"><strong>${e.count > 0 ? f.name : "???"}${f.big ? '<span class="xl-tag">XL</span>' : ""}</strong><span class="dex-sub">${e.count > 0 ? `x${e.count}${e.shiny ? " ✨" : ""}` : "Sin capturar"}</span></div>`; }).join("");
+        domCache.dexCount.textContent = `${found}/${pool.length}`;
+        domCache.prestigeProgressNote.textContent = `Próximo ★: ${unlockedAll}/${req} dex · Duplicados: +${state.duplicateRelicCoins}m`;
+        domCache.prestigeBtn.textContent = `Expedición / Prestigio ★${state.prestige} (${unlockedAll}/${req} dex)`;
+        domCache.prestigeBtn.disabled = unlockedAll < req || state.gameMode === "afk";
+      }
+      const relicSig = RELICS.map(r => `${r.id}:${state.relics[r.id] || 0}`).join(",");
+      if (relicSig !== domCache._relicSig) {
+        domCache._relicSig = relicSig;
+        const b = getRelicBonuses(); domCache.bonusSummary.textContent = `+${b.valuePct}% val · +${b.hookPct}% sedal`;
+        domCache.relicList.innerHTML = RELICS.map(r => `<div class="relic-row"><span>${r.name} (${Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0)}/${MAX_RELIC_COUNT})</span><span>${r.label}</span></div>`).join("");
+      }
       renderQuests();
     }
 
@@ -1626,22 +1642,13 @@
     spawnBgShip(); if (state.bgShips[0]) { state.bgShips[0].x = 58; state.bgShips[0].kind = "sail"; state.bgShips[0].y = WATER_Y; }
     spawnBgShip(); if (state.bgShips[1]) { state.bgShips[1].x = 205; state.bgShips[1].kind = "cargo"; state.bgShips[1].y = WATER_Y + 2; }
 
-    function triggerStrugglePulse() {
-      if (!state.hook.struggleActive || state.hook.state !== "reeling") return;
-      const gain = 0.14 + state.lureLvl * 0.025;
-      state.hook.tension = Math.min(1, state.hook.tension + gain);
-      arcadeAudio.sfx(640, 0.045);
-    }
-
     function startCast() {
       if (state.manualPause || state.gameMode === "afk") return;
       if (state.gameMode === "trial45" && state.trialFinished) { showToast("Tiempo terminado. Usa Reintentar 45m."); return; }
-      if (state.hook.state === "reeling" && state.hook.struggleActive) { triggerStrugglePulse(); return; }
       arcadeAudio.ensure();
       if (state.hook.state === "idle") {
         arcadeAudio.sfx(330, 0.06);
         state.hook.state = "dropping"; state.hook.caughtList = [];
-        state.hook.struggleActive = false; state.hook.tension = 0.62; state.hook.struggleElapsedMs = 0;
         state.hook.x = state.boatX + 12; state.hook.y = WATER_Y - 4;
         state.sonarPulse = 1; state.sonarScanTimerMs = 3200 + state.magnetLvl * 1100;
       }
@@ -1651,7 +1658,7 @@
 
     function syncSideBoatButtons() {
       if (!document.body.classList.contains("boats-tab-active") || state.gameMode === "afk") return;
-      const ids = ["upSpeed", "upHook", "upDepth", "upValue", "upMagnet", "upLure", "upBoat"];
+      const ids = ["upSpeed", "upHook", "upDepth", "upValue", "upMagnet", "upBoat"];
       const grid = document.getElementById("sideBoatsGrid");
       if (!grid) return;
       grid.innerHTML = ids.map(id => { const src = document.getElementById(id); return `<button type="button" data-mirror="${id}" ${src.disabled ? "disabled" : ""}>${src.textContent}</button>`; }).join("");
@@ -1684,8 +1691,7 @@
         { id: "upHook", lvl: state.hookLvl, max: MAX_HOOK_LVL, cost: getUpgradeCost(95, state.hookLvl), label: (c) => `Sedal Nv.${state.hookLvl}/${MAX_HOOK_LVL} · máx ${hookCapacity()} (${c}m)`, maxTxt: `Sedal MAX · ${hookCapacity()} peces` },
         { id: "upDepth", lvl: state.depthLvl, max: MAX_DEPTH_LVL, cost: getUpgradeCost(85, state.depthLvl), label: (c) => `Profundidad Nv.${state.depthLvl}/${MAX_DEPTH_LVL} (${c}m)`, maxTxt: `Profundidad MAX (Nv.${MAX_DEPTH_LVL})` },
         { id: "upValue", lvl: state.valueLvl, max: MAX_VALUE_LVL, cost: getUpgradeCost(115, state.valueLvl), label: (c) => `Valor Nv.${state.valueLvl}/${MAX_VALUE_LVL} (${c}m)`, maxTxt: `Valor MAX (Nv.${MAX_VALUE_LVL})` },
-        { id: "upMagnet", lvl: state.magnetLvl, max: MAX_MAGNET_LVL, cost: getUpgradeCost(110, state.magnetLvl), label: (c) => `Ecosonda Nv.${state.magnetLvl}/${MAX_MAGNET_LVL} · +${(state.magnetLvl * 2.2).toFixed(1)}px (${c}m)`, maxTxt: `Ecosonda MAX · +${(MAX_MAGNET_LVL * 2.2).toFixed(1)}px` },
-        { id: "upLure", lvl: state.lureLvl, max: MAX_LURE_LVL, cost: getUpgradeCost(125, state.lureLvl), label: (c) => `Anzuelo XL Nv.${state.lureLvl}/${MAX_LURE_LVL} · +${state.lureLvl * 18}% XL (${c}m)`, maxTxt: `Anzuelo XL MAX · +${state.lureLvl * 18}% XL` }
+        { id: "upMagnet", lvl: state.magnetLvl, max: MAX_MAGNET_LVL, cost: getUpgradeCost(110, state.magnetLvl), label: (c) => `Ecosonda Nv.${state.magnetLvl}/${MAX_MAGNET_LVL} · +${(state.magnetLvl * 2.2).toFixed(1)}px (${c}m)`, maxTxt: `Ecosonda MAX · +${(MAX_MAGNET_LVL * 2.2).toFixed(1)}px` }
       ];
       for (const u of upgrades) { const b = document.getElementById(u.id), isMax = u.lvl >= u.max; b.textContent = isMax ? u.maxTxt : u.label(u.cost); b.disabled = isAfk || isMax || wallet < u.cost; }
       const mapBoats = BOATS_BY_MAP[state.map] || BOATS_BY_MAP.ocean, nb = mapBoats[state.boatIdx + 1], bBoat = document.getElementById("upBoat");
@@ -1712,7 +1718,6 @@
     document.getElementById("upDepth").onclick = () => { const c = getUpgradeCost(85, state.depthLvl); if (state.depthLvl < MAX_DEPTH_LVL && spendWallet(c)) { state.depthLvl++; saveLocalSave(); updateShopUI(); } };
     document.getElementById("upValue").onclick = () => { const c = getUpgradeCost(115, state.valueLvl); if (state.valueLvl < MAX_VALUE_LVL && spendWallet(c)) { state.valueLvl++; saveLocalSave(); updateShopUI(); } };
     document.getElementById("upMagnet").onclick = () => { const c = getUpgradeCost(110, state.magnetLvl); if (state.magnetLvl < MAX_MAGNET_LVL && spendWallet(c)) { state.magnetLvl++; saveLocalSave(); updateShopUI(); } };
-    document.getElementById("upLure").onclick = () => { const c = getUpgradeCost(125, state.lureLvl); if (state.lureLvl < MAX_LURE_LVL && spendWallet(c)) { state.lureLvl++; saveLocalSave(); updateShopUI(); } };
     document.getElementById("upBoat").onclick = () => { const mapBoats = BOATS_BY_MAP[state.map] || BOATS_BY_MAP.ocean, nb = mapBoats[state.boatIdx + 1]; if (nb && spendWallet(nb.price)) { state.boatIdx++; saveLocalSave(); showToast(`¡Nuevo aspecto: ${nb.name}! (+${Math.round(boatHazardStabilityBonus() * 100)}% estabilidad)`); updateShopUI(); } };
 
     const buyPerk = (key, base) => { const cost = base + (state.prestigePerks[key] || 0); if (state.prestigePoints < cost) return; state.prestigePoints -= cost; state.prestigePerks[key] = (state.prestigePerks[key] || 0) + 1; saveLocalSave(); arcadeAudio.sfx(988, 0.14); showToast("Mejora de prestigio activada"); updateShopUI(); };
@@ -1722,7 +1727,7 @@
       const unlockedAll = ALL_FISH.filter(f => (state.dex[f.id]?.count || 0) > 0).length, req = getPrestigeRequirement();
       if (unlockedAll < req) { showToast(`Necesitas ${req} especies únicas`); return; }
       state.prestige += 1; state.prestigePoints += 3; state.coins = 0; state.streak = 1; state.duplicateRelicCoins = 0; state.dex = {};
-      state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.lureLvl = 1; state.boatIdx = 0;
+      state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.boatIdx = 0;
       state.mapMastery = { ocean: 0, arctic: 0, reef: 0 }; state.questsByMap = { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() };
       saveLocalSave(); updateShopUI(); showToast(`¡Prestigio ★${state.prestige}! +3 PTS (bitácora reiniciada)`);
     };
@@ -1731,44 +1736,13 @@
     document.getElementById("retryTrialBtn").onclick = resetTrialRun;
     document.getElementById("resetRunBtn").onclick = () => {
       state.coins = 0; state.caught = 0; state.duplicateRelicCoins = 0; state.trialScore = 0; state.trialCaught = 0; state.trialRemainingMs = TRIAL_DURATION_MS; state.trialFinished = false; state.streak = 1;
-      state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.lureLvl = 1; state.boatIdx = 0;
+      state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.boatIdx = 0;
       resetHookAndEntities(false);
       domCache.retryTrialBtn.style.display = "none";
       domCache.pauseOverlay.classList.remove("show");
       settingsPopover.classList.remove("open");
       saveLocalSave(); updateShopUI();
       showToast("Mejoras de sesión reiniciadas");
-    };
-
-    document.getElementById("exportSaveBtn").onclick = () => {
-      try {
-        const blob = new Blob([JSON.stringify(buildSavePayload(), null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = `pesca-pixel-save-v419.json`; a.click();
-        URL.revokeObjectURL(url);
-        showToast("Partida exportada en JSON");
-      } catch (_) { showToast("No se pudo exportar"); }
-    };
-    const importSaveInput = document.getElementById("importSaveInput");
-    document.getElementById("importSaveBtn").onclick = () => importSaveInput.click();
-    importSaveInput.onchange = (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          applySaveData(JSON.parse(String(reader.result || "{}")));
-          saveLocalSave();
-          syncSidebarState();
-          setBaitSkin(state.baitSkin);
-          setMap(state.map);
-          updateShopUI();
-          showToast("Partida importada correctamente");
-        } catch (_) { showToast("Archivo JSON inválido"); }
-      };
-      reader.readAsText(file);
-      importSaveInput.value = "";
     };
 
     document.getElementById("tabDefaultBtn").onclick = () => setSideTab("default");
@@ -2012,42 +1986,19 @@
             const f = state.fish[i];
             if (hitsHook(f, state.hook.x, state.hook.y)) {
               state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180;
-              if (f.scale > 1 || f.relicId) { state.hook.struggleActive = true; state.hook.tension = 0.66; state.hook.struggleElapsedMs = 0; showToast("¡Forcejeo! Pulsa Espacio/S/ANZUELO"); }
               arcadeAudio.sfx(523, 0.07); updateShopUI(); break;
             }
           }
           if (state.hook.y >= maxDepthY()) state.hook.state = "reeling";
         } else if (state.hook.state === "reeling") {
           const bigCount = state.hook.caughtList.filter(f => f.scale > 1).length;
-          const hasRelic = state.hook.caughtList.some(f => !!f.relicId);
-          const basePenalty = bigCount > 0 ? Math.max(0.42, 0.56 - (bigCount - 1) * 0.07) : 1;
-          const lureMitigation = bigCount > 0 ? (state.lureLvl - 1) * 0.08 : 0;
-          const xlPenalty = Math.min(0.92, basePenalty + lureMitigation);
-
-          if (bigCount > 0 || hasRelic) {
-            state.hook.struggleActive = true;
-            state.hook.struggleElapsedMs += dtMs;
-            const drain = (0.00016 + bigCount * 0.00005) * Math.max(0.65, 1 - (state.lureLvl - 1) * 0.08);
-            state.hook.tension = Math.max(0, state.hook.tension - drain * dtMs);
-            if (state.hook.tension <= 0.02) {
-              state.hook.caughtList = state.hook.caughtList.filter(f => f.scale <= 1 && !f.relicId);
-              state.hook.struggleActive = false;
-              state.shakeTimerMs = 200;
-              arcadeAudio.sfx(210, 0.14);
-              showToast("¡Se soltó por tensión!");
-            }
-          } else {
-            state.hook.struggleActive = false;
-          }
-
-          const tensionMult = state.hook.struggleActive ? (0.55 + state.hook.tension * 0.65) : 1;
+          const xlPenalty = bigCount > 0 ? Math.max(0.52, 0.68 - (bigCount - 1) * 0.06) : 1;
           state.hook.x = hookAnchorX;
-          state.hook.y -= hookReelSpeed() * xlPenalty * tensionMult * step;
+          state.hook.y -= hookReelSpeed() * xlPenalty * step;
           if (state.hook.caughtList.length < cap) for (let i = state.fish.length - 1; i >= 0; i--) {
             const f = state.fish[i];
             if (hitsHook(f, state.hook.x, state.hook.y)) {
               state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180;
-              if (f.scale > 1 || f.relicId) { state.hook.struggleActive = true; state.hook.tension = Math.max(state.hook.tension, 0.64); }
               arcadeAudio.sfx(587, 0.07); updateShopUI(); if (state.hook.caughtList.length >= cap) break;
             }
           }
@@ -2061,7 +2012,7 @@
                 if (f.schoolId) schoolCounts[f.schoolId] = (schoolCounts[f.schoolId] || 0) + 1;
                 const entry = state.dex[f.id] || { count: 0, shiny: false }; entry.count += 1; if (f.isShiny) entry.shiny = true; state.dex[f.id] = entry;
                 if (qMap) { qMap.catch.progress = Math.min(qMap.catch.target, qMap.catch.progress + 1); if (f.scale > 1) qMap.xl.progress = Math.min(qMap.xl.target, qMap.xl.progress + 1); if (f.isShiny) qMap.shiny.progress = Math.min(qMap.shiny.target, qMap.shiny.progress + 1); }
-                const xlMult = f.scale > 1 ? (1.45 + state.lureLvl * 0.18) : 1;
+                const xlMult = f.scale > 1 ? 1.55 : 1;
                 totalGain += Math.round(f.value * (f.valueMult || 1) * valueMultiplier() * weatherMult * xlMult * (f.isShiny ? 3 : 1));
                 let label = `${f.isShiny ? "✨" : ""}${f.scale > 1 ? "XL " : ""}${f.name}`;
                 if (f.relicId && RELIC_MAP[f.relicId]) {
@@ -2078,7 +2029,7 @@
               if (state.gameMode === "trial45") state.trialScore += totalGain; else state.coins += totalGain;
               syncBestScore(); saveLocalSave(); arcadeAudio.sfx(784, 0.13); showToast(`+${totalGain}m · Racha x${state.streak} (${names.join(" · ")})`);
             }
-            state.hook.caughtList = []; state.hook.state = "idle"; state.hook.struggleActive = false; updateShopUI();
+            state.hook.caughtList = []; state.hook.state = "idle"; updateShopUI();
           }
         }
       }
@@ -2331,15 +2282,6 @@
       ctx.fillStyle = "rgba(11, 19, 32, 0.45)"; ctx.fillRect(x, gaugeTop, 2, gaugeH);
       if (state.hook.state !== "idle") { const py = Math.round(gaugeTop + Math.max(0, Math.min(1, (state.hook.y - WATER_Y) / Math.max(1, maxY - WATER_Y))) * gaugeH); ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : "#fde047"; ctx.fillRect(x - 1, py - 1, 4, 3); }
     }
-    function drawStruggleMeter() {
-      if (!state.hook.struggleActive || state.hook.state !== "reeling" || state.gameMode === "afk") return;
-      const bx = Math.max(12, Math.min(canvas.width - 78, Math.round(state.boatX - 20))), by = WATER_Y - 18, bw = 64, bh = 6;
-      ctx.fillStyle = "rgba(11, 19, 32, 0.9)"; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-      const t = Math.max(0, Math.min(1, state.hook.tension));
-      ctx.fillStyle = t > 0.45 ? "#4ade80" : (t > 0.22 ? "#fde047" : "#ef4444");
-      ctx.fillRect(bx, by, Math.round(bw * t), bh);
-      ctx.fillStyle = "#f8fafc"; ctx.font = "6px monospace"; ctx.fillText("TENSIÓN", bx, by - 3);
-    }
     function draw() {
       const t = performance.now(), shakeX = state.shakeTimerMs > 0 ? Math.round(Math.sin(t * 0.09) * 2.5) : 0, shakeY = state.shakeTimerMs > 0 ? Math.round(Math.cos(t * 0.11) * 1.5) : 0;
       ctx.save(); ctx.translate(shakeX, shakeY); drawScenery(t);
@@ -2348,7 +2290,6 @@
       for (const f of state.fish) drawFishWithShiny(f);
       const boatList = BOAT_SPRITES[state.map] || BOAT_SPRITES.ocean, boatSp = boatList[Math.max(0, Math.min(boatList.length - 1, state.boatIdx))];
       drawSprite(ctx, boatSp, Math.round(state.boatX), WATER_Y - boatSp.rows.length + 3 + Math.round(Math.sin(t * 0.003) * 1), false, 1);
-      drawStruggleMeter();
       if (state.gameMode === "afk" && state.afkHook.state !== "idle") {
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.afkHook.x), hy = Math.round(state.afkHook.y);
         ctx.fillStyle = skin.line; ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));
@@ -2366,7 +2307,17 @@
       }
       ctx.restore();
     }
-    function loop(now) { const dtMs = Math.max(0, Math.min(100, (now || performance.now()) - lastTime)); lastTime = now || performance.now(); update(dtMs); draw(); requestAnimationFrame(loop); }
+    function loop(now) {
+      try {
+        const dtMs = Math.max(0, Math.min(100, (now || performance.now()) - lastTime));
+        lastTime = now || performance.now();
+        update(dtMs);
+        draw();
+      } catch (err) {
+        console.error("Error en bucle de Pesca Pixel:", err);
+      }
+      requestAnimationFrame(loop);
+    }
 
     loadLocalSave();
     syncSidebarState();

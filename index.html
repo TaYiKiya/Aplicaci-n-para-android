@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.19</title>
+  <title>Pesca Pixel - MSP · V.4.20</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -554,8 +554,8 @@
           <span id="dexCount" class="meta">0/8</span>
         </div>
         <div id="dexGrid" class="dex-grid"></div>
-        <div id="prestigeProgressNote" class="meta">Próximo ★: 0/15 · Duplicados: 0m</div>
-        <button id="prestigeBtn" type="button">Expedición / Prestigio (0/15)</button>
+        <div id="prestigeProgressNote" class="meta">Próximo ★: 0/24 · Duplicados: 0m</div>
+        <button id="prestigeBtn" type="button">Expedición / Prestigio (0/24)</button>
       </section>
 
       <section class="panel side-default-panel">
@@ -571,7 +571,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.19</span>
+          <span class="ver-badge">V.4.20</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="toggleSidebarBtn" class="mode-btn" type="button" title="Mostrar u ocultar panel lateral">Panel</button>
@@ -694,15 +694,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.19";
+    const GAME_VERSION = "V.4.20";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v419";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v420";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v419", "pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const EVENTS = [
       { id: "x2", label: "x2 PECES", durationMs: 12000 },
@@ -750,21 +750,37 @@
     };
 
     const SPRITES = {
+      /* === MAR ABIERTO (8 diseños exclusivos) === */
       sardina: { palette: { ".": null, "b": "#1d4ed8", "m": "#60a5fa", "s": "#e2e8f0", "w": "#f8fafc", "e": "#0f172a" }, rows: ["...mm...", "..bmmss.", ".bssssws", "bbsssews", ".bssssws", "..bmmss.", "...bb..."] },
       salmon: { palette: { ".": null, "r": "#be123c", "p": "#fb7185", "l": "#ffe4e6", "e": "#0f172a" }, rows: ["....rr....", "..rrpppr..", ".rppppppl.", "rrpppelppr", ".rppppppl.", "..rrpppr..", "....rr...."] },
       jurel: { palette: { ".": null, "y": "#facc15", "b": "#0369a1", "m": "#38bdf8", "s": "#f1f5f9", "e": "#0f172a" }, rows: ["....yy....", "..bbmmmy..", ".bssssssy.", "bbssseysyb", ".bssssssy.", "..bbmmmy..", "....yy...."] },
       atun: { palette: { ".": null, "d": "#1e3a8a", "b": "#2563eb", "m": "#38bdf8", "y": "#fde047", "e": "#0f172a" }, rows: ["....dd......", "..ddbbmm....", ".dbmmmmmy...", "ddbmmeemmyyd", ".dbmmmmmy...", "..ddbbmm....", "....yy......"] },
       espada: { palette: { ".": null, "n": "#0369a1", "c": "#7dd3fc", "s": "#f8fafc", "e": "#0f172a" }, rows: [".....cc.......", "....nnnn......", "...nccccn.....", "..ncccecnnssss", "...nccccn.....", "....nnnn......", ".....cc......."] },
+      calamar: { palette: { ".": null, "m": "#e11d48", "p": "#fda4af", "w": "#fff1f2", "e": "#0f172a" }, rows: ["...mm...", "..mppm..", ".mpppp..", "mpeepmww", ".mpppp..", "..m.m.m.", ".p.p.p.."] },
+      raya: { palette: { ".": null, "b": "#1e40af", "c": "#38bdf8", "s": "#bae6fd", "e": "#0f172a" }, rows: [".....b......", "...bbcb.....", ".bbccccb....", "bbccceccbbss", ".bbccccb....", "...bbcb.....", ".....b......"] },
+      globo: { palette: { ".": null, "y": "#eab308", "l": "#fef08a", "t": "#d97706", "e": "#0f172a" }, rows: ["..t.y.t..", ".tylllyt.", "tyllelyt.", "tyyyyyyt.", ".tyttyt..", "..t.t.t.."] },
+
+      /* === ANTÁRTICO (8 diseños exclusivos) === */
       hielo: { palette: { ".": null, "c": "#7dd3fc", "w": "#f8fafc", "b": "#0284c7", "e": "#0f172a" }, rows: ["...cc...", "..cwwwc.", ".cwwwwec", "bccwwwcb", ".cwwwwec", "..cwwwc.", "...cc..."] },
       bacalao: { palette: { ".": null, "g": "#334155", "s": "#94a3b8", "w": "#f8fafc", "e": "#0f172a" }, rows: ["....gg....", "..ggsssg..", ".gsssswwg.", "ggssweswwg", ".gsssswwg.", "..ggsssg..", "....gg...."] },
       linterna: { palette: { ".": null, "y": "#fef08a", "i": "#1e3a8a", "c": "#22d3ee", "e": "#0f172a" }, rows: ["....yy....", "..iiiccy..", ".iicccciy.", "iicceciyyi", ".iicccciy.", "..iiiccy..", "....yy...."] },
       merluza: { palette: { ".": null, "i": "#0c4a6e", "c": "#38bdf8", "p": "#e0f2fe", "e": "#0f172a" }, rows: ["....ii......", "..iiiccc....", ".iccppppc...", "icccpeccpppi", ".iccppppc...", "..iiiccc....", "....cc......"] },
       dragon: { palette: { ".": null, "v": "#4f46e5", "c": "#67e8f9", "w": "#f8fafc", "e": "#0f172a" }, rows: [".....cc.......", "....vvvv......", "...vccccv.....", "..vcccecvvwwww", "...vccccv.....", "....vvvv......", ".....cc......."] },
+      foca: { palette: { ".": null, "g": "#475569", "s": "#94a3b8", "w": "#f1f5f9", "e": "#0f172a" }, rows: ["....gg....", "..ggggss..", ".gssswegs.", "ggsswwwwgs", "..ggggss..", "...g..g..."] },
+      narval: { palette: { ".": null, "i": "#1e293b", "s": "#cbd5e1", "w": "#f8fafc", "e": "#020617" }, rows: ["....ii........", "..iiisss......", ".issweesswwwws", "iiisssssss....", "..iiisss......", "....ii........"] },
+      krill: { palette: { ".": null, "r": "#fb7185", "p": "#fecdd3", "o": "#f43f5e", "e": "#0f172a" }, rows: ["..pp....", ".prrpp..", "prreproo", ".pr.r.r.", "..o.o.o."] },
+
+      /* === ARRECIFE (8 diseños exclusivos) === */
       payaso: { palette: { ".": null, "o": "#ea580c", "l": "#fb923c", "w": "#f8fafc", "k": "#0f172a" }, rows: ["...oo...", "..oowwo..", ".ookoowwo", "oowwkwwo.", ".ookoowwo", "..oowwo..", "...oo..."] },
       damisela: { palette: { ".": null, "b": "#1d4ed8", "c": "#38bdf8", "y": "#fde047", "e": "#0f172a" }, rows: ["....yy....", "..bbcccy..", ".bbcccyyy.", "bbbeeyyyyb", ".bbcccyyy.", "..bbcccy..", "....yy...."] },
       angel: { palette: { ".": null, "y": "#facc15", "p": "#a855f7", "l": "#e9d5ff", "w": "#f8fafc", "e": "#0f172a" }, rows: ["....yy......", "..ppllpy....", ".ppwwppyy...", "ppwwewppyypp", ".ppwwppyy...", "..ppllpy....", "....yy......"] },
       morena: { palette: { ".": null, "g": "#166534", "y": "#bef264", "e": "#0f172a" }, rows: [".....gg.......", "....gggg......", "...gyygyy.....", "..gyyegygggggg", "...gyygyy.....", "....gggg......", ".....gg......."] },
       manta: { palette: { ".": null, "c": "#2dd4bf", "b": "#0f766e", "w": "#f8fafc", "e": "#0f172a" }, rows: [".....cc.......", "...ccbbcc.....", ".ccbbbbbbcc...", "ccbbbeebbbbwcc", ".ccbbbbbbcc...", "...ccbbcc.....", ".....cc......."] },
+      caballito: { palette: { ".": null, "y": "#facc15", "o": "#f97316", "w": "#fef9c3", "e": "#0f172a" }, rows: ["..yy..", ".yoeyo", "..yyoo", "..ywy.", ".yyo..", "..y..."] },
+      pezleon: { palette: { ".": null, "r": "#dc2626", "w": "#f8fafc", "o": "#fb923c", "e": "#0f172a" }, rows: ["r.w.r.w.r...", ".rwrwrwrw...", "rwrwewrwrwr.", ".rwrwrwrw...", "r.w.r.w.r..."] },
+      cirujano: { palette: { ".": null, "b": "#2563eb", "y": "#fde047", "c": "#38bdf8", "e": "#0f172a" }, rows: ["....bb....", "..bbccbb..", ".bccceccy.", "bbcccccyyy", ".bccceccy.", "..bbccbb..", "....yy...."] },
+
+      /* === RELIQUIAS Y ESTORBOS === */
       bota: { palette: { ".": null, "d": "#451a03", "b": "#92400e", "l": "#b45309", "s": "#cbd5e1" }, rows: [".dd..", ".bb..", ".bb..", ".bb..", "dbbll", "sssss"] },
       lata: { palette: { ".": null, "s": "#cbd5e1", "r": "#dc2626", "w": "#f8fafc", "d": "#334155" }, rows: [".dddd.", "srrrrs", "srwwrs", "srrrrs", ".ssss."] },
       brujula: { palette: { ".": null, "y": "#eab308", "l": "#fde047", "w": "#f8fafc", "r": "#ef4444" }, rows: ["..yy..", ".ywwy.", "ylrwy.", "ywwly.", ".ywwy.", "..yy.."] },
@@ -781,9 +797,9 @@
         { id: "jurel", name: "Jurel", minY: 136, maxY: 186, value: 28, speed: 0.68, scale: 1, relicPool: ["lata", "brujula"] },
         { id: "atun", name: "Atún", minY: 162, maxY: 214, value: 42, speed: 0.77, scale: 2, big: true, relicPool: ["corona", "brujula"] },
         { id: "espada", name: "Pez Espada", minY: 194, maxY: 242, value: 90, speed: 0.92, scale: 2, big: true, relicPool: ["corona"] },
-        { id: "sardina", name: "Calamar", minY: 120, maxY: 175, value: 32, speed: 0.64, scale: 1, relicPool: ["brujula", "lata"] },
-        { id: "manta", name: "Raya", minY: 178, maxY: 228, value: 58, speed: 0.72, scale: 2, big: true, relicPool: ["corona", "brujula"] },
-        { id: "payaso", name: "Pez Globo", minY: 96, maxY: 148, value: 24, speed: 0.48, scale: 1, relicPool: ["bota", "lata"] }
+        { id: "calamar", name: "Calamar", minY: 120, maxY: 175, value: 32, speed: 0.64, scale: 1, relicPool: ["brujula", "lata"] },
+        { id: "raya", name: "Raya", minY: 178, maxY: 228, value: 58, speed: 0.72, scale: 2, big: true, relicPool: ["corona", "brujula"] },
+        { id: "globo", name: "Pez Globo", minY: 96, maxY: 148, value: 24, speed: 0.48, scale: 1, relicPool: ["bota", "lata"] }
       ],
       arctic: [
         { id: "hielo", name: "Pez Hielo", minY: 76, maxY: 118, value: 10, speed: 0.38, scale: 1, relicPool: ["bota", "lata"] },
@@ -791,9 +807,9 @@
         { id: "linterna", name: "Linterna Polar", minY: 136, maxY: 186, value: 34, speed: 0.67, scale: 1, relicPool: ["brujula", "bota"] },
         { id: "merluza", name: "Merluza Negra", minY: 162, maxY: 214, value: 48, speed: 0.75, scale: 2, big: true, relicPool: ["corona", "brujula"] },
         { id: "dragon", name: "Dragón Polar", minY: 194, maxY: 242, value: 98, speed: 0.90, scale: 2, big: true, relicPool: ["corona"] },
-        { id: "bacalao", name: "Foca", minY: 118, maxY: 172, value: 38, speed: 0.58, scale: 1, relicPool: ["brujula", "bota"] },
-        { id: "espada", name: "Narval", minY: 184, maxY: 236, value: 108, speed: 0.86, scale: 2, big: true, relicPool: ["corona"] },
-        { id: "hielo", name: "Krill Gigante", minY: 88, maxY: 134, value: 20, speed: 0.44, scale: 1, relicPool: ["lata", "bota"] }
+        { id: "foca", name: "Foca", minY: 118, maxY: 172, value: 38, speed: 0.58, scale: 1, relicPool: ["brujula", "bota"] },
+        { id: "narval", name: "Narval", minY: 184, maxY: 236, value: 108, speed: 0.86, scale: 2, big: true, relicPool: ["corona"] },
+        { id: "krill", name: "Krill Gigante", minY: 88, maxY: 134, value: 20, speed: 0.44, scale: 1, relicPool: ["lata", "bota"] }
       ],
       reef: [
         { id: "payaso", name: "Pez Payaso", minY: 76, maxY: 118, value: 12, speed: 0.42, scale: 1, relicPool: ["bota", "lata"] },
@@ -801,9 +817,9 @@
         { id: "angel", name: "Pez Ángel", minY: 136, maxY: 186, value: 36, speed: 0.70, scale: 1, relicPool: ["brujula", "bota"] },
         { id: "morena", name: "Morena", minY: 162, maxY: 214, value: 52, speed: 0.79, scale: 2, big: true, relicPool: ["corona", "brujula"] },
         { id: "manta", name: "Manta Coral", minY: 194, maxY: 242, value: 105, speed: 0.93, scale: 2, big: true, relicPool: ["corona"] },
-        { id: "damisela", name: "Caballito", minY: 94, maxY: 142, value: 26, speed: 0.46, scale: 1, relicPool: ["bota", "brujula"] },
-        { id: "dragon", name: "Pez León", minY: 172, maxY: 224, value: 78, speed: 0.82, scale: 2, big: true, relicPool: ["corona", "brujula"] },
-        { id: "jurel", name: "Cirujano", minY: 126, maxY: 178, value: 35, speed: 0.65, scale: 1, relicPool: ["lata", "brujula"] }
+        { id: "caballito", name: "Caballito", minY: 94, maxY: 142, value: 26, speed: 0.46, scale: 1, relicPool: ["bota", "brujula"] },
+        { id: "pezleon", name: "Pez León", minY: 172, maxY: 224, value: 78, speed: 0.82, scale: 2, big: true, relicPool: ["corona", "brujula"] },
+        { id: "cirujano", name: "Cirujano", minY: 126, maxY: 178, value: 35, speed: 0.65, scale: 1, relicPool: ["lata", "brujula"] }
       ]
     };
     const ALL_FISH = Object.values(FISH_BY_MAP).flat();
@@ -1399,7 +1415,7 @@
 
     function loadLocalSave() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pesca_pixel_msp_v418");
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) applySaveData(JSON.parse(raw));
         for (const key of LEGACY_KEYS) localStorage.removeItem(key);
       } catch (_) {}
@@ -1526,7 +1542,7 @@
       if (state.trialScore > state.bestTrialScore) state.bestTrialScore = state.trialScore;
       saveLocalSave();
     }
-    function getSpriteSize(id, scale = 1) { const sp = SPRITES[id]; return { w: sp.rows[0].length * scale, h: sp.rows.length * scale }; }
+    function getSpriteSize(id, scale = 1) { const sp = SPRITES[id] || SPRITES.sardina; return { w: sp.rows[0].length * scale, h: sp.rows.length * scale }; }
     function maxDepthY() { return Math.min(canvas.height - 6, WATER_Y + 52 + (state.depthLvl - 1) * 23 + (state.prestigePerks.sonar || 0) * 18); }
     function mapScale() { return state.map === "ocean" ? 1 : Math.min(1, 0.72 + (state.mapMastery[state.map] || 0) * 0.02); }
     function hookCapacity() { return [1, 2, 3, 5, 6][Math.min(MAX_HOOK_LVL, state.hookLvl) - 1] + (state.prestigePerks.reel || 0); }
@@ -2077,6 +2093,7 @@
     }
 
     function drawSprite(targetCtx, sp, baseX, baseY, flip = false, scale = 1) {
+      if (!sp) return;
       for (let r = 0; r < sp.rows.length; r++) {
         const row = sp.rows[r];
         for (let c = 0; c < row.length; c++) { const color = sp.palette[flip ? row[row.length - 1 - c] : row[c]]; if (color) { targetCtx.fillStyle = color; targetCtx.fillRect(baseX + c * scale, baseY + r * scale, scale, scale); } }

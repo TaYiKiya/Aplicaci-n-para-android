@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.20</title>
+  <title>Pesca Pixel - MSP · V.4.21</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -312,17 +312,38 @@
       .side-boats-panel { grid-column: 1 / -1; }
     }
 
-    @media (max-width: 1280px) and (orientation: landscape) {
-      body { padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 70px) max(6px, env(safe-area-inset-left)); }
-      .app-layout { gap: 6px; }
-      .main-col { gap: 5px; align-items: center; }
-      .hud { width: 100%; padding: 4px 8px; font-size: 10px; gap: 4px 8px; border-width: 2px; }
-      .stage { width: auto; max-width: 100%; height: min(calc(100dvh - 168px), 74vw); aspect-ratio: 320 / 256; border-width: 2px; box-shadow: none; display: flex; align-items: center; justify-content: center; }
-      canvas { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; margin: 0 auto; }
-      .toolbar-row { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-      .toolbar-row button { min-height: 32px; padding: 4px 6px; font-size: 10px; }
+    /* Fix encuadre en tablet / pantallas horizontales para Normal y Contrarreloj (AFK intacto) */
+    @media (max-width: 1366px) and (orientation: landscape) {
+      body:not(.afk-mode) {
+        padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(8px, env(safe-area-inset-bottom)) + 72px) max(6px, env(safe-area-inset-left));
+      }
+      body:not(.afk-mode) .app-layout { gap: 6px; }
+      body:not(.afk-mode) .main-col { gap: 5px; align-items: center; }
+      body:not(.afk-mode) .hud { width: 100%; padding: 4px 8px; font-size: 10px; gap: 4px 8px; border-width: 2px; }
+      body:not(.afk-mode) .stage {
+        width: auto;
+        max-width: 100%;
+        height: min(calc(100dvh - 184px), 68vw);
+        max-height: calc(100dvh - 184px);
+        aspect-ratio: 320 / 256;
+        border-width: 2px;
+        box-shadow: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      body:not(.afk-mode) canvas {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+      body:not(.afk-mode) .toolbar-row { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+      body:not(.afk-mode) .toolbar-row button { min-height: 32px; padding: 4px 6px; font-size: 10px; }
       .shop button { min-height: 34px; padding: 5px 6px; font-size: 10px; }
-      .prestige-panel { width: 100%; }
+      body:not(.afk-mode) .prestige-panel { width: 100%; }
       .touch-controls {
         position: fixed; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); transform: none;
         width: 100%; background: transparent; border: none; box-shadow: none; backdrop-filter: none;
@@ -331,7 +352,7 @@
       }
       .touch-controls .move-cluster { display: flex; gap: 10px; pointer-events: auto; }
       .touch-controls .cast-cluster { display: flex; pointer-events: auto; }
-      .touch-controls button { min-height: 56px; min-width: 96px; padding: 10px 16px; font-size: 13px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55); }
+      .touch-controls button { min-height: 54px; min-width: 96px; padding: 10px 16px; font-size: 13px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55); }
       body.afk-mode .stage-audio-bar, .stage:fullscreen .stage-audio-bar, .stage:-webkit-full-screen .stage-audio-bar {
         bottom: calc(max(10px, env(safe-area-inset-bottom)) + 44px);
       }
@@ -340,7 +361,7 @@
     @media (max-width: 932px) and (orientation: landscape) {
       .hud-brand .title-tag, .ver-badge { display: none; }
       .mode-switch .mode-btn { min-height: 28px; padding: 3px 6px; font-size: 10px; }
-      .stage { height: min(calc(100dvh - 154px), 76vw); }
+      body:not(.afk-mode) .stage { height: min(calc(100dvh - 168px), 72vw); max-height: calc(100dvh - 168px); }
       .touch-controls button { min-width: 78px; padding: 8px 12px; }
     }
 
@@ -571,7 +592,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.20</span>
+          <span class="ver-badge">V.4.21</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="toggleSidebarBtn" class="mode-btn" type="button" title="Mostrar u ocultar panel lateral">Panel</button>
@@ -694,15 +715,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.20";
+    const GAME_VERSION = "V.4.21";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v420";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v419", "pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v421";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v420", "pesca_pixel_msp_v419", "pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const EVENTS = [
       { id: "x2", label: "x2 PECES", durationMs: 12000 },

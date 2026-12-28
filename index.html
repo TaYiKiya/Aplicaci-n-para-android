@@ -66,10 +66,17 @@
     .side-boats-panel { display: none; }
     body:not(.boats-tab-active) .side-boats-panel { display: none !important; }
     body.boats-tab-active .side-boats-panel { display: flex; }
-    body.boats-tab-active .side-default-panel,
-    body.boats-tab-active .shop { display: none !important; }
+    body.boats-tab-active .side-default-panel { display: none !important; }
     .side-boats-grid { display: flex; flex-direction: column; gap: 6px; }
     .side-boats-grid button { width: 100%; }
+
+    /* Las mejoras del barco solo se muestran dentro de su pestaña (nunca en Normal/Contrarreloj fuera de ella ni en AFK) */
+    .shop { display: none; }
+    body.boats-tab-active:not(.afk-mode) .shop {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 8px;
+    }
 
     /* Modo AFK / Fondo de pantalla */
     body.afk-mode .app-layout {
@@ -381,7 +388,7 @@
       }
       .toolbar-row { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
       .toolbar-row button { min-height: 32px; padding: 4px 6px; font-size: 10px; }
-      .shop { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      body.boats-tab-active:not(.afk-mode) .shop { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
       .shop button { min-height: 34px; padding: 5px 6px; font-size: 10px; }
       .prestige-panel { width: 100%; }
 
@@ -431,7 +438,7 @@
       .hud-brand .title-tag, .ver-badge { display: none; }
       .mode-switch .mode-btn { min-height: 28px; padding: 3px 6px; font-size: 10px; }
       .stage { height: min(calc(100dvh - 154px), 76vw); }
-      .shop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      body.boats-tab-active:not(.afk-mode) .shop { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .touch-controls button { min-width: 78px; padding: 8px 12px; }
     }
 
@@ -442,7 +449,7 @@
       }
       .side-col { grid-template-columns: 1fr; }
       .hud { font-size: 10px; padding: 6px 8px; gap: 4px 7px; border-width: 2px; }
-      .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.boats-tab-active:not(.afk-mode) .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .prestige-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .touch-controls button { min-height: 56px; font-size: 14px; padding: 14px 8px; }
       body.afk-mode .stage-controls { top: 82px; }
@@ -522,7 +529,6 @@
     .toolbar-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .toolbar-row button { text-align: center; }
     .toolbar-row button.active-skin { background: #0f766e; border-color: #fde047; color: #fef08a; }
-    .shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; }
     .prestige-shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
     button, input { font-family: inherit; font-size: 12px; }
     button {
@@ -1481,6 +1487,16 @@
       }
     }
 
+    function setSideTab(tab) {
+      const isBoats = tab === "boats" && state.gameMode !== "afk";
+      document.body.classList.toggle("boats-tab-active", isBoats);
+      const tabDefaultBtn = document.getElementById("tabDefaultBtn");
+      const tabBoatsBtn = document.getElementById("tabBoatsBtn");
+      if (tabDefaultBtn) tabDefaultBtn.classList.toggle("active", !isBoats);
+      if (tabBoatsBtn) tabBoatsBtn.classList.toggle("active", isBoats);
+      if (isBoats) syncSideBoatButtons();
+    }
+
     function setGameMode(mode) {
       if (!["normal", "afk", "trial45"].includes(mode)) return;
       state.gameMode = mode;
@@ -1495,6 +1511,7 @@
       domCache.pauseOverlay.classList.remove("show");
       domCache.pauseBtn.classList.remove("active");
       document.body.classList.toggle("afk-mode", mode === "afk");
+      setSideTab("default");
       syncAfkCanvasSize();
 
       if (mode === "trial45") {
@@ -1687,7 +1704,7 @@
     function getUpgradeCost(base, lvl) { return Math.round(base * Math.pow(1.42, lvl - 1)); }
 
     function syncSideBoatButtons() {
-      if (!document.body.classList.contains("boats-tab-active")) return;
+      if (!document.body.classList.contains("boats-tab-active") || state.gameMode === "afk") return;
       const ids = ["upSpeed", "upHook", "upDepth", "upValue", "upMagnet", "upLure", "upBoat"];
       const grid = document.getElementById("sideBoatsGrid");
       if (!grid) return;
@@ -1778,8 +1795,8 @@
     };
 
     const tabDefaultBtn = document.getElementById("tabDefaultBtn"), tabBoatsBtn = document.getElementById("tabBoatsBtn");
-    tabDefaultBtn.onclick = () => { document.body.classList.remove("boats-tab-active"); tabDefaultBtn.classList.add("active"); tabBoatsBtn.classList.remove("active"); };
-    tabBoatsBtn.onclick = () => { document.body.classList.add("boats-tab-active"); tabBoatsBtn.classList.add("active"); tabDefaultBtn.classList.remove("active"); syncSideBoatButtons(); };
+    tabDefaultBtn.onclick = () => setSideTab("default");
+    tabBoatsBtn.onclick = () => setSideTab("boats");
 
     document.getElementById("toggleSidebarBtn").onclick = () => {
       state.sidebarHidden = !state.sidebarHidden;
@@ -2401,6 +2418,7 @@
 
     loadLocalSave();
     syncSidebarState();
+    setSideTab("default");
     document.getElementById("timeModeSelect").value = state.timeMode; document.getElementById("weatherModeSelect").value = state.weatherMode;
     musicSlider.value = Math.round(state.musicVol * 100); ambSlider.value = Math.round(state.ambVol * 100); pVolSlider.value = Math.round(state.musicVol * 100);
     document.getElementById("musicVolVal").textContent = `${musicSlider.value}%`; document.getElementById("ambVolVal").textContent = `${ambSlider.value}%`; document.getElementById("playerVolVal").textContent = `${musicSlider.value}%`;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.18</title>
+  <title>Pesca Pixel - MSP · V.4.19</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -40,7 +40,6 @@
     .side-col { display: flex; flex-direction: column; gap: 10px; }
     .main-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
-    /* Pestañas laterales: Panel vs Mejoras barco (excluyentes) */
     .side-tab-bar {
       display: flex;
       gap: 6px;
@@ -70,10 +69,8 @@
     .side-boats-grid { display: flex; flex-direction: column; gap: 6px; }
     .side-boats-grid button { width: 100%; }
 
-    /* Las mejoras del barco solo se muestran en el panel lateral; .shop queda oculto como origen de datos */
     .shop { display: none !important; }
 
-    /* Modo AFK / Fondo de pantalla */
     body.afk-mode .app-layout {
       max-width: none;
       width: 100vw;
@@ -94,8 +91,11 @@
       right: max(8px, env(safe-area-inset-right));
       z-index: 25;
       opacity: 0.88;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.35s ease;
     }
+    body.afk-mode.hud-dim .hud,
+    body.afk-mode.hud-dim .afk-map-bar,
+    body.afk-mode.hud-dim .stage-audio-bar { opacity: 0.24; }
     body.afk-mode .hud:hover { opacity: 1; }
     body.afk-mode .stage {
       border: none;
@@ -119,7 +119,6 @@
     body.afk-mode .settings-popover { top: 108px; right: 14px; z-index: 31; }
     body.afk-mode .toast { top: 68px; }
 
-    /* Selector de mapa flotante en AFK y pantalla completa */
     .afk-map-bar { display: none; }
     body.afk-mode .afk-map-bar,
     .stage:fullscreen .afk-map-bar,
@@ -137,7 +136,7 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(6px);
       opacity: 0.92;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.35s ease;
     }
     .afk-map-bar:hover { opacity: 1; }
     .afk-map-bar button {
@@ -156,7 +155,6 @@
       font-weight: 700;
     }
 
-    /* Barra flotante de música en AFK y pantalla completa */
     .stage-audio-bar { display: none; }
     body.afk-mode .stage-audio-bar,
     .stage:fullscreen .stage-audio-bar,
@@ -173,7 +171,7 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(6px);
       opacity: 0.92;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.35s ease;
     }
     .stage-audio-bar:hover { opacity: 1; }
     .stage-audio-bar button {
@@ -190,7 +188,6 @@
       color: #fef08a;
     }
 
-    /* Reproductor interno + Catálogo musical embebido */
     .player-bar {
       display: flex;
       flex-direction: column;
@@ -217,30 +214,16 @@
       border-color: #4ade80;
       color: #ecfdf5;
     }
-    .player-seek-row {
+    .player-seek-row, .player-vol-row {
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 10px;
-      color: #bae6fd;
     }
-    .player-seek-row input[type="range"] {
-      flex: 1;
-      accent-color: #38bdf8;
-      cursor: pointer;
-    }
-    .player-vol-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      color: #fde047;
-    }
-    .player-vol-row input[type="range"] {
-      flex: 1;
-      accent-color: #fde047;
-      cursor: pointer;
-    }
+    .player-seek-row { color: #bae6fd; }
+    .player-vol-row { color: #fde047; }
+    .player-seek-row input[type="range"] { flex: 1; accent-color: #38bdf8; cursor: pointer; }
+    .player-vol-row input[type="range"] { flex: 1; accent-color: #fde047; cursor: pointer; }
 
     .song-box {
       display: flex;
@@ -250,11 +233,7 @@
       border: 1px solid #fde047;
       padding: 7px 8px;
     }
-    .song-controls {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
+    .song-controls { display: flex; gap: 5px; flex-wrap: wrap; }
     .song-controls input[type="search"] {
       flex: 1 1 140px;
       min-width: 0;
@@ -265,12 +244,7 @@
       font-size: 11px;
     }
     .song-controls input::placeholder { color: #94a3b8; }
-    .song-controls button {
-      min-height: 32px;
-      padding: 5px 8px;
-      font-size: 11px;
-      text-align: center;
-    }
+    .song-controls button { min-height: 32px; padding: 5px 8px; font-size: 11px; text-align: center; }
     .song-status {
       display: flex;
       align-items: center;
@@ -309,26 +283,11 @@
       font-size: 10px;
       cursor: pointer;
     }
-    .catalog-item.playing {
-      border-color: #4ade80;
-      background: #0f293a;
-      color: #fef08a;
-    }
-    .catalog-name {
-      flex: 1;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .catalog-tag {
-      color: #7dd3fc;
-      font-size: 9px;
-      flex-shrink: 0;
-    }
+    .catalog-item.playing { border-color: #4ade80; background: #0f293a; color: #fef08a; }
+    .catalog-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .catalog-tag { color: #7dd3fc; font-size: 9px; flex-shrink: 0; }
     #ytApiHost { display: none; }
 
-    /* Cajón de búsqueda dentro del stage en AFK / pantalla completa */
     .stage-ytm-drawer {
       display: none;
       position: fixed;
@@ -345,7 +304,6 @@
     }
     .stage-ytm-drawer.open { display: flex; }
 
-    /* Tablet y pantallas intermedias: priorizar mapa completo sin recortes */
     @media (max-width: 1120px) {
       .app-layout { grid-template-columns: 1fr; }
       .main-col { order: -1; width: 100%; }
@@ -354,80 +312,31 @@
       .side-boats-panel { grid-column: 1 / -1; }
     }
 
-    /* Tablet / portátil en HORIZONTAL (landscape): mapa completo visible + controles separados a los bordes */
     @media (max-width: 1280px) and (orientation: landscape) {
-      body {
-        padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 70px) max(6px, env(safe-area-inset-left));
-      }
+      body { padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(6px, env(safe-area-inset-bottom)) + 70px) max(6px, env(safe-area-inset-left)); }
       .app-layout { gap: 6px; }
       .main-col { gap: 5px; align-items: center; }
       .hud { width: 100%; padding: 4px 8px; font-size: 10px; gap: 4px 8px; border-width: 2px; }
-      .stage {
-        width: auto;
-        max-width: 100%;
-        height: min(calc(100dvh - 168px), 74vw);
-        aspect-ratio: 320 / 256;
-        border-width: 2px;
-        box-shadow: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      canvas {
-        width: 100%;
-        height: 100%;
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        margin: 0 auto;
-      }
+      .stage { width: auto; max-width: 100%; height: min(calc(100dvh - 168px), 74vw); aspect-ratio: 320 / 256; border-width: 2px; box-shadow: none; display: flex; align-items: center; justify-content: center; }
+      canvas { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; margin: 0 auto; }
       .toolbar-row { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
       .toolbar-row button { min-height: 32px; padding: 4px 6px; font-size: 10px; }
       .shop button { min-height: 34px; padding: 5px 6px; font-size: 10px; }
       .prestige-panel { width: 100%; }
-
-      /* Ergonomía pulgares en tablet horizontal: IZQ y DER en extremos, ANZUELO en esquina derecha */
       .touch-controls {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: max(8px, env(safe-area-inset-bottom));
-        transform: none;
-        width: 100%;
-        background: transparent;
-        border: none;
-        box-shadow: none;
-        backdrop-filter: none;
+        position: fixed; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); transform: none;
+        width: 100%; background: transparent; border: none; box-shadow: none; backdrop-filter: none;
         padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        pointer-events: none;
+        display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
       }
-      .touch-controls .move-cluster {
-        display: flex;
-        gap: 10px;
-        pointer-events: auto;
-      }
-      .touch-controls .cast-cluster {
-        display: flex;
-        pointer-events: auto;
-      }
-      .touch-controls button {
-        min-height: 56px;
-        min-width: 96px;
-        padding: 10px 16px;
-        font-size: 13px;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
-      }
-      body.afk-mode .stage-audio-bar,
-      .stage:fullscreen .stage-audio-bar,
-      .stage:-webkit-full-screen .stage-audio-bar {
+      .touch-controls .move-cluster { display: flex; gap: 10px; pointer-events: auto; }
+      .touch-controls .cast-cluster { display: flex; pointer-events: auto; }
+      .touch-controls button { min-height: 56px; min-width: 96px; padding: 10px 16px; font-size: 13px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55); }
+      body.afk-mode .stage-audio-bar, .stage:fullscreen .stage-audio-bar, .stage:-webkit-full-screen .stage-audio-bar {
         bottom: calc(max(10px, env(safe-area-inset-bottom)) + 44px);
       }
     }
 
-    /* Celular en HORIZONTAL (landscape): HUD aún más compacto */
     @media (max-width: 932px) and (orientation: landscape) {
       .hud-brand .title-tag, .ver-badge { display: none; }
       .mode-switch .mode-btn { min-height: 28px; padding: 3px 6px; font-size: 10px; }
@@ -435,11 +344,8 @@
       .touch-controls button { min-width: 78px; padding: 8px 12px; }
     }
 
-    /* Celular / tablet en VERTICAL (portrait): barra inferior compacta */
     @media (max-width: 680px) and (orientation: portrait) {
-      body {
-        padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(10px, env(safe-area-inset-bottom)) + 78px) max(6px, env(safe-area-inset-left));
-      }
+      body { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(10px, env(safe-area-inset-bottom)) + 78px) max(6px, env(safe-area-inset-left)); }
       .side-col { grid-template-columns: 1fr; }
       .hud { font-size: 10px; padding: 6px 8px; gap: 4px 7px; border-width: 2px; }
       .prestige-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -459,37 +365,13 @@
       font-size: 10px; color: #fde047; background: #0b1320;
       border: 1px solid rgba(253, 224, 71, 0.55); padding: 1px 6px; letter-spacing: 0.05em; font-weight: 700;
     }
-    /* Botones de modo y panel estrictamente del mismo tamaño */
-    .mode-switch {
-      display: flex;
-      gap: 4px;
-      flex: 1 1 360px;
-      align-items: stretch;
-    }
+    .mode-switch { display: flex; gap: 4px; flex: 1 1 360px; align-items: stretch; }
     .mode-switch .mode-btn {
-      flex: 1 1 0;
-      min-width: 0;
-      height: 30px;
-      min-height: 30px;
-      padding: 0 8px;
-      font-size: 10px;
-      line-height: 1;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      background: #0b1320;
-      border: 1px solid #7dd3fc;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      flex: 1 1 0; min-width: 0; height: 30px; min-height: 30px; padding: 0 8px; font-size: 10px; line-height: 1;
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: #0b1320; border: 1px solid #7dd3fc; display: inline-flex; align-items: center; justify-content: center;
     }
-    .mode-switch .mode-btn.active {
-      background: #0284c7;
-      border-color: #fde047;
-      color: #fef08a;
-      font-weight: 700;
-    }
+    .mode-switch .mode-btn.active { background: #0284c7; border-color: #fde047; color: #fef08a; font-weight: 700; }
     .hud strong { color: #fde047; }
     .hud .event-active { color: #4ade80; }
     .hud .timer-active { color: #fb923c; }
@@ -509,15 +391,17 @@
     .icon-btn:hover { background: #1e3a5f; }
     .icon-btn.active { border-color: #4ade80; color: #4ade80; }
     .settings-popover {
-      position: absolute; top: 52px; right: 8px; z-index: 6; width: 260px; max-width: calc(100% - 16px);
+      position: absolute; top: 52px; right: 8px; z-index: 6; width: 272px; max-width: calc(100% - 16px);
       background: rgba(19, 34, 56, 0.98); border: 2px solid #fde047; padding: 10px;
-      display: none; flex-direction: column; gap: 9px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      display: none; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
     .settings-popover.open { display: flex; }
     .settings-popover label { font-size: 11px; color: #bae6fd; display: flex; flex-direction: column; gap: 4px; }
     .settings-popover select { background: #0b1320; color: #f8fafc; border: 2px solid #7dd3fc; padding: 6px 8px; font-family: inherit; font-size: 12px; }
     .settings-popover input[type="range"] { width: 100%; accent-color: #fde047; cursor: pointer; }
     .settings-note { font-size: 10px; color: #94a3b8; line-height: 1.3; }
+    .save-io-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .save-io-row button { min-height: 32px; padding: 5px 6px; font-size: 10px; text-align: center; }
     .toolbar-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .toolbar-row button { text-align: center; }
     .toolbar-row button.active-skin { background: #0f766e; border-color: #fde047; color: #fef08a; }
@@ -578,9 +462,10 @@
       pointer-events: none; white-space: nowrap; z-index: 4; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; }
-    .pause-overlay { position: absolute; inset: 0; display: none; place-items: center; background: rgba(7, 13, 23, 0.65); z-index: 3; pointer-events: none; }
+    .pause-overlay { position: absolute; inset: 0; display: none; place-items: center; background: rgba(7, 13, 23, 0.72); z-index: 3; }
     .pause-overlay.show { display: grid; }
-    .pause-box { background: #132238; border: 3px solid #fde047; color: #fde047; padding: 10px 18px; font-weight: 700; letter-spacing: 0.08em; font-size: 14px; text-align: center; }
+    .pause-box { background: #132238; border: 3px solid #fde047; color: #fde047; padding: 12px 20px; font-weight: 700; letter-spacing: 0.08em; font-size: 14px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .pause-box button { text-align: center; min-height: 34px; padding: 6px 14px; }
   </style>
 </head>
 <body>
@@ -672,6 +557,7 @@
           <span id="dexCount" class="meta">0/5</span>
         </div>
         <div id="dexGrid" class="dex-grid"></div>
+        <div id="prestigeProgressNote" class="meta">Próximo ★: 0/15 · Duplicados: 0m</div>
         <button id="prestigeBtn" type="button">Expedición / Prestigio (0/15)</button>
       </section>
 
@@ -688,7 +574,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.18</span>
+          <span class="ver-badge">V.4.19</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="toggleSidebarBtn" class="mode-btn" type="button" title="Mostrar u ocultar panel lateral">Panel</button>
@@ -727,7 +613,12 @@
           </div>
           <div id="drawerCatalogList" class="catalog-list"></div>
         </div>
-        <div id="pauseOverlay" class="pause-overlay"><div id="pauseBox" class="pause-box">PAUSA</div></div>
+        <div id="pauseOverlay" class="pause-overlay">
+          <div class="pause-box">
+            <div id="pauseBox">PAUSA</div>
+            <button id="retryTrialBtn" type="button" style="display:none;">Reintentar 45m</button>
+          </div>
+        </div>
         <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Ajustes">
           <label>
             Modo de hora
@@ -746,7 +637,7 @@
               <option value="storm">Forzar visual (sin bonus)</option>
             </select>
           </label>
-          <div class="settings-note">En modo AFK el mapa se extiende a lo ancho y el bote pesca peces reales con chance natural.</div>
+          <div class="settings-note">En forcejeo XL/reliquia, pulsa Espacio/S/ANZUELO con ritmo para estabilizar.</div>
           <label>
             Música: <span id="musicVolVal">65%</span>
             <input id="musicVolSlider" type="range" min="0" max="100" value="65" />
@@ -755,6 +646,11 @@
             Ambiente: <span id="ambVolVal">70%</span>
             <input id="ambVolSlider" type="range" min="0" max="100" value="70" />
           </label>
+          <div class="save-io-row">
+            <button id="exportSaveBtn" type="button">Exportar JSON</button>
+            <button id="importSaveBtn" type="button">Importar JSON</button>
+          </div>
+          <input id="importSaveInput" type="file" accept="application/json,.json" style="display:none;" />
           <button id="resetRunBtn" type="button" style="text-align:center;border-color:#fda4af;color:#fecdd3;">Reiniciar mejoras de sesión</button>
         </div>
         <div id="toast" class="toast"></div>
@@ -808,15 +704,22 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.18";
+    const GAME_VERSION = "V.4.19";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4, MAX_LURE_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v418";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v419";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+
+    const EVENTS = [
+      { id: "x2", label: "x2 PECES", durationMs: 12000 },
+      { id: "shiny", label: "CARDUMEN SHINY", durationMs: 12000 },
+      { id: "relics", label: "TORMENTA RELIQUIAS", durationMs: 12000 },
+      { id: "calm", label: "MAREA CALMA", durationMs: 14000 }
+    ];
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -920,6 +823,7 @@
       dexTitle: document.getElementById("dexTitle"),
       dexGrid: document.getElementById("dexGrid"),
       dexCount: document.getElementById("dexCount"),
+      prestigeProgressNote: document.getElementById("prestigeProgressNote"),
       bonusSummary: document.getElementById("bonusSummary"),
       relicList: document.getElementById("relicList"),
       prestigeBtn: document.getElementById("prestigeBtn"),
@@ -937,6 +841,7 @@
       toast: document.getElementById("toast"),
       pauseOverlay: document.getElementById("pauseOverlay"),
       pauseBox: document.getElementById("pauseBox"),
+      retryTrialBtn: document.getElementById("retryTrialBtn"),
       pauseBtn: document.getElementById("pauseBtn")
     };
 
@@ -963,15 +868,16 @@
       map: "ocean", baitSkin: "classic", timeMode: "cycle", weatherMode: "auto",
       muted: false,
       musicVol: 0.65, ambVol: 0.70,
-      coins: 0, bestScore: 0, caught: 0, streak: 1, prestige: 0, prestigePoints: 0,
+      coins: 0, bestScore: 0, caught: 0, streak: 1, duplicateRelicCoins: 0,
+      prestige: 0, prestigePoints: 0,
       prestigePerks: { current: 0, reel: 0, sonar: 0, relic: 0 },
       speedLvl: 1, hookLvl: 1, depthLvl: 1, valueLvl: 1, magnetLvl: 1, lureLvl: 1, boatIdx: 0,
-      boatX: 145, prevBoatX: 145, boatVelX: 0, afkDir: 1, afkCastCooldownMs: 3600,
+      boatX: 145, prevBoatX: 145, boatVelX: 0, afkDir: 1, afkCastCooldownMs: 3600, afkIdleMs: 0,
       afkHook: { state: "idle", x: 157, y: WATER_Y, targetY: 168, caught: null, willCatch: true },
       dex: {}, relics: {}, mapMastery: { ocean: 0, arctic: 0, reef: 0 },
       questsByMap: { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() },
       shakeTimerMs: 0, hitFlashMs: 0, catchFlashMs: 0, sonarPulse: 0, sonarScanTimerMs: 0, manualPause: false,
-      hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [] },
+      hook: { state: "idle", x: 160, y: WATER_Y, caughtList: [], struggleActive: false, tension: 0.62, struggleElapsedMs: 0 },
       keys: {}, fish: [], hazards: [], bgShips: [], bubbles: [], weatherDrops: [], splashes: [], boatWake: [],
       floorPlants: buildFloorPlants(BASE_WIDTH),
       iceChunks: [{ x: 16, y: 224, w: 26, h: 12, phase: 0, kind: "shard" }, { x: 102, y: 232, w: 32, h: 11, phase: 1.4, kind: "floe" }, { x: 204, y: 226, w: 28, h: 12, phase: 2.8, kind: "shard" }, { x: 278, y: 234, w: 24, h: 10, phase: 4.1, kind: "floe" }],
@@ -986,39 +892,50 @@
       reefTurtle: { x: 24, y: 126, dir: 1, speed: 0.14, phase: 0 },
       clouds: [{ x: 10, y: 8, w: 62, h: 13, speed: 0.09 }, { x: 96, y: 15, w: 78, h: 14, speed: 0.07 }, { x: 196, y: 7, w: 66, h: 12, speed: 0.10 }, { x: 268, y: 16, w: 56, h: 11, speed: 0.08 }],
       cloudAlpha: 0, weatherIntensity: 0,
-      dayPhaseMs: 0, event: { active: false, timerMs: 0, cooldownMs: 38000 }, weather: { active: false, timerMs: 0, cooldownMs: 18000 },
+      dayPhaseMs: 0,
+      event: { active: false, type: "x2", label: "x2 PECES", timerMs: 0, cooldownMs: 36000, index: 0 },
+      weather: { active: false, timerMs: 0, cooldownMs: 18000 },
       schoolCooldownMs: 15000, schoolCounter: 0, pausedByTab: false
     };
+
+    function resetHookAndEntities(clearEntities = false) {
+      state.hook.caughtList = [];
+      state.hook.state = "idle";
+      state.hook.y = WATER_Y;
+      state.hook.struggleActive = false;
+      state.hook.tension = 0.62;
+      state.hook.struggleElapsedMs = 0;
+      state.afkHook.state = "idle";
+      state.afkHook.y = WATER_Y;
+      state.afkHook.caught = null;
+      if (clearEntities) {
+        state.fish = [];
+        state.hazards = [];
+        state.weatherDrops = [];
+        state.splashes = [];
+        state.boatWake = [];
+      }
+    }
 
     function populateExtendedProps(worldW) {
       state.floorPlants = buildFloorPlants(worldW);
       state.bubbles = [];
       const bCount = Math.max(44, Math.round(44 * (worldW / BASE_WIDTH)));
       for (let i = 0; i < bCount; i++) state.bubbles.push({ x: Math.random() * worldW, y: WATER_Y + 8 + Math.random() * (canvas.height - WATER_Y - 12), r: Math.random() < 0.35 ? 2 : 1, speed: 0.16 + Math.random() * 0.24 });
-
       state.clouds = [];
-      for (let x = 10; x < worldW + 60; x += 92) {
-        state.clouds.push({ x, y: 7 + ((x * 7) % 12), w: 58 + ((x * 13) % 24), h: 11 + ((x * 3) % 4), speed: 0.07 + ((x * 11) % 4) * 0.01 });
-      }
+      for (let x = 10; x < worldW + 60; x += 92) state.clouds.push({ x, y: 7 + ((x * 7) % 12), w: 58 + ((x * 13) % 24), h: 11 + ((x * 3) % 4), speed: 0.07 + ((x * 11) % 4) * 0.01 });
       state.seagulls = [];
-      for (let x = 42; x < worldW - 40; x += 155) {
-        state.seagulls.push({ x, y: 20 + (x % 12), dir: x % 310 < 155 ? 1 : -1, speed: 0.18 + (x % 5) * 0.015, phase: x * 0.05, roost: 0 });
-      }
+      for (let x = 42; x < worldW - 40; x += 155) state.seagulls.push({ x, y: 20 + (x % 12), dir: x % 310 < 155 ? 1 : -1, speed: 0.18 + (x % 5) * 0.015, phase: x * 0.05, roost: 0 });
       state.iceChunks = [];
-      for (let x = 16; x < worldW - 24; x += 88) {
-        state.iceChunks.push({ x, y: 222 + (x % 13), w: 24 + (x % 10), h: 10 + (x % 3), phase: x * 0.04, kind: x % 176 < 88 ? "shard" : "floe" });
-      }
+      for (let x = 16; x < worldW - 24; x += 88) state.iceChunks.push({ x, y: 222 + (x % 13), w: 24 + (x % 10), h: 10 + (x % 3), phase: x * 0.04, kind: x % 176 < 88 ? "shard" : "floe" });
       state.driftIce = [];
-      for (let x = 30; x < worldW; x += 150) {
-        state.driftIce.push({ x, y: WATER_Y - (x % 2), w: 14 + (x % 8), speed: 0.05, dir: x % 300 < 150 ? 1 : -1 });
-      }
+      for (let x = 30; x < worldW; x += 150) state.driftIce.push({ x, y: WATER_Y - (x % 2), w: 14 + (x % 8), speed: 0.05, dir: x % 300 < 150 ? 1 : -1 });
       state.arcticVapor = [];
       for (let x = 88; x < worldW; x += 124) state.arcticVapor.push({ x, timerMs: 2500 + (x % 5000), activeMs: 0 });
       state.arcticBgFauna = [];
       for (let x = 64; x < worldW; x += 154) state.arcticBgFauna.push({ x, y: 94 + (x % 66), dir: x % 308 < 154 ? 1 : -1, speed: 0.12, kind: x % 308 < 154 ? "fish" : "seal" });
       state.frozenBubbles = [];
       for (let x = 48; x < worldW; x += 48) state.frozenBubbles.push({ x, y: 212 + (x % 16), r: 1 + (x % 2) });
-
       const coralColors = ["#f472b6", "#fb923c", "#a855f7", "#38bdf8", "#f43f5e"];
       state.reefCorals = [];
       for (let x = 28; x < worldW - 16; x += 62) state.reefCorals.push({ x, color: coralColors[Math.floor(x / 62) % coralColors.length], h: 9 + (x % 5), phase: x * 0.03 });
@@ -1032,8 +949,7 @@
       if (state.gameMode === "afk") {
         const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
         const vh = Math.max(180, window.innerHeight || document.documentElement.clientHeight || 720);
-        const ratio = vw / vh;
-        const targetW = Math.min(960, Math.max(BASE_WIDTH, Math.round(canvas.height * ratio)));
+        const targetW = Math.min(960, Math.max(BASE_WIDTH, Math.round(canvas.height * (vw / vh))));
         if (canvas.width !== targetW) {
           canvas.width = targetW;
           ctx.imageSmoothingEnabled = false;
@@ -1093,16 +1009,14 @@
     const customAudio = document.getElementById("customAudioPlayer");
     let localAudioUrl = "";
     let ytPlayer = null, ytApiReady = false, pendingYtId = "";
+    let audioSourceMode = "arcade"; // "arcade" | "custom" | "yt"
 
     function applyAudioVolumes() {
       const eff = state.muted ? 0 : state.musicVol;
       customAudio.volume = eff;
       customAudio.muted = state.muted;
       const muteBtn = document.getElementById("muteBtn");
-      if (muteBtn) {
-        muteBtn.textContent = state.muted ? "🔇" : "🔊";
-        muteBtn.title = state.muted ? "Activar sonido" : "Silenciar";
-      }
+      if (muteBtn) { muteBtn.textContent = state.muted ? "🔇" : "🔊"; muteBtn.title = state.muted ? "Activar sonido" : "Silenciar"; }
       if (ytPlayer) {
         try {
           if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(Math.round(eff * 100));
@@ -1115,8 +1029,7 @@
 
     const arcadeAudio = {
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0, ambGain: null, ambFilter: null, ambLfoGain: null,
-      filterText: "", _catalogSig: "",
-      tracks: buildCatalogTracks(),
+      filterText: "", _catalogSig: "", tracks: buildCatalogTracks(),
       effectiveVol() { return state.muted ? 0 : state.musicVol; },
       ensure() {
         try {
@@ -1145,37 +1058,31 @@
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
         const ambEff = state.muted ? 0 : state.ambVol;
-        const active = this.enabled && !state.pausedByTab && !state.manualPause;
+        const active = !state.pausedByTab && !state.manualPause && (this.enabled || audioSourceMode !== "arcade");
         this.ambGain.gain.setTargetAtTime((active ? (0.016 + intensity * 0.026) : 0) * ambEff, this.ctx.currentTime, 0.45);
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * ambEff : 0, this.ctx.currentTime, 0.45);
         this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.45);
       },
       renderCatalog(force = false) {
         const q = (this.filterText || "").trim().toLowerCase();
-        const sig = `${q}|${this.trackIdx}|${this.enabled ? 1 : 0}`;
+        const sig = `${q}|${this.trackIdx}|${this.enabled && audioSourceMode === "arcade" ? 1 : 0}`;
         if (!force && sig === this._catalogSig) return;
         this._catalogSig = sig;
-
-        const items = this.tracks
-          .map((t, idx) => ({ t, idx }))
-          .filter(({ t }) => !q || t.name.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q));
+        const items = this.tracks.map((t, idx) => ({ t, idx })).filter(({ t }) => !q || t.name.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q));
         const html = items.length
-          ? items.map(({ t, idx }) => `<div class="catalog-item ${idx === this.trackIdx && this.enabled ? "playing" : ""}" data-track="${idx}"><span class="catalog-name">${t.name}</span><span class="catalog-tag">${t.genre}</span></div>`).join("")
+          ? items.map(({ t, idx }) => `<div class="catalog-item ${idx === this.trackIdx && this.enabled && audioSourceMode === "arcade" ? "playing" : ""}" data-track="${idx}"><span class="catalog-name">${t.name}</span><span class="catalog-tag">${t.genre}</span></div>`).join("")
           : `<div class="meta">Sin coincidencias en el catálogo.</div>`;
         const mainEl = document.getElementById("catalogList");
         const drawerEl = document.getElementById("drawerCatalogList");
         if (mainEl) mainEl.innerHTML = html;
         if (drawerEl) drawerEl.innerHTML = html;
-        document.querySelectorAll(".catalog-item[data-track]").forEach(el => {
-          el.onclick = () => {
-            const idx = Number(el.getAttribute("data-track"));
-            this.playTrack(idx);
-          };
-        });
+        document.querySelectorAll(".catalog-item[data-track]").forEach(el => { el.onclick = () => this.playTrack(Number(el.getAttribute("data-track"))); });
         const badge = document.getElementById("catalogCountBadge");
         if (badge) badge.textContent = `${items.length}/${this.tracks.length}`;
       },
       playTrack(idx) {
+        stopExternalPlayersOnly();
+        audioSourceMode = "arcade";
         this.trackIdx = ((idx % this.tracks.length) + this.tracks.length) % this.tracks.length;
         this.step = 0;
         this.ensure();
@@ -1183,18 +1090,25 @@
         this.startLoop();
         this.updateAmbient(state.weatherIntensity, state.map);
         this.syncPlayerUI(true);
+        document.getElementById("songAudioLabel").textContent = `Catálogo: ${this.tracks[this.trackIdx].name}`;
         showToast(`Reproduciendo: ${this.tracks[this.trackIdx].name}`);
       },
       syncPlayerUI(renderList = false) {
         const chipTrack = this.tracks[this.trackIdx];
         const badge = document.getElementById("trackLabelBadge");
-        if (badge) badge.textContent = chipTrack.name;
+        if (badge) badge.textContent = audioSourceMode === "arcade" ? chipTrack.name : (audioSourceMode === "yt" ? "YouTube" : "Audio externo");
 
-        const playTxt = this.enabled ? "⏸ Pausa" : "⏯ Play";
+        let isPlaying = this.enabled;
+        if (audioSourceMode === "custom") isPlaying = !customAudio.paused;
+        else if (audioSourceMode === "yt" && ytPlayer && typeof ytPlayer.getPlayerState === "function") {
+          try { isPlaying = ytPlayer.getPlayerState() === 1; } catch (_) {}
+        }
+
+        const playTxt = isPlaying ? "⏸ Pausa" : "⏯ Play";
         const playBtn = document.getElementById("playPauseBtn");
-        if (playBtn) { playBtn.textContent = playTxt; playBtn.classList.toggle("active-play", this.enabled); }
+        if (playBtn) { playBtn.textContent = playTxt; playBtn.classList.toggle("active-play", isPlaying); }
         const stageMusicBtn = document.getElementById("stageMusicBtn");
-        if (stageMusicBtn) { stageMusicBtn.textContent = playTxt; stageMusicBtn.classList.toggle("music-on", this.enabled); }
+        if (stageMusicBtn) { stageMusicBtn.textContent = playTxt; stageMusicBtn.classList.toggle("music-on", isPlaying); }
         const stageTrackBtn = document.getElementById("stageTrackBtn");
         if (stageTrackBtn) stageTrackBtn.textContent = `⏭ ${chipTrack.name}`;
 
@@ -1207,8 +1121,7 @@
         if (curEl) curEl.textContent = fmtSec((curStep * chipTrack.tempoMs) / 1000);
         if (totEl) totEl.textContent = fmtSec((totalSteps * chipTrack.tempoMs) / 1000);
 
-        const eff = this.effectiveVol();
-        const pct = Math.round(eff * 100);
+        const pct = Math.round(this.effectiveVol() * 100);
         const pVol = document.getElementById("playerVolSlider");
         const pVal = document.getElementById("playerVolVal");
         if (pVol && document.activeElement !== pVol) pVol.value = String(Math.round(state.musicVol * 100));
@@ -1216,6 +1129,19 @@
         if (renderList) this.renderCatalog();
       },
       togglePlay() {
+        if (audioSourceMode === "custom") {
+          if (customAudio.paused) customAudio.play().catch(() => {}); else customAudio.pause();
+          this.syncPlayerUI(false);
+          return;
+        }
+        if (audioSourceMode === "yt" && ytPlayer) {
+          try {
+            const st = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : 2;
+            if (st === 1) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+          } catch (_) {}
+          this.syncPlayerUI(false);
+          return;
+        }
         this.ensure();
         this.enabled = !this.enabled;
         if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
@@ -1223,6 +1149,7 @@
         this.syncPlayerUI(true);
       },
       prevTrack() {
+        audioSourceMode = "arcade";
         const len = this.tracks.length;
         this.trackIdx = (this.trackIdx - 1 + len) % len;
         this.step = 0;
@@ -1231,6 +1158,7 @@
         showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
       nextTrack() {
+        audioSourceMode = "arcade";
         const len = this.tracks.length;
         this.trackIdx = (this.trackIdx + 1) % len;
         this.step = 0;
@@ -1259,7 +1187,7 @@
         const intervalId = setInterval(() => {
           if (this.timer !== intervalId) return;
           this.syncPlayerUI(false);
-          if (!this.enabled || state.pausedByTab || state.manualPause || !this.ctx) return;
+          if (!this.enabled || audioSourceMode !== "arcade" || state.pausedByTab || state.manualPause || !this.ctx) return;
           const freq = track.notes[this.step % track.notes.length];
           this.step++;
           if (this.step >= maxSteps) {
@@ -1282,7 +1210,7 @@
       stopLoop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
       sfx(freq, dur = 0.08) {
         const volBase = this.effectiveVol();
-        if (state.gameMode === "afk" || !this.enabled || state.pausedByTab || state.manualPause || !this.ctx || volBase <= 0.005) return;
+        if (state.gameMode === "afk" || state.muted || state.pausedByTab || state.manualPause || !this.ctx || volBase <= 0.005) return;
         const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
         osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.06 * volBase, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
@@ -1296,9 +1224,7 @@
       const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/|music\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/);
       return m ? m[1] : "";
     }
-    function isDirectAudioUrl(input) {
-      return /^https?:\/\/.+\.(mp3|ogg|wav|m4a|aac|flac)(\?.*)?$/i.test((input || "").trim());
-    }
+    function isDirectAudioUrl(input) { return /^https?:\/\/.+\.(mp3|ogg|wav|m4a|aac|flac)(\?.*)?$/i.test((input || "").trim()); }
     function ensureYouTubeApi(videoId) {
       pendingYtId = videoId;
       if (ytApiReady && window.YT && window.YT.Player) {
@@ -1307,8 +1233,9 @@
             height: "1", width: "1", videoId,
             playerVars: { autoplay: 1, controls: 0 },
             events: {
-              onReady: (ev) => { applyAudioVolumes(); ev.target.playVideo(); },
-              onError: () => { showToast("No se pudo reproducir ese ID en la API"); }
+              onReady: (ev) => { applyAudioVolumes(); ev.target.playVideo(); arcadeAudio.syncPlayerUI(false); },
+              onStateChange: () => arcadeAudio.syncPlayerUI(false),
+              onError: () => showToast("No se pudo reproducir ese ID en la API")
             }
           });
         } else {
@@ -1324,83 +1251,63 @@
         document.head.appendChild(tag);
       }
     }
-    window.onYouTubeIframeAPIReady = function () {
-      ytApiReady = true;
-      if (pendingYtId) ensureYouTubeApi(pendingYtId);
-    };
+    window.onYouTubeIframeAPIReady = function () { ytApiReady = true; if (pendingYtId) ensureYouTubeApi(pendingYtId); };
 
-    function stopExternalAudio() {
+    function stopExternalPlayersOnly() {
       customAudio.pause();
       customAudio.removeAttribute("src");
       customAudio.style.display = "none";
+      if (localAudioUrl) { URL.revokeObjectURL(localAudioUrl); localAudioUrl = ""; }
+      if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
+      pendingYtId = "";
+    }
+
+    function stopExternalAudio() {
+      stopExternalPlayersOnly();
+      audioSourceMode = "arcade";
       const fileInp = document.getElementById("localAudioInput");
       if (fileInp) fileInp.value = "";
-      if (localAudioUrl) {
-        URL.revokeObjectURL(localAudioUrl);
-        localAudioUrl = "";
-      }
-      if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
-        try { ytPlayer.stopVideo(); } catch (_) {}
-      }
-      pendingYtId = "";
       arcadeAudio.filterText = "";
       document.getElementById("songSearchInput").value = "";
       document.getElementById("drawerSongInput").value = "";
       document.getElementById("songAudioLabel").textContent = "Catálogo interno listo";
       arcadeAudio.renderCatalog(true);
+      arcadeAudio.syncPlayerUI(false);
     }
+
+    customAudio.addEventListener("play", () => arcadeAudio.syncPlayerUI(false));
+    customAudio.addEventListener("pause", () => arcadeAudio.syncPlayerUI(false));
 
     function handleSongSearch(rawQuery) {
       const q = (rawQuery || "").trim();
       const audioLabel = document.getElementById("songAudioLabel");
-      if (!q) {
-        arcadeAudio.filterText = "";
-        arcadeAudio.renderCatalog(true);
-        audioLabel.textContent = "Catálogo interno listo";
-        return;
-      }
+      if (!q) { stopExternalAudio(); return; }
       if (isDirectAudioUrl(q)) {
-        arcadeAudio.stopLoop();
-        arcadeAudio.enabled = false;
+        arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
         if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
-        customAudio.src = q;
-        applyAudioVolumes();
-        customAudio.style.display = "block";
-        customAudio.play().catch(() => {});
-        audioLabel.textContent = "Audio directo";
-        arcadeAudio.syncPlayerUI(true);
-        showToast("Reproduciendo audio en la página");
+        audioSourceMode = "custom";
+        customAudio.src = q; applyAudioVolumes(); customAudio.style.display = "block"; customAudio.play().catch(() => {});
+        audioLabel.textContent = "Audio directo"; arcadeAudio.syncPlayerUI(true); showToast("Reproduciendo audio en la página");
         return;
       }
       const vid = extractYouTubeId(q);
       if (vid) {
-        arcadeAudio.stopLoop();
-        arcadeAudio.enabled = false;
-        customAudio.pause();
-        customAudio.style.display = "none";
+        arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
+        customAudio.pause(); customAudio.style.display = "none";
+        audioSourceMode = "yt";
         ensureYouTubeApi(vid);
-        audioLabel.textContent = `YT ID: ${vid}`;
-        arcadeAudio.syncPlayerUI(true);
-        showToast("Reproduciendo vía YouTube IFrame API");
+        audioLabel.textContent = `YT ID: ${vid}`; arcadeAudio.syncPlayerUI(true); showToast("Reproduciendo vía YouTube IFrame API");
         return;
       }
-      arcadeAudio.filterText = q;
-      arcadeAudio.renderCatalog(true);
+      arcadeAudio.filterText = q; arcadeAudio.renderCatalog(true);
       const matchIdx = arcadeAudio.tracks.findIndex(t => t.name.toLowerCase().includes(q.toLowerCase()) || t.genre.toLowerCase().includes(q.toLowerCase()));
-      if (matchIdx >= 0) {
-        arcadeAudio.playTrack(matchIdx);
-        audioLabel.textContent = `Catálogo: ${arcadeAudio.tracks[matchIdx].name}`;
-      } else {
-        audioLabel.textContent = `Sin match: ${q}`;
-        showToast("No hay coincidencia en el catálogo interno");
-      }
+      if (matchIdx >= 0) { arcadeAudio.playTrack(matchIdx); }
+      else { audioLabel.textContent = `Sin match: ${q}`; showToast("No hay coincidencia en el catálogo interno"); }
     }
 
     function formatClock(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const mins = Math.floor(totalSec / 60);
-      const secs = totalSec % 60;
-      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      return `${String(Math.floor(totalSec / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}`;
     }
 
     function getCycleBlend() {
@@ -1417,66 +1324,90 @@
       else { const k = smooth((p - 0.87) / 0.13); night = 1 - k; day = k; label = "Día"; }
       return { label, day, sunset, night, p };
     }
-    function isWeatherActive() { if (state.weatherMode === "calm") return false; if (state.weatherMode === "storm") return true; return state.weather.active; }
-    function isWeatherBuffActive() { return state.gameMode !== "afk" && state.weatherMode === "auto" && state.weather.active; }
+    function isWeatherActive() {
+      if (state.event.active && state.event.type === "calm") return false;
+      if (state.weatherMode === "calm") return false;
+      if (state.weatherMode === "storm") return true;
+      return state.weather.active;
+    }
+    function isWeatherBuffActive() { return state.gameMode !== "afk" && state.weatherMode === "auto" && state.weather.active && !(state.event.active && state.event.type === "calm"); }
     function hexToRgb(hex) { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
     function blendPalette(blend, dayHex, sunsetHex, nightHex) {
       const d = hexToRgb(dayHex), s = hexToRgb(sunsetHex), n = hexToRgb(nightHex);
       return `rgb(${Math.round(d[0] * blend.day + s[0] * blend.sunset + n[0] * blend.night)},${Math.round(d[1] * blend.day + s[1] * blend.sunset + n[1] * blend.night)},${Math.round(d[2] * blend.day + s[2] * blend.sunset + n[2] * blend.night)})`;
     }
 
+    function applySaveData(d) {
+      if (!d || typeof d !== "object") return;
+      if (typeof d.sidebarHidden === "boolean") state.sidebarHidden = d.sidebarHidden;
+      if (typeof d.coins === "number") state.coins = Math.max(0, Math.floor(d.coins));
+      if (typeof d.caught === "number") state.caught = Math.max(0, Math.floor(d.caught));
+      if (typeof d.streak === "number") state.streak = Math.max(1, Math.min(12, Math.floor(d.streak)));
+      if (typeof d.duplicateRelicCoins === "number") state.duplicateRelicCoins = Math.max(0, Math.floor(d.duplicateRelicCoins));
+      if (typeof d.trialScore === "number") state.trialScore = Math.max(0, Math.floor(d.trialScore));
+      if (typeof d.trialCaught === "number") state.trialCaught = Math.max(0, Math.floor(d.trialCaught));
+      if (typeof d.trialRemainingMs === "number") state.trialRemainingMs = Math.max(0, Math.min(TRIAL_DURATION_MS, d.trialRemainingMs));
+      if (typeof d.trialFinished === "boolean") state.trialFinished = d.trialFinished;
+      if (typeof d.speedLvl === "number") state.speedLvl = Math.max(1, Math.min(MAX_SPEED_LVL, d.speedLvl));
+      if (typeof d.hookLvl === "number") state.hookLvl = Math.max(1, Math.min(MAX_HOOK_LVL, d.hookLvl));
+      if (typeof d.depthLvl === "number") state.depthLvl = Math.max(1, Math.min(MAX_DEPTH_LVL, d.depthLvl));
+      if (typeof d.valueLvl === "number") state.valueLvl = Math.max(1, Math.min(MAX_VALUE_LVL, d.valueLvl));
+      if (typeof d.magnetLvl === "number") state.magnetLvl = Math.max(1, Math.min(MAX_MAGNET_LVL, d.magnetLvl));
+      if (typeof d.lureLvl === "number") state.lureLvl = Math.max(1, Math.min(MAX_LURE_LVL, d.lureLvl));
+      if (typeof d.boatIdx === "number") state.boatIdx = Math.max(0, Math.min(3, d.boatIdx));
+      if (typeof d.bestScore === "number") state.bestScore = d.bestScore;
+      if (typeof d.bestTrialScore === "number") state.bestTrialScore = d.bestTrialScore;
+      if (typeof d.prestige === "number") state.prestige = d.prestige;
+      if (typeof d.prestigePoints === "number") state.prestigePoints = d.prestigePoints;
+      if (d.prestigePerks && typeof d.prestigePerks === "object") state.prestigePerks = { current: 0, reel: 0, sonar: 0, relic: 0, ...d.prestigePerks };
+      if (typeof d.map === "string" && FISH_BY_MAP[d.map]) state.map = d.map;
+      if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
+      if (typeof d.timeMode === "string" && ["cycle", "day", "sunset", "night"].includes(d.timeMode)) state.timeMode = d.timeMode;
+      if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
+      if (typeof d.muted === "boolean") state.muted = d.muted;
+      if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
+      if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
+      if (d.dex && typeof d.dex === "object") state.dex = d.dex;
+      if (d.relics && typeof d.relics === "object") for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Number(d.relics[k]) || 0);
+      if (d.mapMastery && typeof d.mapMastery === "object") state.mapMastery = { ocean: 0, arctic: 0, reef: 0, ...d.mapMastery };
+      if (d.questsByMap && typeof d.questsByMap === "object") {
+        for (const m of ["ocean", "arctic", "reef"]) if (d.questsByMap[m]) {
+          const base = createMapQuests();
+          for (const k of Object.keys(base)) if (d.questsByMap[m][k]) base[k] = { ...base[k], ...d.questsByMap[m][k] };
+          state.questsByMap[m] = base;
+        }
+      }
+    }
+
+    function buildSavePayload() {
+      return {
+        version: GAME_VERSION,
+        sidebarHidden: state.sidebarHidden,
+        coins: state.coins, caught: state.caught, streak: state.streak, duplicateRelicCoins: state.duplicateRelicCoins,
+        trialScore: state.trialScore, trialCaught: state.trialCaught, trialRemainingMs: state.trialRemainingMs, trialFinished: state.trialFinished,
+        speedLvl: state.speedLvl, hookLvl: state.hookLvl, depthLvl: state.depthLvl, valueLvl: state.valueLvl, magnetLvl: state.magnetLvl, lureLvl: state.lureLvl, boatIdx: state.boatIdx,
+        bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
+        map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
+        muted: state.muted, musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
+      };
+    }
+
     function loadLocalSave() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pesca_pixel_msp_v417");
-        if (raw) {
-          const d = JSON.parse(raw);
-          if (typeof d.sidebarHidden === "boolean") state.sidebarHidden = d.sidebarHidden;
-          if (typeof d.bestScore === "number") state.bestScore = d.bestScore;
-          if (typeof d.bestTrialScore === "number") state.bestTrialScore = d.bestTrialScore;
-          if (typeof d.prestige === "number") state.prestige = d.prestige;
-          if (typeof d.prestigePoints === "number") state.prestigePoints = d.prestigePoints;
-          if (d.prestigePerks && typeof d.prestigePerks === "object") state.prestigePerks = { current: 0, reel: 0, sonar: 0, relic: 0, ...d.prestigePerks };
-          if (typeof d.map === "string" && FISH_BY_MAP[d.map]) state.map = d.map;
-          if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
-          if (typeof d.timeMode === "string" && ["cycle", "day", "sunset", "night"].includes(d.timeMode)) state.timeMode = d.timeMode;
-          if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
-          if (typeof d.muted === "boolean") state.muted = d.muted;
-          if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
-          if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
-          if (d.dex && typeof d.dex === "object") state.dex = d.dex;
-          if (d.relics && typeof d.relics === "object") for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Number(d.relics[k]) || 0);
-          if (d.mapMastery && typeof d.mapMastery === "object") state.mapMastery = { ocean: 0, arctic: 0, reef: 0, ...d.mapMastery };
-          if (d.questsByMap && typeof d.questsByMap === "object") {
-            for (const m of ["ocean", "arctic", "reef"]) if (d.questsByMap[m]) {
-              const base = createMapQuests();
-              for (const k of Object.keys(base)) if (d.questsByMap[m][k]) base[k] = { ...base[k], ...d.questsByMap[m][k] };
-              state.questsByMap[m] = base;
-            }
-          }
-        }
-        localStorage.removeItem("pesca_pixel_msp_v417");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pesca_pixel_msp_v418");
+        if (raw) applySaveData(JSON.parse(raw));
         for (const key of LEGACY_KEYS) localStorage.removeItem(key);
       } catch (_) {}
     }
 
     function saveLocalSave() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          sidebarHidden: state.sidebarHidden,
-          bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
-          map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode,
-          muted: state.muted, musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
-        }));
-      } catch (_) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSavePayload())); } catch (_) {}
     }
 
     function syncSidebarState() {
       document.body.classList.toggle("sidebar-hidden", state.sidebarHidden);
       const btn = document.getElementById("toggleSidebarBtn");
-      if (btn) {
-        btn.textContent = "Panel";
-        btn.classList.toggle("active", !state.sidebarHidden);
-      }
+      if (btn) { btn.textContent = "Panel"; btn.classList.toggle("active", !state.sidebarHidden); }
     }
 
     function setSideTab(tab) {
@@ -1489,35 +1420,51 @@
       if (isBoats) syncSideBoatButtons();
     }
 
+    function resetTrialRun() {
+      state.trialRemainingMs = TRIAL_DURATION_MS;
+      state.trialFinished = false;
+      state.trialScore = 0;
+      state.trialCaught = 0;
+      state.streak = 1;
+      state.questsByMap = { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() };
+      state.mapMastery = { ocean: 0, arctic: 0, reef: 0 };
+      resetHookAndEntities(false);
+      domCache.retryTrialBtn.style.display = "none";
+      domCache.pauseOverlay.classList.remove("show");
+      saveLocalSave();
+      updateShopUI();
+      showToast("Contrarreloj (45 min) reiniciado");
+    }
+
     function setGameMode(mode) {
       if (!["normal", "afk", "trial45"].includes(mode)) return;
       state.gameMode = mode;
-      state.hook.caughtList = [];
-      state.hook.state = "idle";
-      state.hook.y = WATER_Y;
-      state.afkHook.state = "idle";
-      state.afkHook.y = WATER_Y;
-      state.afkHook.caught = null;
       state.afkCastCooldownMs = 3000;
+      state.afkIdleMs = 0;
+      document.body.classList.remove("hud-dim");
       state.manualPause = false;
+      domCache.retryTrialBtn.style.display = "none";
       domCache.pauseOverlay.classList.remove("show");
       domCache.pauseBtn.classList.remove("active");
       document.body.classList.toggle("afk-mode", mode === "afk");
+      resetHookAndEntities(false);
       setSideTab("default");
       syncAfkCanvasSize();
 
       if (mode === "trial45") {
-        state.trialRemainingMs = TRIAL_DURATION_MS;
-        state.trialFinished = false;
-        state.trialScore = 0;
-        state.trialCaught = 0;
-        state.streak = 1;
-        showToast("Contrarreloj (45 min) iniciado. ¡A competir!");
+        if (state.trialFinished) {
+          domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score: ${state.trialScore} · Peces: ${state.trialCaught}`;
+          domCache.retryTrialBtn.style.display = "inline-block";
+          domCache.pauseOverlay.classList.add("show");
+        } else {
+          showToast("Contrarreloj (45 min) activo");
+        }
       } else if (mode === "afk") {
         showToast("Modo AFK: elige tu mapa abajo y pesca real");
       } else {
         showToast("Modo Normal activado");
       }
+      saveLocalSave();
       updateShopUI();
     }
 
@@ -1541,6 +1488,7 @@
 
     function getRelicBonuses() { let valuePct = 0, hookPct = 0, boatPct = 0; for (const r of RELICS) { const cnt = Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0); if (!cnt) continue; if (r.stat === "value") valuePct += cnt * r.pct; if (r.stat === "hookSpeed") hookPct += cnt * r.pct; if (r.stat === "boatSpeed") boatPct += cnt * r.pct; } return { valuePct, hookPct, boatPct }; }
     function getPrestigeRequirement() { return Math.min(ALL_FISH.length, 15 + state.prestige * 5); }
+    function boatHazardStabilityBonus() { return state.boatIdx * 0.04; }
 
     function renderDexAndRelics() {
       const titles = { ocean: "BITÁCORA · MAR ABIERTO", arctic: "BITÁCORA · MAR ANTÁRTICO", reef: "BITÁCORA · ARRECIFE" }, pool = FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean;
@@ -1551,6 +1499,7 @@
       domCache.relicList.innerHTML = RELICS.map(r => `<div class="relic-row"><span>${r.name} (${Math.min(MAX_RELIC_COUNT, state.relics[r.id] || 0)}/${MAX_RELIC_COUNT})</span><span>${r.label}</span></div>`).join("");
       const unlockedAll = ALL_FISH.filter(f => (state.dex[f.id]?.count || 0) > 0).length;
       const req = getPrestigeRequirement();
+      domCache.prestigeProgressNote.textContent = `Próximo ★: ${unlockedAll}/${req} dex · Duplicados: +${state.duplicateRelicCoins}m`;
       domCache.prestigeBtn.textContent = `Expedición / Prestigio ★${state.prestige} (${unlockedAll}/${req} dex)`;
       domCache.prestigeBtn.disabled = unlockedAll < req || state.gameMode === "afk";
       renderQuests();
@@ -1570,11 +1519,15 @@
     function hookReelSpeed() { const b = getRelicBonuses(); return (1.35 + (state.hookLvl - 1) * 0.38) * (1 + b.hookPct / 100) * (1 + (state.prestigePerks.reel || 0) * 0.22) * mapScale(); }
     function valueMultiplier() { const b = getRelicBonuses(), maxStreak = 5 + (state.prestigePerks.current || 0), streakMult = 1 + (Math.min(maxStreak, state.streak) - 1) * 0.08; return (1 + (state.valueLvl - 1) * 0.32) * (1 + b.valuePct / 100) * (1 + state.prestige * 0.15 + (state.prestigePerks.current || 0) * 0.18) * streakMult; }
     function targetFishCount() {
-      const base = state.event.active ? 44 : 24;
+      const base = (state.event.active && state.event.type === "x2") ? 44 : 24;
       return state.gameMode === "afk" ? Math.round(base * (canvas.width / BASE_WIDTH)) : base;
     }
     function getWeatherValueMult() { return state.map === "ocean" && isWeatherBuffActive() ? 1.15 : 1; }
-    function getHazardSpeedMult() { return state.map === "arctic" && isWeatherBuffActive() ? 0.7 : 1; }
+    function getHazardSpeedMult() {
+      if (state.event.active && state.event.type === "calm") return 0;
+      const boatMult = Math.max(0.76, 1 - boatHazardStabilityBonus());
+      return (state.map === "arctic" && isWeatherBuffActive() ? 0.7 : 1) * boatMult;
+    }
     function getFishSpeedMult() { return state.map === "reef" && isWeatherBuffActive() ? 1.22 : 1; }
     function getWeatherLabel() {
       const base = state.map === "arctic" ? "Nieve" : (state.map === "reef" ? "Brisa" : "Lluvia");
@@ -1593,7 +1546,9 @@
     }
     function togglePause() {
       if (state.gameMode === "afk") { showToast("En modo AFK el fondo sigue corriendo"); return; }
+      if (state.trialFinished) return;
       state.manualPause = !state.manualPause;
+      domCache.retryTrialBtn.style.display = "none";
       domCache.pauseBox.textContent = "PAUSA";
       domCache.pauseOverlay.classList.toggle("show", state.manualPause);
       domCache.pauseBtn.classList.toggle("active", state.manualPause);
@@ -1603,8 +1558,10 @@
 
     function spawnFish(override = null) {
       const blend = getCycleBlend(), activeWeather = isWeatherActive();
-      const shinyChance = (blend.night > 0.5 ? 0.12 : 0.06) + (activeWeather ? 0.04 : 0);
-      const relicAttachChance = 0.015 * (1 + (state.prestigePerks.relic || 0) * 0.35);
+      const shinyBoost = (state.event.active && state.event.type === "shiny") ? 0.35 : 0;
+      const shinyChance = (blend.night > 0.5 ? 0.12 : 0.06) + (activeWeather ? 0.04 : 0) + shinyBoost;
+      const relicBoost = (state.event.active && state.event.type === "relics") ? 3.2 : 1;
+      const relicAttachChance = 0.015 * relicBoost * (1 + (state.prestigePerks.relic || 0) * 0.35);
       const pool = FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean, type = override?.type || pool[Math.floor(Math.random() * pool.length)];
       const dir = override?.dir ?? (Math.random() < 0.5 ? 1 : -1);
       const scale = override?.scale ?? (type.big && Math.random() < 0.42 ? 2 : 1);
@@ -1614,10 +1571,7 @@
       let x = override?.x ?? (dir === 1 ? -size.w - 6 : canvas.width + 6);
       if (!override?.schoolId) {
         for (let attempt = 0; attempt < 4; attempt++) {
-          const overlap = state.fish.some(other =>
-            Math.abs(other.x - x) < (other.w + size.w) * 0.65 + 8 &&
-            Math.abs(other.y - y) < (other.h + size.h) * 0.65 + 6
-          );
+          const overlap = state.fish.some(other => Math.abs(other.x - x) < (other.w + size.w) * 0.65 + 8 && Math.abs(other.y - y) < (other.h + size.h) * 0.65 + 6);
           if (!overlap) break;
           y = type.minY + Math.random() * Math.max(4, type.maxY - type.minY - size.h);
           x += dir === 1 ? -(18 + Math.random() * 24) : (18 + Math.random() * 24);
@@ -1629,11 +1583,8 @@
       const pool = (FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean).filter(f => !f.big), type = pool[Math.floor(Math.random() * pool.length)], dir = Math.random() < 0.5 ? 1 : -1, schoolId = "s_" + (++state.schoolCounter);
       const baseY = type.minY + Math.random() * Math.max(16, type.maxY - type.minY - 38), startX = dir === 1 ? -14 : canvas.width + 14;
       for (let i = 0; i < 8; i++) {
-        const jitterX = (Math.random() - 0.5) * 14;
-        const jitterY = (Math.random() - 0.5) * 16;
-        const spreadX = (i * 15 + Math.random() * 9) * dir;
-        const y = Math.max(type.minY, Math.min(type.maxY - 8, baseY + jitterY));
-        spawnFish({ type, dir, scale: 1, schoolId, relicId: null, isShiny: false, x: startX - spreadX + jitterX, y, phase: Math.random() * Math.PI * 2 });
+        const y = Math.max(type.minY, Math.min(type.maxY - 8, baseY + (Math.random() - 0.5) * 16));
+        spawnFish({ type, dir, scale: 1, schoolId, relicId: null, isShiny: false, x: startX - (i * 15 + Math.random() * 9) * dir + (Math.random() - 0.5) * 14, y, phase: Math.random() * Math.PI * 2 });
       }
       if (state.gameMode !== "afk") showToast(`¡Cardumen de ${type.name}!`);
     }
@@ -1649,26 +1600,20 @@
       const dir = Math.random() < 0.5 ? 1 : -1;
       const kind = state.bgShips.length === 0 ? (Math.random() < 0.55 ? "sail" : "cargo") : (state.bgShips[0].kind === "sail" ? "cargo" : "sail");
       let x = dir === 1 ? -46 : canvas.width + 46;
-      if (state.bgShips.length > 0) { const other = state.bgShips[0]; if (Math.abs(other.x - x) < 92) x = other.x > canvas.width * 0.5 ? -46 : canvas.width + 46; }
+      if (state.bgShips.length > 0 && Math.abs(state.bgShips[0].x - x) < 92) x = state.bgShips[0].x > canvas.width * 0.5 ? -46 : canvas.width + 46;
       state.bgShips.push({ x, y: WATER_Y + (kind === "sail" ? 0 : 2), dir, kind, speed: 0.14 + Math.random() * 0.08 });
     }
     function setBaitSkin(skinId) { if (!BAIT_SKINS[skinId]) return; state.baitSkin = skinId; const m = { classic: "skinClassic", cyan: "skinCyan", ruby: "skinRuby", gold: "skinGold" }; for (const [k, id] of Object.entries(m)) document.getElementById(id).classList.toggle("active-skin", k === skinId); saveLocalSave(); showToast(`Skin de cebo: ${BAIT_SKINS[skinId].name}`); }
     function syncMapButtons(mapId) {
-      for (const [m, ids] of [
-        ["ocean", ["mapOceanBtn", "afkMapOceanBtn"]],
-        ["arctic", ["mapArcticBtn", "afkMapArcticBtn"]],
-        ["reef", ["mapReefBtn", "afkMapReefBtn"]]
-      ]) {
-        for (const id of ids) {
-          const el = document.getElementById(id);
-          if (el) el.classList.toggle("active-map", m === mapId);
-        }
+      for (const [m, ids] of [["ocean", ["mapOceanBtn", "afkMapOceanBtn"]], ["arctic", ["mapArcticBtn", "afkMapArcticBtn"]], ["reef", ["mapReefBtn", "afkMapReefBtn"]]]) {
+        for (const id of ids) { const el = document.getElementById(id); if (el) el.classList.toggle("active-map", m === mapId); }
       }
     }
     function setMap(mapId) {
-      if (!FISH_BY_MAP[mapId]) return; state.map = mapId; state.boatIdx = Math.max(0, Math.min(3, Number(state.boatIdx) || 0)); state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y;
-      state.afkHook.state = "idle"; state.afkHook.y = WATER_Y; state.afkHook.caught = null;
-      state.fish = []; state.hazards = []; state.weatherDrops = []; state.splashes = []; state.boatWake = [];
+      if (!FISH_BY_MAP[mapId]) return;
+      state.map = mapId;
+      state.boatIdx = Math.max(0, Math.min(3, Number(state.boatIdx) || 0));
+      resetHookAndEntities(true);
       for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
       const hazTarget = state.gameMode === "afk" ? Math.max(4, Math.round(4 * (canvas.width / BASE_WIDTH))) : 4;
       for (let i = 0; i < hazTarget; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
@@ -1681,13 +1626,22 @@
     spawnBgShip(); if (state.bgShips[0]) { state.bgShips[0].x = 58; state.bgShips[0].kind = "sail"; state.bgShips[0].y = WATER_Y; }
     spawnBgShip(); if (state.bgShips[1]) { state.bgShips[1].x = 205; state.bgShips[1].kind = "cargo"; state.bgShips[1].y = WATER_Y + 2; }
 
+    function triggerStrugglePulse() {
+      if (!state.hook.struggleActive || state.hook.state !== "reeling") return;
+      const gain = 0.14 + state.lureLvl * 0.025;
+      state.hook.tension = Math.min(1, state.hook.tension + gain);
+      arcadeAudio.sfx(640, 0.045);
+    }
+
     function startCast() {
       if (state.manualPause || state.gameMode === "afk") return;
-      if (state.gameMode === "trial45" && state.trialFinished) { showToast("Tiempo terminado. Cambia de modo o reinicia."); return; }
+      if (state.gameMode === "trial45" && state.trialFinished) { showToast("Tiempo terminado. Usa Reintentar 45m."); return; }
+      if (state.hook.state === "reeling" && state.hook.struggleActive) { triggerStrugglePulse(); return; }
       arcadeAudio.ensure();
       if (state.hook.state === "idle") {
         arcadeAudio.sfx(330, 0.06);
         state.hook.state = "dropping"; state.hook.caughtList = [];
+        state.hook.struggleActive = false; state.hook.tension = 0.62; state.hook.struggleElapsedMs = 0;
         state.hook.x = state.boatX + 12; state.hook.y = WATER_Y - 4;
         state.sonarPulse = 1; state.sonarScanTimerMs = 3200 + state.magnetLvl * 1100;
       }
@@ -1700,13 +1654,8 @@
       const ids = ["upSpeed", "upHook", "upDepth", "upValue", "upMagnet", "upLure", "upBoat"];
       const grid = document.getElementById("sideBoatsGrid");
       if (!grid) return;
-      grid.innerHTML = ids.map(id => {
-        const src = document.getElementById(id);
-        return `<button type="button" data-mirror="${id}" ${src.disabled ? "disabled" : ""}>${src.textContent}</button>`;
-      }).join("");
-      grid.querySelectorAll("button[data-mirror]").forEach(btn => {
-        btn.onclick = () => document.getElementById(btn.getAttribute("data-mirror")).click();
-      });
+      grid.innerHTML = ids.map(id => { const src = document.getElementById(id); return `<button type="button" data-mirror="${id}" ${src.disabled ? "disabled" : ""}>${src.textContent}</button>`; }).join("");
+      grid.querySelectorAll("button[data-mirror]").forEach(btn => { btn.onclick = () => document.getElementById(btn.getAttribute("data-mirror")).click(); });
     }
 
     function updateShopUI() {
@@ -1749,19 +1698,22 @@
 
       domCache.cycleLabel.textContent = getCycleBlend().label; domCache.weatherLabel.textContent = getWeatherLabel();
       domCache.eventWrap.style.display = state.event.active && !isAfk ? "inline" : "none";
-      if (state.event.active && !isAfk) domCache.eventLabel.textContent = `x2 PECES (${Math.ceil(state.event.timerMs / 1000)}s)`;
+      if (state.event.active && !isAfk) domCache.eventLabel.textContent = `${state.event.label} (${Math.ceil(state.event.timerMs / 1000)}s)`;
       syncSideBoatButtons();
       renderDexAndRelics();
     }
 
-    const spendWallet = (cost) => { if (state.gameMode === "trial45") { if (state.trialScore < cost) return false; state.trialScore -= cost; return true; } if (state.coins < cost) return false; state.coins -= cost; return true; };
-    document.getElementById("upSpeed").onclick = () => { const c = getUpgradeCost(65, state.speedLvl); if (state.speedLvl < MAX_SPEED_LVL && spendWallet(c)) { state.speedLvl++; updateShopUI(); } };
-    document.getElementById("upHook").onclick = () => { const c = getUpgradeCost(95, state.hookLvl); if (state.hookLvl < MAX_HOOK_LVL && spendWallet(c)) { state.hookLvl++; updateShopUI(); } };
-    document.getElementById("upDepth").onclick = () => { const c = getUpgradeCost(85, state.depthLvl); if (state.depthLvl < MAX_DEPTH_LVL && spendWallet(c)) { state.depthLvl++; updateShopUI(); } };
-    document.getElementById("upValue").onclick = () => { const c = getUpgradeCost(115, state.valueLvl); if (state.valueLvl < MAX_VALUE_LVL && spendWallet(c)) { state.valueLvl++; updateShopUI(); } };
-    document.getElementById("upMagnet").onclick = () => { const c = getUpgradeCost(110, state.magnetLvl); if (state.magnetLvl < MAX_MAGNET_LVL && spendWallet(c)) { state.magnetLvl++; updateShopUI(); } };
-    document.getElementById("upLure").onclick = () => { const c = getUpgradeCost(125, state.lureLvl); if (state.lureLvl < MAX_LURE_LVL && spendWallet(c)) { state.lureLvl++; updateShopUI(); } };
-    document.getElementById("upBoat").onclick = () => { const mapBoats = BOATS_BY_MAP[state.map] || BOATS_BY_MAP.ocean, nb = mapBoats[state.boatIdx + 1]; if (nb && spendWallet(nb.price)) { state.boatIdx++; showToast(`¡Nuevo aspecto: ${nb.name}!`); updateShopUI(); } };
+    const spendWallet = (cost) => {
+      if (state.gameMode === "trial45") { if (state.trialScore < cost) return false; state.trialScore -= cost; saveLocalSave(); return true; }
+      if (state.coins < cost) return false; state.coins -= cost; saveLocalSave(); return true;
+    };
+    document.getElementById("upSpeed").onclick = () => { const c = getUpgradeCost(65, state.speedLvl); if (state.speedLvl < MAX_SPEED_LVL && spendWallet(c)) { state.speedLvl++; saveLocalSave(); updateShopUI(); } };
+    document.getElementById("upHook").onclick = () => { const c = getUpgradeCost(95, state.hookLvl); if (state.hookLvl < MAX_HOOK_LVL && spendWallet(c)) { state.hookLvl++; saveLocalSave(); updateShopUI(); } };
+    document.getElementById("upDepth").onclick = () => { const c = getUpgradeCost(85, state.depthLvl); if (state.depthLvl < MAX_DEPTH_LVL && spendWallet(c)) { state.depthLvl++; saveLocalSave(); updateShopUI(); } };
+    document.getElementById("upValue").onclick = () => { const c = getUpgradeCost(115, state.valueLvl); if (state.valueLvl < MAX_VALUE_LVL && spendWallet(c)) { state.valueLvl++; saveLocalSave(); updateShopUI(); } };
+    document.getElementById("upMagnet").onclick = () => { const c = getUpgradeCost(110, state.magnetLvl); if (state.magnetLvl < MAX_MAGNET_LVL && spendWallet(c)) { state.magnetLvl++; saveLocalSave(); updateShopUI(); } };
+    document.getElementById("upLure").onclick = () => { const c = getUpgradeCost(125, state.lureLvl); if (state.lureLvl < MAX_LURE_LVL && spendWallet(c)) { state.lureLvl++; saveLocalSave(); updateShopUI(); } };
+    document.getElementById("upBoat").onclick = () => { const mapBoats = BOATS_BY_MAP[state.map] || BOATS_BY_MAP.ocean, nb = mapBoats[state.boatIdx + 1]; if (nb && spendWallet(nb.price)) { state.boatIdx++; saveLocalSave(); showToast(`¡Nuevo aspecto: ${nb.name}! (+${Math.round(boatHazardStabilityBonus() * 100)}% estabilidad)`); updateShopUI(); } };
 
     const buyPerk = (key, base) => { const cost = base + (state.prestigePerks[key] || 0); if (state.prestigePoints < cost) return; state.prestigePoints -= cost; state.prestigePerks[key] = (state.prestigePerks[key] || 0) + 1; saveLocalSave(); arcadeAudio.sfx(988, 0.14); showToast("Mejora de prestigio activada"); updateShopUI(); };
     document.getElementById("pCurrent").onclick = () => buyPerk("current", 1); document.getElementById("pReel").onclick = () => buyPerk("reel", 1); document.getElementById("pSonar").onclick = () => buyPerk("sonar", 1); document.getElementById("pRelic").onclick = () => buyPerk("relic", 2);
@@ -1769,48 +1721,68 @@
     document.getElementById("prestigeBtn").onclick = () => {
       const unlockedAll = ALL_FISH.filter(f => (state.dex[f.id]?.count || 0) > 0).length, req = getPrestigeRequirement();
       if (unlockedAll < req) { showToast(`Necesitas ${req} especies únicas`); return; }
-      state.prestige += 1; state.prestigePoints += 3; state.coins = 0; state.streak = 1; state.dex = {};
+      state.prestige += 1; state.prestigePoints += 3; state.coins = 0; state.streak = 1; state.duplicateRelicCoins = 0; state.dex = {};
       state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.lureLvl = 1; state.boatIdx = 0;
       state.mapMastery = { ocean: 0, arctic: 0, reef: 0 }; state.questsByMap = { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() };
       saveLocalSave(); updateShopUI(); showToast(`¡Prestigio ★${state.prestige}! +3 PTS (bitácora reiniciada)`);
     };
 
     const gearBtn = document.getElementById("gearBtn"), settingsPopover = document.getElementById("settingsPopover");
+    document.getElementById("retryTrialBtn").onclick = resetTrialRun;
     document.getElementById("resetRunBtn").onclick = () => {
-      state.coins = 0; state.trialScore = 0; state.trialCaught = 0; state.trialRemainingMs = TRIAL_DURATION_MS; state.trialFinished = false; state.streak = 1;
+      state.coins = 0; state.caught = 0; state.duplicateRelicCoins = 0; state.trialScore = 0; state.trialCaught = 0; state.trialRemainingMs = TRIAL_DURATION_MS; state.trialFinished = false; state.streak = 1;
       state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.lureLvl = 1; state.boatIdx = 0;
-      state.hook.caughtList = []; state.hook.state = "idle"; state.hook.y = WATER_Y;
+      resetHookAndEntities(false);
+      domCache.retryTrialBtn.style.display = "none";
       domCache.pauseOverlay.classList.remove("show");
       settingsPopover.classList.remove("open");
-      updateShopUI();
+      saveLocalSave(); updateShopUI();
       showToast("Mejoras de sesión reiniciadas");
     };
 
-    const tabDefaultBtn = document.getElementById("tabDefaultBtn"), tabBoatsBtn = document.getElementById("tabBoatsBtn");
-    tabDefaultBtn.onclick = () => setSideTab("default");
-    tabBoatsBtn.onclick = () => setSideTab("boats");
-
-    document.getElementById("toggleSidebarBtn").onclick = () => {
-      state.sidebarHidden = !state.sidebarHidden;
-      syncSidebarState();
-      saveLocalSave();
-      showToast(state.sidebarHidden ? "Panel lateral oculto" : "Panel lateral visible");
+    document.getElementById("exportSaveBtn").onclick = () => {
+      try {
+        const blob = new Blob([JSON.stringify(buildSavePayload(), null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `pesca-pixel-save-v419.json`; a.click();
+        URL.revokeObjectURL(url);
+        showToast("Partida exportada en JSON");
+      } catch (_) { showToast("No se pudo exportar"); }
+    };
+    const importSaveInput = document.getElementById("importSaveInput");
+    document.getElementById("importSaveBtn").onclick = () => importSaveInput.click();
+    importSaveInput.onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applySaveData(JSON.parse(String(reader.result || "{}")));
+          saveLocalSave();
+          syncSidebarState();
+          setBaitSkin(state.baitSkin);
+          setMap(state.map);
+          updateShopUI();
+          showToast("Partida importada correctamente");
+        } catch (_) { showToast("Archivo JSON inválido"); }
+      };
+      reader.readAsText(file);
+      importSaveInput.value = "";
     };
 
+    document.getElementById("tabDefaultBtn").onclick = () => setSideTab("default");
+    document.getElementById("tabBoatsBtn").onclick = () => setSideTab("boats");
+    document.getElementById("toggleSidebarBtn").onclick = () => { state.sidebarHidden = !state.sidebarHidden; syncSidebarState(); saveLocalSave(); showToast(state.sidebarHidden ? "Panel lateral oculto" : "Panel lateral visible"); };
     document.getElementById("modeNormalBtn").onclick = () => setGameMode("normal");
     document.getElementById("modeAfkBtn").onclick = () => setGameMode("afk");
     document.getElementById("modeTrialBtn").onclick = () => setGameMode("trial45");
 
     document.getElementById("fullscreenBtn").onclick = async () => {
-      try {
-        if (!document.fullscreenElement) await document.getElementById("stageBox").requestFullscreen();
-        else await document.exitFullscreen();
-      } catch (_) { showToast("Usa el modo AFK o F11 del navegador"); }
+      try { if (!document.fullscreenElement) await document.getElementById("stageBox").requestFullscreen(); else await document.exitFullscreen(); }
+      catch (_) { showToast("Usa el modo AFK o F11 del navegador"); }
     };
-    document.addEventListener("fullscreenchange", () => {
-      syncMapButtons(state.map);
-      arcadeAudio.syncPlayerUI(true);
-    });
+    document.addEventListener("fullscreenchange", () => { syncMapButtons(state.map); arcadeAudio.syncPlayerUI(true); });
 
     domCache.pauseBtn.onclick = togglePause;
     document.getElementById("skinClassic").onclick = () => setBaitSkin("classic"); document.getElementById("skinCyan").onclick = () => setBaitSkin("cyan"); document.getElementById("skinRuby").onclick = () => setBaitSkin("ruby"); document.getElementById("skinGold").onclick = () => setBaitSkin("gold");
@@ -1822,16 +1794,10 @@
 
     const musicSlider = document.getElementById("musicVolSlider"), ambSlider = document.getElementById("ambVolSlider"), pVolSlider = document.getElementById("playerVolSlider");
     const syncAllMusicVol = (pct) => {
-      state.musicVol = Math.max(0, Math.min(1, Number(pct) / 100));
-      state.muted = false;
-      musicSlider.value = String(Math.round(state.musicVol * 100));
-      pVolSlider.value = String(Math.round(state.musicVol * 100));
-      document.getElementById("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
-      document.getElementById("playerVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
-      applyAudioVolumes();
-      arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
-      arcadeAudio.syncPlayerUI(false);
-      saveLocalSave();
+      state.musicVol = Math.max(0, Math.min(1, Number(pct) / 100)); state.muted = false;
+      musicSlider.value = String(Math.round(state.musicVol * 100)); pVolSlider.value = String(Math.round(state.musicVol * 100));
+      document.getElementById("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`; document.getElementById("playerVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
+      applyAudioVolumes(); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); arcadeAudio.syncPlayerUI(false); saveLocalSave();
     };
     musicSlider.oninput = (e) => syncAllMusicVol(e.target.value);
     pVolSlider.oninput = (e) => syncAllMusicVol(e.target.value);
@@ -1843,69 +1809,46 @@
     document.getElementById("muteBtn").onclick = () => arcadeAudio.toggleMute();
     document.getElementById("playerSeekSlider").oninput = (e) => arcadeAudio.seekPct(Number(e.target.value));
 
-    const songInput = document.getElementById("songSearchInput");
-    const localAudioInput = document.getElementById("localAudioInput");
+    const songInput = document.getElementById("songSearchInput"), localAudioInput = document.getElementById("localAudioInput");
     document.getElementById("localAudioBtn").onclick = () => localAudioInput.click();
     localAudioInput.onchange = (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      arcadeAudio.stopLoop();
-      arcadeAudio.enabled = false;
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
       if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
       if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
-      localAudioUrl = URL.createObjectURL(file);
-      customAudio.src = localAudioUrl;
-      applyAudioVolumes();
-      customAudio.style.display = "block";
-      customAudio.play().catch(() => {});
-      document.getElementById("songAudioLabel").textContent = `Local: ${file.name}`;
-      arcadeAudio.syncPlayerUI(true);
-      showToast(`Reproduciendo: ${file.name}`);
+      localAudioUrl = URL.createObjectURL(file); audioSourceMode = "custom";
+      customAudio.src = localAudioUrl; applyAudioVolumes(); customAudio.style.display = "block"; customAudio.play().catch(() => {});
+      document.getElementById("songAudioLabel").textContent = `Local: ${file.name}`; arcadeAudio.syncPlayerUI(true); showToast(`Reproduciendo: ${file.name}`);
     };
     document.getElementById("songSearchBtn").onclick = () => handleSongSearch(songInput.value);
     document.getElementById("songStopBtn").onclick = stopExternalAudio;
-    songInput.addEventListener("input", () => {
-      const q = songInput.value.trim();
-      if (!isDirectAudioUrl(q) && !extractYouTubeId(q)) {
-        arcadeAudio.filterText = q;
-        arcadeAudio.renderCatalog(true);
-      }
-    });
-    songInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); handleSongSearch(songInput.value); }
-    });
+    songInput.addEventListener("input", () => { const q = songInput.value.trim(); if (!isDirectAudioUrl(q) && !extractYouTubeId(q)) { arcadeAudio.filterText = q; arcadeAudio.renderCatalog(true); } });
+    songInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); handleSongSearch(songInput.value); } });
 
     document.getElementById("stageMusicBtn").onclick = () => arcadeAudio.togglePlay();
     document.getElementById("stageTrackBtn").onclick = () => arcadeAudio.nextTrack();
-    document.getElementById("stageYtmBtn").onclick = () => {
-      const drawer = document.getElementById("stageYtmDrawer");
-      drawer.classList.toggle("open");
-      document.getElementById("drawerSongInput").value = songInput.value;
-      arcadeAudio.renderCatalog(true);
-    };
-    document.getElementById("drawerSongInput").addEventListener("input", () => {
-      const v = document.getElementById("drawerSongInput").value;
-      songInput.value = v;
-      arcadeAudio.filterText = v.trim();
-      arcadeAudio.renderCatalog(true);
-    });
-    document.getElementById("drawerSongBtn").onclick = () => {
-      const v = document.getElementById("drawerSongInput").value;
-      songInput.value = v;
-      handleSongSearch(v);
-    };
+    document.getElementById("stageYtmBtn").onclick = () => { const drawer = document.getElementById("stageYtmDrawer"); drawer.classList.toggle("open"); document.getElementById("drawerSongInput").value = songInput.value; arcadeAudio.renderCatalog(true); };
+    document.getElementById("drawerSongInput").addEventListener("input", () => { const v = document.getElementById("drawerSongInput").value; songInput.value = v; arcadeAudio.filterText = v.trim(); arcadeAudio.renderCatalog(true); });
+    document.getElementById("drawerSongBtn").onclick = () => { const v = document.getElementById("drawerSongInput").value; songInput.value = v; handleSongSearch(v); };
     document.getElementById("drawerCloseBtn").onclick = () => document.getElementById("stageYtmDrawer").classList.remove("open");
 
     document.getElementById("mapOceanBtn").onclick = () => setMap("ocean"); document.getElementById("afkMapOceanBtn").onclick = () => setMap("ocean");
     document.getElementById("mapArcticBtn").onclick = () => setMap("arctic"); document.getElementById("afkMapArcticBtn").onclick = () => setMap("arctic");
     document.getElementById("mapReefBtn").onclick = () => setMap("reef"); document.getElementById("afkMapReefBtn").onclick = () => setMap("reef");
 
+    const wakeAfkHud = () => { state.afkIdleMs = 0; document.body.classList.remove("hud-dim"); };
+    ["pointermove", "pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, wakeAfkHud, { passive: true }));
+
     window.addEventListener("resize", syncAfkCanvasSize);
     document.addEventListener("visibilitychange", () => { state.pausedByTab = document.hidden; lastTime = performance.now(); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); });
     window.addEventListener("keydown", (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      const k = e.key.toLowerCase(); state.keys[k] = true; if (k === "p") { togglePause(); return; } if (e.code === "Space" || e.key === "ArrowDown" || k === "s") startCast();
+      const k = e.key.toLowerCase();
+      const wasDown = !!state.keys[k];
+      state.keys[k] = true;
+      if (k === "p" && !wasDown) { togglePause(); return; }
+      if ((e.code === "Space" || e.key === "ArrowDown" || k === "s") && !wasDown) startCast();
     });
     window.addEventListener("keyup", (e) => { state.keys[e.key.toLowerCase()] = false; });
 
@@ -1933,6 +1876,11 @@
       if (state.pausedByTab || state.manualPause) return;
       const step = Math.min(2.5, dtMs / 16.6667);
 
+      if (state.gameMode === "afk") {
+        state.afkIdleMs += dtMs;
+        if (state.afkIdleMs > 6500) document.body.classList.add("hud-dim");
+      }
+
       if (state.shakeTimerMs > 0) state.shakeTimerMs = Math.max(0, state.shakeTimerMs - dtMs);
       if (state.hitFlashMs > 0) state.hitFlashMs = Math.max(0, state.hitFlashMs - dtMs);
       if (state.catchFlashMs > 0) state.catchFlashMs = Math.max(0, state.catchFlashMs - dtMs);
@@ -1944,18 +1892,32 @@
         state.trialRemainingMs = Math.max(0, state.trialRemainingMs - dtMs);
         if (state.trialRemainingMs <= 0) {
           state.trialFinished = true;
-          state.hook.state = "idle";
-          state.hook.caughtList = [];
+          resetHookAndEntities(false);
           syncBestScore();
           domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score Contrarreloj (45 min): ${state.trialScore} · Peces: ${state.trialCaught}`;
+          domCache.retryTrialBtn.style.display = "inline-block";
           domCache.pauseOverlay.classList.add("show");
           showToast("¡45 minutos completados!");
           updateShopUI();
         }
       }
 
-      if (state.event.active) { state.event.timerMs -= dtMs; if (state.event.timerMs <= 0) { state.event.active = false; state.event.cooldownMs = 42000; updateShopUI(); } }
-      else { state.event.cooldownMs -= dtMs; if (state.event.cooldownMs <= 0) { state.event.active = true; state.event.timerMs = 10000; if (state.gameMode !== "afk") showToast("¡EVENTO! x2 peces en el mar"); updateShopUI(); } }
+      if (state.event.active) {
+        state.event.timerMs -= dtMs;
+        if (state.event.timerMs <= 0) { state.event.active = false; state.event.cooldownMs = 38000; updateShopUI(); }
+      } else {
+        state.event.cooldownMs -= dtMs;
+        if (state.event.cooldownMs <= 0) {
+          const ev = EVENTS[state.event.index % EVENTS.length];
+          state.event.index++;
+          state.event.active = true;
+          state.event.type = ev.id;
+          state.event.label = ev.label;
+          state.event.timerMs = ev.durationMs;
+          if (state.gameMode !== "afk") showToast(`¡EVENTO! ${ev.label}`);
+          updateShopUI();
+        }
+      }
 
       const activeWeather = isWeatherActive();
       if (state.weatherMode === "auto") {
@@ -2000,73 +1962,37 @@
           if (state.afkCastCooldownMs <= 0) {
             const anchorX = state.boatX + 12;
             let bestFish = null, bestDist = Infinity;
-            for (const f of state.fish) {
-              const cx = f.x + f.w * 0.5;
-              const dist = Math.abs(cx - anchorX);
-              if (dist <= 64 && dist < bestDist) { bestDist = dist; bestFish = f; }
-            }
-            state.afkHook.state = "dropping";
-            state.afkHook.x = anchorX;
-            state.afkHook.y = WATER_Y - 2;
+            for (const f of state.fish) { const dist = Math.abs((f.x + f.w * 0.5) - anchorX); if (dist <= 64 && dist < bestDist) { bestDist = dist; bestFish = f; } }
+            state.afkHook.state = "dropping"; state.afkHook.x = anchorX; state.afkHook.y = WATER_Y - 2;
             state.afkHook.targetY = bestFish ? Math.max(WATER_Y + 14, Math.min(canvas.height - 16, bestFish.y + bestFish.h * 0.5)) : Math.min(canvas.height - 24, WATER_Y + 115);
-            state.afkHook.caught = null;
-            state.afkHook.willCatch = Math.random() < 0.72;
-            state.afkCastCooldownMs = 4200 + Math.random() * 3400;
+            state.afkHook.caught = null; state.afkHook.willCatch = Math.random() < 0.72; state.afkCastCooldownMs = 4200 + Math.random() * 3400;
           }
         } else if (state.afkHook.state === "dropping") {
-          state.afkHook.x = state.boatX + 12;
-          state.afkHook.y += 1.3 * step;
+          state.afkHook.x = state.boatX + 12; state.afkHook.y += 1.3 * step;
           if (!state.afkHook.caught && state.afkHook.willCatch) {
             for (let i = state.fish.length - 1; i >= 0; i--) {
-              const f = state.fish[i];
-              if (hitsHook(f, state.afkHook.x, state.afkHook.y, 4.2)) {
-                const [caughtFish] = state.fish.splice(i, 1);
-                state.afkHook.caught = caughtFish;
-                state.afkHook.state = "reeling";
-                break;
-              }
+              if (hitsHook(state.fish[i], state.afkHook.x, state.afkHook.y, 4.2)) { state.afkHook.caught = state.fish.splice(i, 1)[0]; state.afkHook.state = "reeling"; break; }
             }
           }
           if (state.afkHook.state === "dropping" && state.afkHook.y >= state.afkHook.targetY) {
             if (state.afkHook.willCatch && state.fish.length > 0) {
               let nearIdx = -1, nearDist = 36;
-              for (let i = 0; i < state.fish.length; i++) {
-                const f = state.fish[i];
-                const d = Math.hypot((f.x + f.w * 0.5) - state.afkHook.x, (f.y + f.h * 0.5) - state.afkHook.y);
-                if (d < nearDist) { nearDist = d; nearIdx = i; }
-              }
-              if (nearIdx >= 0) {
-                const [caughtFish] = state.fish.splice(nearIdx, 1);
-                state.afkHook.caught = caughtFish;
-              }
+              for (let i = 0; i < state.fish.length; i++) { const d = Math.hypot((state.fish[i].x + state.fish[i].w * 0.5) - state.afkHook.x, (state.fish[i].y + state.fish[i].h * 0.5) - state.afkHook.y); if (d < nearDist) { nearDist = d; nearIdx = i; } }
+              if (nearIdx >= 0) state.afkHook.caught = state.fish.splice(nearIdx, 1)[0];
             }
             state.afkHook.state = "reeling";
           }
         } else if (state.afkHook.state === "reeling") {
-          state.afkHook.x = state.boatX + 12;
-          state.afkHook.y -= 1.05 * step;
-          if (state.afkHook.caught) {
-            state.afkHook.caught.x = state.afkHook.x - state.afkHook.caught.w * 0.5;
-            state.afkHook.caught.y = state.afkHook.y + 2;
-          }
-          if (state.afkHook.y <= WATER_Y - 2) {
-            state.afkHook.state = "idle";
-            state.afkHook.caught = null;
-          }
+          state.afkHook.x = state.boatX + 12; state.afkHook.y -= 1.05 * step;
+          if (state.afkHook.caught) { state.afkHook.caught.x = state.afkHook.x - state.afkHook.caught.w * 0.5; state.afkHook.caught.y = state.afkHook.y + 2; }
+          if (state.afkHook.y <= WATER_Y - 2) { state.afkHook.state = "idle"; state.afkHook.caught = null; }
         }
       } else if (state.hook.state === "idle") {
         const targetVel = (moveLeft ? -1 : 0) + (moveRight ? 1 : 0);
-        if (targetVel !== 0) {
-          state.boatVelX += (targetVel * boatSpeed() - state.boatVelX) * Math.min(1, 0.45 * step);
-        } else {
-          state.boatVelX *= Math.pow(0.72, step);
-          if (Math.abs(state.boatVelX) < 0.04) state.boatVelX = 0;
-        }
-        state.boatX += state.boatVelX * step;
-        state.boatX = Math.max(6, Math.min(canvas.width - 30, state.boatX));
-      } else {
-        state.boatVelX = 0;
-      }
+        if (targetVel !== 0) state.boatVelX += (targetVel * boatSpeed() - state.boatVelX) * Math.min(1, 0.45 * step);
+        else { state.boatVelX *= Math.pow(0.72, step); if (Math.abs(state.boatVelX) < 0.04) state.boatVelX = 0; }
+        state.boatX = Math.max(6, Math.min(canvas.width - 30, state.boatX + state.boatVelX * step));
+      } else { state.boatVelX = 0; }
 
       const boatDeltaX = state.boatX - state.prevBoatX;
       if (Math.abs(boatDeltaX) > 0.05 && state.boatWake.length < 72) {
@@ -2082,15 +2008,49 @@
           state.hook.x = hookAnchorX; state.hook.y += hookDropSpeed() * step;
           if (moveLeft) state.hook.x -= 0.45 * step; if (moveRight) state.hook.x += 0.45 * step;
           for (const h of state.hazards) if (hitsHook(h, state.hook.x, state.hook.y)) { state.hook.state = "reeling"; state.shakeTimerMs = 260; state.hitFlashMs = 300; state.streak = 1; arcadeAudio.sfx(185, 0.16); showToast("¡Estorbo! Racha reiniciada"); break; }
-          if (state.hook.state === "dropping") for (let i = state.fish.length - 1; i >= 0; i--) { const f = state.fish[i]; if (hitsHook(f, state.hook.x, state.hook.y)) { state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180; arcadeAudio.sfx(523, 0.07); updateShopUI(); break; } }
+          if (state.hook.state === "dropping") for (let i = state.fish.length - 1; i >= 0; i--) {
+            const f = state.fish[i];
+            if (hitsHook(f, state.hook.x, state.hook.y)) {
+              state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180;
+              if (f.scale > 1 || f.relicId) { state.hook.struggleActive = true; state.hook.tension = 0.66; state.hook.struggleElapsedMs = 0; showToast("¡Forcejeo! Pulsa Espacio/S/ANZUELO"); }
+              arcadeAudio.sfx(523, 0.07); updateShopUI(); break;
+            }
+          }
           if (state.hook.y >= maxDepthY()) state.hook.state = "reeling";
         } else if (state.hook.state === "reeling") {
           const bigCount = state.hook.caughtList.filter(f => f.scale > 1).length;
+          const hasRelic = state.hook.caughtList.some(f => !!f.relicId);
           const basePenalty = bigCount > 0 ? Math.max(0.42, 0.56 - (bigCount - 1) * 0.07) : 1;
           const lureMitigation = bigCount > 0 ? (state.lureLvl - 1) * 0.08 : 0;
           const xlPenalty = Math.min(0.92, basePenalty + lureMitigation);
-          state.hook.x = hookAnchorX; state.hook.y -= hookReelSpeed() * xlPenalty * step;
-          if (state.hook.caughtList.length < cap) for (let i = state.fish.length - 1; i >= 0; i--) { const f = state.fish[i]; if (hitsHook(f, state.hook.x, state.hook.y)) { state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180; arcadeAudio.sfx(587, 0.07); updateShopUI(); if (state.hook.caughtList.length >= cap) break; } }
+
+          if (bigCount > 0 || hasRelic) {
+            state.hook.struggleActive = true;
+            state.hook.struggleElapsedMs += dtMs;
+            const drain = (0.00016 + bigCount * 0.00005) * Math.max(0.65, 1 - (state.lureLvl - 1) * 0.08);
+            state.hook.tension = Math.max(0, state.hook.tension - drain * dtMs);
+            if (state.hook.tension <= 0.02) {
+              state.hook.caughtList = state.hook.caughtList.filter(f => f.scale <= 1 && !f.relicId);
+              state.hook.struggleActive = false;
+              state.shakeTimerMs = 200;
+              arcadeAudio.sfx(210, 0.14);
+              showToast("¡Se soltó por tensión!");
+            }
+          } else {
+            state.hook.struggleActive = false;
+          }
+
+          const tensionMult = state.hook.struggleActive ? (0.55 + state.hook.tension * 0.65) : 1;
+          state.hook.x = hookAnchorX;
+          state.hook.y -= hookReelSpeed() * xlPenalty * tensionMult * step;
+          if (state.hook.caughtList.length < cap) for (let i = state.fish.length - 1; i >= 0; i--) {
+            const f = state.fish[i];
+            if (hitsHook(f, state.hook.x, state.hook.y)) {
+              state.hook.caughtList.push(f); state.fish.splice(i, 1); state.hook.state = "reeling"; state.catchFlashMs = 180;
+              if (f.scale > 1 || f.relicId) { state.hook.struggleActive = true; state.hook.tension = Math.max(state.hook.tension, 0.64); }
+              arcadeAudio.sfx(587, 0.07); updateShopUI(); if (state.hook.caughtList.length >= cap) break;
+            }
+          }
           syncCaughtPositions();
           if (state.hook.y <= WATER_Y - 4) {
             const list = state.hook.caughtList;
@@ -2104,7 +2064,11 @@
                 const xlMult = f.scale > 1 ? (1.45 + state.lureLvl * 0.18) : 1;
                 totalGain += Math.round(f.value * (f.valueMult || 1) * valueMultiplier() * weatherMult * xlMult * (f.isShiny ? 3 : 1));
                 let label = `${f.isShiny ? "✨" : ""}${f.scale > 1 ? "XL " : ""}${f.name}`;
-                if (f.relicId && RELIC_MAP[f.relicId]) { const rel = RELIC_MAP[f.relicId], cur = state.relics[rel.id] || 0, relGain = Math.round(rel.value * relicValueMult); if (cur < MAX_RELIC_COUNT) { state.relics[rel.id] = cur + 1; totalGain += relGain; label += ` + ${rel.name}`; } else { totalGain += relGain * 2; label += ` + ${rel.name} (+${relGain * 2}m)`; } }
+                if (f.relicId && RELIC_MAP[f.relicId]) {
+                  const rel = RELIC_MAP[f.relicId], cur = state.relics[rel.id] || 0, relGain = Math.round(rel.value * relicValueMult);
+                  if (cur < MAX_RELIC_COUNT) { state.relics[rel.id] = cur + 1; totalGain += relGain; label += ` + ${rel.name}`; }
+                  else { const dupGain = relGain * 2; totalGain += dupGain; state.duplicateRelicCoins += dupGain; label += ` + ${rel.name} (+${dupGain}m)`; }
+                }
                 names.push(label);
                 if (state.gameMode === "trial45") state.trialCaught += 1; else state.caught += 1;
                 state.mapMastery[state.map] = (state.mapMastery[state.map] || 0) + 1;
@@ -2114,14 +2078,12 @@
               if (state.gameMode === "trial45") state.trialScore += totalGain; else state.coins += totalGain;
               syncBestScore(); saveLocalSave(); arcadeAudio.sfx(784, 0.13); showToast(`+${totalGain}m · Racha x${state.streak} (${names.join(" · ")})`);
             }
-            state.hook.caughtList = []; state.hook.state = "idle"; updateShopUI();
+            state.hook.caughtList = []; state.hook.state = "idle"; state.hook.struggleActive = false; updateShopUI();
           }
         }
       }
 
-      const fishMult = getFishSpeedMult();
-      const nowMs = performance.now();
-      const fishArr = state.fish;
+      const fishMult = getFishSpeedMult(), nowMs = performance.now(), fishArr = state.fish;
       for (let i = 0; i < fishArr.length; i++) {
         const f = fishArr[i];
         f.x += f.dir * f.speed * fishMult * step;
@@ -2131,13 +2093,9 @@
       for (let i = 0; i < fishArr.length; i++) {
         const a = fishArr[i];
         for (let j = i + 1; j < fishArr.length; j++) {
-          const b = fishArr[j];
-          const dy = a.y - b.y;
-          const minDy = (a.h + b.h) * 0.5 + 3;
+          const b = fishArr[j], dy = a.y - b.y, minDy = (a.h + b.h) * 0.5 + 3;
           if (Math.abs(dy) >= minDy) continue;
-          const dx = a.x - b.x;
-          const minDx = (a.w + b.w) * 0.5 + 4;
-          if (Math.abs(dx) < minDx) {
+          if (Math.abs(a.x - b.x) < (a.w + b.w) * 0.5 + 4) {
             const push = (dy >= 0 ? 0.22 : -0.22) * step;
             a.y = Math.max(a.minY, Math.min(a.maxY - a.h, a.y + push * (a.scale > 1 ? 1.15 : 0.85)));
             b.y = Math.max(b.minY, Math.min(b.maxY - b.h, b.y - push * (b.scale > 1 ? 1.15 : 0.85)));
@@ -2147,8 +2105,7 @@
       for (const p of state.floorPlants) p.impulse *= Math.pow(0.94, step);
       state.fish = fishArr.filter(f => f.x > -72 && f.x < canvas.width + 72); while (state.fish.length < targetFishCount()) spawnFish();
 
-      const hazMult = getHazardSpeedMult();
-      const hazTarget = state.gameMode === "afk" ? Math.max(4, Math.round(4 * (canvas.width / BASE_WIDTH))) : 4;
+      const hazMult = getHazardSpeedMult(), hazTarget = state.gameMode === "afk" ? Math.max(4, Math.round(4 * (canvas.width / BASE_WIDTH))) : 4;
       for (const h of state.hazards) { h.x += h.dir * h.speed * hazMult * step; h.y += Math.cos(nowMs * 0.002 + h.phase) * 0.08 * step; }
       state.hazards = state.hazards.filter(h => h.x > -24 && h.x < canvas.width + 24); while (state.hazards.length < hazTarget) spawnHazard();
 
@@ -2190,15 +2147,10 @@
     function drawCelestialArc(t, isArctic, blend) {
       if (blend.night > 0.16) {
         ctx.save(); ctx.globalAlpha = Math.min(0.95, (blend.night - 0.16) * 1.2) * (1 - state.cloudAlpha * 0.68); ctx.fillStyle = "#f8fafc";
-        for (let x = 10; x < canvas.width - 8; x += 16) {
-          const y = 9 + ((x * 7) % 33);
-          const pulse = Math.sin(t * 0.004 + x * 0.25);
-          if (pulse > -0.45) { ctx.fillRect(x, y, 1, 1); if (pulse > 0.55 && x % 32 === 10) ctx.fillRect(x + 1, y, 1, 1); }
-        }
+        for (let x = 10; x < canvas.width - 8; x += 16) { const y = 9 + ((x * 7) % 33), pulse = Math.sin(t * 0.004 + x * 0.25); if (pulse > -0.45) { ctx.fillRect(x, y, 1, 1); if (pulse > 0.55 && x % 32 === 10) ctx.fillRect(x + 1, y, 1, 1); } }
         ctx.restore();
       }
-      const p = state.timeMode === "cycle" ? blend.p : (state.timeMode === "day" ? 0.12 : (state.timeMode === "sunset" ? 0.44 : 0.78)), cloudFade = 1 - state.cloudAlpha * 0.65;
-      const arcSpan = Math.max(212, canvas.width - 108);
+      const p = state.timeMode === "cycle" ? blend.p : (state.timeMode === "day" ? 0.12 : (state.timeMode === "sunset" ? 0.44 : 0.78)), cloudFade = 1 - state.cloudAlpha * 0.65, arcSpan = Math.max(212, canvas.width - 108);
       let sunProg = -1; if (p <= 0.54) sunProg = p / 0.54; else if (p >= 0.95) sunProg = 1 + (p - 0.95) / 0.09;
       if (sunProg >= 0 && sunProg <= 1.06) {
         const sProg = Math.min(1, sunProg), sAngle = sProg * Math.PI, sx = Math.round(24 + sProg * arcSpan), sy = Math.round(WATER_Y + 9 - Math.sin(sAngle) * (isArctic ? 42 : 48));
@@ -2206,8 +2158,7 @@
           ctx.save(); ctx.globalAlpha = cloudFade * Math.min(1, Math.sin(sAngle) * 1.45 + 0.15);
           drawSoftHalo(sx + 4, sy + 4, 18, 4, blend.sunset > 0.35 ? "251, 146, 60" : "253, 224, 71", 0.35);
           ctx.fillStyle = blend.sunset > 0.35 ? "#fb923c" : "#f59e0b"; ctx.beginPath(); ctx.arc(sx + 4, sy + 4, 6, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = blend.sunset > 0.35 ? "#fde047" : "#fef9c3"; ctx.beginPath(); ctx.arc(sx + 4, sy + 4, 4, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
+          ctx.fillStyle = blend.sunset > 0.35 ? "#fde047" : "#fef9c3"; ctx.beginPath(); ctx.arc(sx + 4, sy + 4, 4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
       }
       if (p >= 0.52 && p <= 0.97) {
@@ -2264,8 +2215,7 @@
       ctx.fillStyle = "#042f2e"; ctx.fillRect(x - 1, y + 1, 22, 9); ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y + 1, 20, 8); ctx.fillStyle = "#14b8a6"; ctx.fillRect(x + 2, y - 1, 16, 7);
       ctx.fillStyle = "#2dd4bf"; ctx.fillRect(x + 4, y, 5, 3); ctx.fillRect(x + 11, y, 5, 3); ctx.fillStyle = "#fde047"; ctx.fillRect(x + 9, y + 1, 2, 4);
       const headX = flip ? x - 7 : x + 20; ctx.fillStyle = "#0f766e"; ctx.fillRect(headX, y + 1, 7, 6); ctx.fillStyle = "#5eead4"; ctx.fillRect(headX + 1, y + 2, 5, 4); ctx.fillStyle = "#042f2e"; ctx.fillRect(flip ? headX + 1 : headX + 5, y + 3, 1, 1);
-      ctx.fillStyle = "#0d9488"; ctx.fillRect(flip ? x + 12 : x + 3, y - 3 + flap, 5, 3); ctx.fillRect(flip ? x + 12 : x + 3, y + 8 - flap, 5, 3);
-      ctx.restore();
+      ctx.fillStyle = "#0d9488"; ctx.fillRect(flip ? x + 12 : x + 3, y - 3 + flap, 5, 3); ctx.fillRect(flip ? x + 12 : x + 3, y + 8 - flap, 5, 3); ctx.restore();
     }
     function drawReefTrees(baseX, waterLine, t) {
       const sway = Math.round(Math.sin(t * 0.0018) * 1.5);
@@ -2381,6 +2331,15 @@
       ctx.fillStyle = "rgba(11, 19, 32, 0.45)"; ctx.fillRect(x, gaugeTop, 2, gaugeH);
       if (state.hook.state !== "idle") { const py = Math.round(gaugeTop + Math.max(0, Math.min(1, (state.hook.y - WATER_Y) / Math.max(1, maxY - WATER_Y))) * gaugeH); ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : "#fde047"; ctx.fillRect(x - 1, py - 1, 4, 3); }
     }
+    function drawStruggleMeter() {
+      if (!state.hook.struggleActive || state.hook.state !== "reeling" || state.gameMode === "afk") return;
+      const bx = Math.max(12, Math.min(canvas.width - 78, Math.round(state.boatX - 20))), by = WATER_Y - 18, bw = 64, bh = 6;
+      ctx.fillStyle = "rgba(11, 19, 32, 0.9)"; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+      const t = Math.max(0, Math.min(1, state.hook.tension));
+      ctx.fillStyle = t > 0.45 ? "#4ade80" : (t > 0.22 ? "#fde047" : "#ef4444");
+      ctx.fillRect(bx, by, Math.round(bw * t), bh);
+      ctx.fillStyle = "#f8fafc"; ctx.font = "6px monospace"; ctx.fillText("TENSIÓN", bx, by - 3);
+    }
     function draw() {
       const t = performance.now(), shakeX = state.shakeTimerMs > 0 ? Math.round(Math.sin(t * 0.09) * 2.5) : 0, shakeY = state.shakeTimerMs > 0 ? Math.round(Math.cos(t * 0.11) * 1.5) : 0;
       ctx.save(); ctx.translate(shakeX, shakeY); drawScenery(t);
@@ -2389,6 +2348,7 @@
       for (const f of state.fish) drawFishWithShiny(f);
       const boatList = BOAT_SPRITES[state.map] || BOAT_SPRITES.ocean, boatSp = boatList[Math.max(0, Math.min(boatList.length - 1, state.boatIdx))];
       drawSprite(ctx, boatSp, Math.round(state.boatX), WATER_Y - boatSp.rows.length + 3 + Math.round(Math.sin(t * 0.003) * 1), false, 1);
+      drawStruggleMeter();
       if (state.gameMode === "afk" && state.afkHook.state !== "idle") {
         const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.afkHook.x), hy = Math.round(state.afkHook.y);
         ctx.fillStyle = skin.line; ctx.fillRect(hx, WATER_Y - 2, 1, Math.max(1, hy - (WATER_Y - 2)));

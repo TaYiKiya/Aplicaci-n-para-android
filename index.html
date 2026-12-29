@@ -519,8 +519,8 @@
   <div class="app-layout">
     <aside class="side-col" id="sideCol">
       <div class="side-tab-bar" role="tablist" aria-label="Pestañas laterales">
-        <button id="tabDefaultBtn" class="side-tab-btn active" type="button" role="tab">▾ Panel</button>
-        <button id="tabBoatsBtn" class="side-tab-btn" type="button" role="tab">▸ Mejoras</button>
+        <button id="tabDefaultBtn" class="side-tab-btn active" type="button" role="tab" aria-selected="true">▾ Panel</button>
+        <button id="tabBoatsBtn" class="side-tab-btn" type="button" role="tab" aria-selected="false">▸ Mejoras</button>
       </div>
 
       <section class="panel side-boats-panel" id="sideBoatsPanel">
@@ -706,7 +706,7 @@
           </label>
           <button id="resetRunBtn" type="button" style="text-align:center;border-color:#fda4af;color:#fecdd3;">Reiniciar mejoras de sesión</button>
         </div>
-        <div id="toast" class="toast"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
         <div class="afk-map-bar" role="group" aria-label="Mapa en AFK y pantalla completa">
           <button id="afkMapOceanBtn" class="active-map" type="button">Mar Abierto</button>
           <button id="afkMapArcticBtn" type="button">Antártico</button>
@@ -1385,15 +1385,17 @@
             height: "1", width: "1", videoId,
             playerVars: { autoplay: 1, controls: 0 },
             events: {
-              onReady: (ev) => { applyAudioVolumes(); ev.target.playVideo(); arcadeAudio.syncPlayerUI(false); },
+              onReady: (ev) => { pendingYtId = ""; applyAudioVolumes(); ev.target.playVideo(); arcadeAudio.syncPlayerUI(false); },
               onStateChange: () => arcadeAudio.syncPlayerUI(false),
               onError: () => {
+                pendingYtId = "";
                 document.getElementById("songAudioLabel").textContent = "YT no disponible (usa catálogo o archivo)";
                 showToast("No se pudo reproducir ese ID en YouTube");
               }
             }
           });
         } else {
+          pendingYtId = "";
           ytPlayer.loadVideoById(videoId);
           applyAudioVolumes();
         }
@@ -1404,6 +1406,7 @@
         tag.id = "ytIframeApiScript";
         tag.src = "https://www.youtube.com/iframe_api";
         tag.onerror = () => {
+          pendingYtId = "";
           document.getElementById("songAudioLabel").textContent = "Sin conexión a YouTube API";
           showToast("Bloqueado o sin conexión para YouTube");
         };
@@ -1444,6 +1447,7 @@
       if (isDirectAudioUrl(q)) {
         arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
         if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
+        pendingYtId = "";
         audioSourceMode = "custom"; state.musicEnabled = true;
         customAudio.src = q; applyAudioVolumes(); customAudio.style.display = "block"; customAudio.play().catch(() => {});
         audioLabel.textContent = "Audio directo"; arcadeAudio.syncPlayerUI(true); showToast("Reproduciendo audio en la página");
@@ -1499,17 +1503,17 @@
     function applySaveData(d) {
       if (!d || typeof d !== "object") return;
       if (typeof d.sidebarHidden === "boolean") state.sidebarHidden = d.sidebarHidden;
-      if (typeof d.coins === "number") state.coins = Math.max(0, Math.floor(d.coins));
-      if (typeof d.caught === "number") state.caught = Math.max(0, Math.floor(d.caught));
-      if (typeof d.streak === "number") state.streak = Math.max(1, Math.min(12, Math.floor(d.streak)));
-      if (typeof d.maxStreak === "number") state.maxStreak = Math.max(state.streak, Math.floor(d.maxStreak));
-      if (typeof d.xlCaughtTotal === "number") state.xlCaughtTotal = Math.max(0, Math.floor(d.xlCaughtTotal));
-      if (typeof d.duplicateRelicCoins === "number") state.duplicateRelicCoins = Math.max(0, Math.floor(d.duplicateRelicCoins));
-      if (typeof d.lastSavedAt === "number") state.lastSavedAt = d.lastSavedAt;
-      if (typeof d.trialScore === "number") state.trialScore = Math.max(0, Math.floor(d.trialScore));
-      if (typeof d.trialCaught === "number") state.trialCaught = Math.max(0, Math.floor(d.trialCaught));
-      if (typeof d.trialRemainingMs === "number") state.trialRemainingMs = Math.max(0, Math.min(TRIAL_DURATION_MS, d.trialRemainingMs));
-      if (typeof d.trialMilestone === "number") state.trialMilestone = Math.max(0, Math.min(3, d.trialMilestone));
+      if (typeof d.coins === "number" && Number.isFinite(d.coins)) state.coins = Math.max(0, Math.floor(d.coins));
+      if (typeof d.caught === "number" && Number.isFinite(d.caught)) state.caught = Math.max(0, Math.floor(d.caught));
+      if (typeof d.streak === "number" && Number.isFinite(d.streak)) state.streak = Math.max(1, Math.min(12, Math.floor(d.streak)));
+      if (typeof d.maxStreak === "number" && Number.isFinite(d.maxStreak)) state.maxStreak = Math.max(state.streak, Math.floor(d.maxStreak));
+      if (typeof d.xlCaughtTotal === "number" && Number.isFinite(d.xlCaughtTotal)) state.xlCaughtTotal = Math.max(0, Math.floor(d.xlCaughtTotal));
+      if (typeof d.duplicateRelicCoins === "number" && Number.isFinite(d.duplicateRelicCoins)) state.duplicateRelicCoins = Math.max(0, Math.floor(d.duplicateRelicCoins));
+      if (typeof d.lastSavedAt === "number" && Number.isFinite(d.lastSavedAt)) state.lastSavedAt = d.lastSavedAt;
+      if (typeof d.trialScore === "number" && Number.isFinite(d.trialScore)) state.trialScore = Math.max(0, Math.floor(d.trialScore));
+      if (typeof d.trialCaught === "number" && Number.isFinite(d.trialCaught)) state.trialCaught = Math.max(0, Math.floor(d.trialCaught));
+      if (typeof d.trialRemainingMs === "number" && Number.isFinite(d.trialRemainingMs)) state.trialRemainingMs = Math.max(0, Math.min(TRIAL_DURATION_MS, d.trialRemainingMs));
+      if (typeof d.trialMilestone === "number" && Number.isFinite(d.trialMilestone)) state.trialMilestone = Math.max(0, Math.min(3, d.trialMilestone));
       if (typeof d.trialFinished === "boolean") state.trialFinished = d.trialFinished;
       if (typeof d.speedLvl === "number") state.speedLvl = Math.max(1, Math.min(MAX_SPEED_LVL, d.speedLvl));
       if (typeof d.hookLvl === "number") state.hookLvl = Math.max(1, Math.min(MAX_HOOK_LVL, d.hookLvl));
@@ -1517,10 +1521,10 @@
       if (typeof d.valueLvl === "number") state.valueLvl = Math.max(1, Math.min(MAX_VALUE_LVL, d.valueLvl));
       if (typeof d.magnetLvl === "number") state.magnetLvl = Math.max(1, Math.min(MAX_MAGNET_LVL, d.magnetLvl));
       if (typeof d.boatIdx === "number") state.boatIdx = Math.max(0, Math.min(3, d.boatIdx));
-      if (typeof d.bestScore === "number") state.bestScore = d.bestScore;
-      if (typeof d.bestTrialScore === "number") state.bestTrialScore = d.bestTrialScore;
-      if (typeof d.prestige === "number") state.prestige = d.prestige;
-      if (typeof d.prestigePoints === "number") state.prestigePoints = d.prestigePoints;
+      if (typeof d.bestScore === "number" && Number.isFinite(d.bestScore)) state.bestScore = Math.max(0, d.bestScore);
+      if (typeof d.bestTrialScore === "number" && Number.isFinite(d.bestTrialScore)) state.bestTrialScore = Math.max(0, d.bestTrialScore);
+      if (typeof d.prestige === "number" && Number.isFinite(d.prestige)) state.prestige = Math.max(0, d.prestige);
+      if (typeof d.prestigePoints === "number" && Number.isFinite(d.prestigePoints)) state.prestigePoints = Math.max(0, d.prestigePoints);
       if (d.prestigePerks && typeof d.prestigePerks === "object") state.prestigePerks = { current: 0, reel: 0, sonar: 0, relic: 0, ...d.prestigePerks };
       if (typeof d.map === "string" && FISH_BY_MAP[d.map]) state.map = d.map;
       if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
@@ -1533,7 +1537,7 @@
       if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
       if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
       if (d.dex && typeof d.dex === "object") state.dex = d.dex;
-      if (d.relics && typeof d.relics === "object") for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Number(d.relics[k]) || 0);
+      if (d.relics && typeof d.relics === "object") for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Math.max(0, Number(d.relics[k]) || 0));
       if (d.mapMastery && typeof d.mapMastery === "object") state.mapMastery = { ocean: 0, arctic: 0, reef: 0, ...d.mapMastery };
       if (d.questsByMap && typeof d.questsByMap === "object") {
         for (const m of ["ocean", "arctic", "reef"]) if (d.questsByMap[m]) {
@@ -1593,12 +1597,13 @@
       document.body.classList.toggle("boats-tab-active", isBoats);
       const tabDefaultBtn = document.getElementById("tabDefaultBtn");
       const tabBoatsBtn = document.getElementById("tabBoatsBtn");
-      if (tabDefaultBtn) tabDefaultBtn.classList.toggle("active", !isBoats);
-      if (tabBoatsBtn) tabBoatsBtn.classList.toggle("active", isBoats);
+      if (tabDefaultBtn) { tabDefaultBtn.classList.toggle("active", !isBoats); tabDefaultBtn.setAttribute("aria-selected", String(!isBoats)); }
+      if (tabBoatsBtn) { tabBoatsBtn.classList.toggle("active", isBoats); tabBoatsBtn.setAttribute("aria-selected", String(isBoats)); }
       if (isBoats) { syncSideBoatButtons(); renderDexAndRelics(); }
     }
 
     function resetTrialRun() {
+      state.keys = {};
       state.trialRemainingMs = TRIAL_DURATION_MS;
       state.trialMilestone = 3;
       state.trialFinished = false;
@@ -1617,6 +1622,7 @@
 
     function setGameMode(mode) {
       if (!["normal", "afk", "trial45"].includes(mode)) return;
+      state.keys = {};
       state.gameMode = mode;
       state.afkCastCooldownMs = 3000;
       state.afkIdleMs = 0;
@@ -1785,7 +1791,7 @@
       const pool = (FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean).filter(f => !f.big), dir = Math.random() < 0.5 ? 1 : -1, schoolId = "s_" + (++state.schoolCounter);
       const baseType = pool[Math.floor(Math.random() * pool.length)];
       const baseY = baseType.minY + Math.random() * Math.max(16, baseType.maxY - baseType.minY - 38), startX = dir === 1 ? -14 : canvas.width + 14;
-      const count = forceShinyPack ? (4 + Math.floor(Math.random() * 2)) : 8; // 4 o 5 shiny en cardumen shiny
+      const count = forceShinyPack ? (4 + Math.floor(Math.random() * 2)) : 8;
       for (let i = 0; i < count; i++) {
         const type = forceShinyPack ? pool[Math.floor(Math.random() * pool.length)] : baseType;
         const y = Math.max(type.minY, Math.min(type.maxY - 8, baseY + (Math.random() - 0.5) * 18));
@@ -1936,6 +1942,7 @@
     document.getElementById("retryTrialBtn").onclick = resetTrialRun;
 
     document.getElementById("resetRunBtn").onclick = () => {
+      state.keys = {};
       state.coins = 0; state.caught = 0; state.duplicateRelicCoins = 0; state.trialScore = 0; state.trialCaught = 0; state.trialRemainingMs = TRIAL_DURATION_MS; state.trialMilestone = 3; state.trialFinished = false; state.streak = 1;
       state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.boatIdx = 0;
       resetHookAndEntities(false);
@@ -1993,6 +2000,7 @@
       const file = e.target.files && e.target.files[0]; if (!file) return;
       arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
       if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
+      pendingYtId = "";
       if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
       localAudioUrl = URL.createObjectURL(file); audioSourceMode = "custom"; state.musicEnabled = true;
       customAudio.src = localAudioUrl; applyAudioVolumes(); customAudio.style.display = "block"; customAudio.play().catch(() => {});
@@ -2053,21 +2061,22 @@
 
     function update(dtMs) {
       if (state.pausedByTab || state.manualPause) return;
-      const step = Math.min(2.5, dtMs / 16.6667);
+      const safeDt = Math.max(0, Math.min(250, dtMs));
+      const step = Math.min(2.5, safeDt / 16.6667);
 
       if (state.gameMode === "afk") {
-        state.afkIdleMs += dtMs;
+        state.afkIdleMs += safeDt;
         if (state.afkIdleMs > 6500) document.body.classList.add("hud-dim");
       }
 
-      if (state.shakeTimerMs > 0) state.shakeTimerMs = Math.max(0, state.shakeTimerMs - dtMs);
-      if (state.hitFlashMs > 0) state.hitFlashMs = Math.max(0, state.hitFlashMs - dtMs);
-      if (state.sonarPulse > 0) state.sonarPulse = Math.max(0, state.sonarPulse - dtMs / 900);
-      if (state.sonarScanTimerMs > 0) state.sonarScanTimerMs = Math.max(0, state.sonarScanTimerMs - dtMs);
-      if (state.timeMode === "cycle") state.dayPhaseMs += dtMs;
+      if (state.shakeTimerMs > 0) state.shakeTimerMs = Math.max(0, state.shakeTimerMs - safeDt);
+      if (state.hitFlashMs > 0) state.hitFlashMs = Math.max(0, state.hitFlashMs - safeDt);
+      if (state.sonarPulse > 0) state.sonarPulse = Math.max(0, state.sonarPulse - safeDt / 900);
+      if (state.sonarScanTimerMs > 0) state.sonarScanTimerMs = Math.max(0, state.sonarScanTimerMs - safeDt);
+      if (state.timeMode === "cycle") state.dayPhaseMs += safeDt;
 
       if (state.gameMode === "trial45" && !state.trialFinished) {
-        state.trialRemainingMs = Math.max(0, state.trialRemainingMs - dtMs);
+        state.trialRemainingMs = Math.max(0, state.trialRemainingMs - safeDt);
         if (state.trialMilestone >= 3 && state.trialRemainingMs <= 30 * 60 * 1000) { state.trialMilestone = 2; showToast("Parcial 30m restantes · Score " + state.trialScore); }
         else if (state.trialMilestone >= 2 && state.trialRemainingMs <= 15 * 60 * 1000) { state.trialMilestone = 1; showToast("Parcial 15m restantes · Score " + state.trialScore); }
         else if (state.trialMilestone >= 1 && state.trialRemainingMs <= 5 * 60 * 1000) { state.trialMilestone = 0; showToast("¡Últimos 5 min de Contrarreloj!"); }
@@ -2084,10 +2093,10 @@
       }
 
       if (state.event.active) {
-        state.event.timerMs -= dtMs;
+        state.event.timerMs -= safeDt;
         if (state.event.timerMs <= 0) { state.event.active = false; state.event.cooldownMs = 38000; updateShopUI(); }
       } else {
-        state.event.cooldownMs -= dtMs;
+        state.event.cooldownMs -= safeDt;
         if (state.event.cooldownMs <= 0) {
           const ev = EVENTS[state.event.index % EVENTS.length];
           state.event.index++;
@@ -2103,31 +2112,31 @@
 
       const activeWeather = isWeatherActive();
       if (state.weatherMode === "auto") {
-        if (state.weather.active) { state.weather.timerMs -= dtMs; if (state.weather.timerMs <= 0) { state.weather.active = false; state.weather.cooldownMs = WEATHER_COOLDOWN_MS; updateShopUI(); } }
-        else { state.weather.cooldownMs -= dtMs; if (state.weather.cooldownMs <= 0) { state.weather.active = true; state.weather.timerMs = WEATHER_DURATION_MS; if (state.gameMode !== "afk") showToast(`Clima: ${getWeatherLabel()}`); updateShopUI(); } }
+        if (state.weather.active) { state.weather.timerMs -= safeDt; if (state.weather.timerMs <= 0) { state.weather.active = false; state.weather.cooldownMs = WEATHER_COOLDOWN_MS; updateShopUI(); } }
+        else { state.weather.cooldownMs -= safeDt; if (state.weather.cooldownMs <= 0) { state.weather.active = true; state.weather.timerMs = WEATHER_DURATION_MS; if (state.gameMode !== "afk") showToast(`Clima: ${getWeatherLabel()}`); updateShopUI(); } }
       }
 
-      const wRate = Math.min(1, dtMs / (activeWeather ? 5600 : 8800));
+      const wRate = Math.min(1, safeDt / (activeWeather ? 5600 : 8800));
       state.weatherIntensity += ((activeWeather ? 1 : 0) - state.weatherIntensity) * wRate;
       arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
       const targetCloud = activeWeather ? (state.map === "reef" ? 0.42 : 0.62) : (state.map === "reef" ? 0.24 : 0.34);
-      state.cloudAlpha += (targetCloud - state.cloudAlpha) * Math.min(1, dtMs / (activeWeather ? 5200 : 8400));
+      state.cloudAlpha += (targetCloud - state.cloudAlpha) * Math.min(1, safeDt / (activeWeather ? 5200 : 8400));
       for (const c of state.clouds) { c.x += c.speed * (0.55 + state.weatherIntensity * (state.map === "reef" ? 0.45 : 0.7)) * step; if (c.x > canvas.width + 16) c.x = -c.w - 16; }
 
       const blend = getCycleBlend(), gullsHeadingHome = blend.night > 0.55, roostSpots = [{ x: canvas.width - 64, y: WATER_Y - 6 }, { x: canvas.width - 55, y: WATER_Y - 6 }];
       for (let i = 0; i < state.seagulls.length; i++) {
         const g = state.seagulls[i], spot = roostSpots[i % roostSpots.length];
-        if (gullsHeadingHome) { const dx = spot.x - g.x, dy = spot.y - g.y, dist = Math.hypot(dx, dy); if (dist > 1.2) { const move = Math.min(dist, 0.34 * step); g.x += (dx / dist) * move; g.y += (dy / dist) * move; g.dir = dx >= 0 ? 1 : -1; g.roost = 0; } else { g.x = spot.x; g.y = spot.y; g.roost = Math.min(1, (g.roost || 0) + dtMs / 400); } }
-        else { g.roost = Math.max(0, (g.roost || 0) - dtMs / 400); if (g.roost <= 0.05) { g.y += (22 + i * 7 - g.y) * Math.min(1, 0.04 * step); g.x += g.dir * g.speed * step; if (g.x > canvas.width + 20) g.x = -20; if (g.x < -20) g.x = canvas.width + 20; } }
+        if (gullsHeadingHome) { const dx = spot.x - g.x, dy = spot.y - g.y, dist = Math.hypot(dx, dy); if (dist > 1.2) { const move = Math.min(dist, 0.34 * step); g.x += (dx / dist) * move; g.y += (dy / dist) * move; g.dir = dx >= 0 ? 1 : -1; g.roost = 0; } else { g.x = spot.x; g.y = spot.y; g.roost = Math.min(1, (g.roost || 0) + safeDt / 400); } }
+        else { g.roost = Math.max(0, (g.roost || 0) - safeDt / 400); if (g.roost <= 0.05) { g.y += (22 + i * 7 - g.y) * Math.min(1, 0.04 * step); g.x += g.dir * g.speed * step; if (g.x > canvas.width + 20) g.x = -20; if (g.x < -20) g.x = canvas.width + 20; } }
       }
       for (const di of state.driftIce) { di.x += di.dir * di.speed * step; if (di.x > canvas.width + 24) di.x = -24; if (di.x < -24) di.x = canvas.width + 24; }
-      for (const v of state.arcticVapor) { if (v.activeMs > 0) v.activeMs = Math.max(0, v.activeMs - dtMs); else { v.timerMs -= dtMs; if (v.timerMs <= 0) { v.activeMs = 1500; v.timerMs = 9500 + Math.random() * 5500; } } }
+      for (const v of state.arcticVapor) { if (v.activeMs > 0) v.activeMs = Math.max(0, v.activeMs - safeDt); else { v.timerMs -= safeDt; if (v.timerMs <= 0) { v.activeMs = 1500; v.timerMs = 9500 + Math.random() * 5500; } } }
       for (const af of state.arcticBgFauna) { af.x += af.dir * af.speed * step; if (af.x > canvas.width + 28) af.x = -28; if (af.x < -28) af.x = canvas.width + 28; }
       for (const rf of state.reefBgFish) { rf.x += rf.dir * rf.speed * step; if (rf.x > canvas.width + 16) rf.x = -16; if (rf.x < -16) rf.x = canvas.width + 16; }
       const rt = state.reefTurtle; rt.x += rt.dir * rt.speed * step; if (rt.x > canvas.width + 26) rt.x = -26; if (rt.x < -26) rt.x = canvas.width + 26;
 
-      state.schoolCooldownMs -= dtMs; if (state.schoolCooldownMs <= 0) { state.schoolCooldownMs = 23000; spawnSchool(state.event.active && state.event.type === "shiny"); }
-      uiTick += dtMs; if (uiTick >= 500) { uiTick = 0; updateShopUI(); }
+      state.schoolCooldownMs -= safeDt; if (state.schoolCooldownMs <= 0) { state.schoolCooldownMs = 23000; spawnSchool(state.event.active && state.event.type === "shiny"); }
+      uiTick += safeDt; if (uiTick >= 500) { uiTick = 0; updateShopUI(); }
 
       const canPlayHook = state.gameMode !== "afk" && !(state.gameMode === "trial45" && state.trialFinished);
       const moveLeft = canPlayHook && (state.keys["arrowleft"] || state.keys["a"]);
@@ -2141,7 +2150,7 @@
           const minX = 24, maxX = Math.max(120, canvas.width - boatMetrics.w - 24);
           if (state.boatX <= minX) { state.boatX = minX; state.afkDir = 1; }
           if (state.boatX >= maxX) { state.boatX = maxX; state.afkDir = -1; }
-          state.afkCastCooldownMs -= dtMs;
+          state.afkCastCooldownMs -= safeDt;
           if (state.afkCastCooldownMs <= 0) {
             const anchorX = state.boatX + boatMetrics.anchorOffsetX;
             let bestFish = null, bestDist = Infinity;
@@ -2182,7 +2191,7 @@
         const wakeDir = boatDeltaX > 0 ? -1 : 1, sternX = wakeDir === -1 ? state.boatX + 2 : state.boatX + boatMetrics.w - 2, extra = state.boatIdx >= 2 ? 4 : (state.boatIdx >= 1 ? 3 : 2);
         for (let i = 0; i < extra; i++) state.boatWake.push({ x: sternX + i * wakeDir * 2.6, y: WATER_Y + (i % 2), vx: wakeDir * (0.42 + Math.random() * 0.34), vy: (i - (extra - 1) / 2) * 0.22, life: 1, size: state.boatIdx >= 2 && i === 0 ? 4 : (state.boatIdx >= 1 ? 3 : 2), kind: i % 2 === 0 ? "foam" : "trail" });
       }
-      for (const w of state.boatWake) { w.x += w.vx * step; w.y += w.vy * step; w.vx *= Math.pow(0.94, step); w.vy *= Math.pow(0.89, step); w.life -= dtMs / 860; }
+      for (const w of state.boatWake) { w.x += w.vx * step; w.y += w.vy * step; w.vx *= Math.pow(0.94, step); w.vy *= Math.pow(0.89, step); w.life -= safeDt / 860; }
       state.boatWake = state.boatWake.filter(w => w.life > 0);
 
       if (canPlayHook) {
@@ -2289,7 +2298,7 @@
       }
       for (const d of state.weatherDrops) { d.x += d.vx * step; d.y += d.vy * step; if (d.kind === "ocean" && d.y >= WATER_Y && Math.random() < 0.42) state.splashes.push({ x: d.x, y: WATER_Y, life: 0.78 * state.weatherIntensity }); }
       state.weatherDrops = state.weatherDrops.filter(d => d.y < WATER_Y + 14 && d.x > -24);
-      for (const sp of state.splashes) sp.life -= dtMs / 290; state.splashes = state.splashes.filter(sp => sp.life > 0);
+      for (const sp of state.splashes) sp.life -= safeDt / 290; state.splashes = state.splashes.filter(sp => sp.life > 0);
     }
 
     function drawSprite(targetCtx, sp, baseX, baseY, flip = false, scale = 1) {
@@ -2393,7 +2402,6 @@
       ctx.restore();
       for (const di of state.driftIce) { const dx = Math.round(di.x), dy = Math.round(di.y + Math.sin(t * 0.002 + dx) * 0.8); ctx.fillStyle = "#e0f2fe"; ctx.fillRect(dx, dy, di.w, 3); ctx.fillStyle = "#f8fafc"; ctx.fillRect(dx + 3, dy - 2, Math.max(4, di.w - 6), 2); }
       for (const v of state.arcticVapor) { if (v.activeMs <= 0) continue; const p = 1 - v.activeMs / 1500, alpha = Math.sin(p * Math.PI) * 0.52; for (let i = 0; i < 4; i++) { const px = Math.round(v.x + Math.sin(t * 0.006 + i * 1.4) * (2 + i * 0.7)), py = Math.round(WATER_Y - 2 - i * 3 - p * 5); ctx.fillStyle = `rgba(240, 249, 255, ${alpha.toFixed(2)})`; ctx.fillRect(px, py, 2, 2); } }
-      // Bruma fría sutil en el horizonte antártico
       ctx.fillStyle = "rgba(224, 242, 254, 0.16)";
       ctx.fillRect(0, WATER_Y - 12, canvas.width, 12);
     }
@@ -2472,7 +2480,6 @@
       ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX, waterLine - 13, 12, 6); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 1, waterLine - 17, 10, 4);
       ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX + 2, waterLine - 21, 8, 4); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 3, waterLine - 24, 6, 3);
       ctx.fillStyle = "#fef08a"; ctx.fillRect(towerX + 4, waterLine - 27, 4, 3); ctx.fillStyle = "#7f1d1d"; ctx.fillRect(towerX + 2, waterLine - 30, 8, 3);
-      // Haz de luz giratorio continuo del faro
       const angle = t * 0.0016;
       const dirX = Math.cos(angle);
       const beamStrength = 0.14 + blend.night * 0.36 + blend.sunset * 0.22 + state.weatherIntensity * 0.16;
@@ -2561,114 +2568,91 @@
         ctx.fillRect(fx + Math.round(f.w * 0.5) - 1, fy - 7, 2, 2);
       }
       if (f.isShiny) {
-        const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 4);
-        const twinkle = Math.sin(t * 0.014 + f.phase);
-        ctx.fillStyle = "#fef08a";
-        ctx.fillRect(sx - 2, sy, 5, 1);
-        ctx.fillRect(sx, sy - 2, 1, 5);
-        if (twinkle > 0.25) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(sx, sy, 1, 1);
-          ctx.fillRect(sx - 1, sy - 1, 1, 1);
-          ctx.fillRect(sx + 1, sy + 1, 1, 1);
-        }
+        const pulse = 0.55 + 0.45 * Math.sin(t * 0.012 + f.phase);
+        ctx.save(); ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + pulse * 0.45).toFixed(2)})`; ctx.strokeRect(fx - 1, fy - 1, f.w + 2, f.h + 2);
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(fx + f.w - 2, fy - 3, 2, 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(fx + f.w - 1, fy - 2, 1, 1); ctx.restore();
       }
     }
-    function applyShaders(t) {
+    function applyPixelShaders(t, blend) {
       if (state.shaderMode === "off") return;
-      const blend = getCycleBlend(), isFull = state.shaderMode === "full";
-      if (shaderCanvas.width !== canvas.width || shaderCanvas.height !== canvas.height) { shaderCanvas.width = canvas.width; shaderCanvas.height = canvas.height; }
-      shaderCtx.clearRect(0, 0, canvas.width, canvas.height);
-      const moodGrad = shaderCtx.createLinearGradient(0, 0, 0, canvas.height);
-      if (blend.sunset > 0.02) {
-        moodGrad.addColorStop(0, `rgba(251, 146, 60, ${(blend.sunset * 0.22).toFixed(3)})`);
-        moodGrad.addColorStop(0.32, `rgba(234, 88, 12, ${(blend.sunset * 0.14).toFixed(3)})`);
-        moodGrad.addColorStop(1, `rgba(15, 23, 42, ${(blend.sunset * 0.12).toFixed(3)})`);
-      } else if (blend.night > 0.02) {
-        moodGrad.addColorStop(0, `rgba(15, 23, 42, ${(blend.night * 0.28).toFixed(3)})`);
-        moodGrad.addColorStop(1, `rgba(2, 6, 23, ${(blend.night * 0.36).toFixed(3)})`);
-      } else {
-        moodGrad.addColorStop(0, "rgba(254, 249, 195, 0.04)");
-        moodGrad.addColorStop(1, "rgba(14, 165, 233, 0.04)");
-      }
-      shaderCtx.fillStyle = moodGrad; shaderCtx.fillRect(0, 0, canvas.width, canvas.height);
-      if (isFull) {
-        const dayBoost = 0.55 + blend.day * 0.45;
-        shaderCtx.save(); shaderCtx.globalCompositeOperation = "screen";
-        for (let i = 0; i < 6; i++) {
-          const beamX = ((i * 67 + Math.sin(t * 0.0005 + i * 1.7) * 26) % (canvas.width + 60)) - 30;
-          const beamGrad = shaderCtx.createLinearGradient(beamX, WATER_Y, beamX + 24, canvas.height);
-          beamGrad.addColorStop(0, `rgba(186, 230, 253, ${(0.08 * dayBoost).toFixed(3)})`); beamGrad.addColorStop(1, "rgba(186, 230, 253, 0)");
-          shaderCtx.fillStyle = beamGrad; shaderCtx.beginPath(); shaderCtx.moveTo(beamX, WATER_Y); shaderCtx.lineTo(beamX + 18, WATER_Y); shaderCtx.lineTo(beamX + 46, canvas.height); shaderCtx.lineTo(beamX + 10, canvas.height); shaderCtx.closePath(); shaderCtx.fill();
-        }
+      const w = canvas.width, h = canvas.height, isSoft = state.shaderMode === "soft";
+      if (!isSoft) {
+        const sw = Math.max(80, Math.round(w * 0.5)), sh = Math.max(64, Math.round(h * 0.5));
+        if (shaderCanvas.width !== sw || shaderCanvas.height !== sh) { shaderCanvas.width = sw; shaderCanvas.height = sh; }
+        shaderCtx.clearRect(0, 0, sw, sh);
+        const waterRatio = WATER_Y / h, waterTop = Math.floor(sh * waterRatio), driftX = Math.sin(t * 0.0008) * 14, driftY = Math.cos(t * 0.0006) * 5;
+        const cGrad = shaderCtx.createLinearGradient(0, waterTop, 0, sh);
+        cGrad.addColorStop(0, "rgba(186, 230, 253, 0.16)"); cGrad.addColorStop(0.45, "rgba(56, 189, 248, 0.08)"); cGrad.addColorStop(1, "rgba(2, 132, 199, 0.02)");
+        shaderCtx.fillStyle = cGrad; shaderCtx.fillRect(0, waterTop, sw, sh - waterTop);
+        shaderCtx.save(); shaderCtx.globalAlpha = blend.night > 0.5 ? 0.10 : 0.18; shaderCtx.fillStyle = "#e0f2fe";
+        for (let row = 0; row < 5; row++) { const ry = waterTop + 8 + row * Math.max(8, Math.floor((sh - waterTop) / 6)); for (let col = 0; col < 7; col++) { const rx = ((col * 28 + driftX + Math.sin(t * 0.0014 + row + col) * 6) % sw + sw) % sw, rw = 10 + ((row + col) % 3) * 5; shaderCtx.fillRect(rx, ry + Math.sin(t * 0.0012 + col) * driftY * 0.25, rw, 2); } }
         shaderCtx.restore();
+        ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.drawImage(shaderCanvas, 0, 0, w, h); ctx.restore();
       }
-      if (state.weatherIntensity > 0.05) {
-        const mistAlpha = state.map === "arctic" ? state.weatherIntensity * 0.14 : state.weatherIntensity * 0.11;
-        shaderCtx.fillStyle = state.map === "arctic" ? `rgba(224, 242, 254, ${mistAlpha.toFixed(3)})` : `rgba(148, 163, 184, ${mistAlpha.toFixed(3)})`;
-        shaderCtx.fillRect(0, WATER_Y - 8, canvas.width, 32);
-      }
-      const vig = shaderCtx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.52, canvas.width * 0.28, canvas.width * 0.5, canvas.height * 0.52, canvas.width * 0.72);
-      vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, isFull ? "rgba(2,6,23,0.28)" : "rgba(2,6,23,0.16)");
-      shaderCtx.fillStyle = vig; shaderCtx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(shaderCanvas, 0, 0);
+      const nightA = blend.night * (isSoft ? 0.12 : 0.20), sunsetA = blend.sunset * (isSoft ? 0.07 : 0.12), weatherA = state.weatherIntensity * (isSoft ? 0.05 : 0.10);
+      if (nightA > 0.01) { ctx.fillStyle = `rgba(15, 23, 42, ${nightA.toFixed(3)})`; ctx.fillRect(0, WATER_Y, w, h - WATER_Y); }
+      if (sunsetA > 0.01) { ctx.fillStyle = `rgba(251, 146, 60, ${sunsetA.toFixed(3)})`; ctx.fillRect(0, WATER_Y, w, h - WATER_Y); }
+      if (weatherA > 0.01) { ctx.fillStyle = `rgba(148, 163, 184, ${weatherA.toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, `rgba(2, 6, 23, ${(isSoft ? 0.18 : 0.28).toFixed(2)})`);
+      ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
     }
 
-    function draw(t) {
+    function render(nowMs) {
+      const t = nowMs || performance.now(), blend = getCycleBlend();
       ctx.save();
-      if (state.shakeTimerMs > 0) ctx.translate(Math.round((Math.random() - 0.5) * 6), Math.round((Math.random() - 0.5) * 6));
+      if (state.shakeTimerMs > 0) ctx.translate(Math.round((Math.random() - 0.5) * 4), Math.round((Math.random() - 0.5) * 3));
       drawScenery(t);
       const sonarSet = getSonarTopFishIds();
       for (const f of state.fish) drawFishWithShiny(f, t, sonarSet);
       for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), h.dir === -1, 1);
 
-      const boatMetrics = getBoatRenderMetrics(), bob = Math.round(Math.sin(t * 0.004) * 1.5), bx = Math.round(state.boatX), by = WATER_Y - boatMetrics.h + 4 + bob;
-      const anchorX = bx + boatMetrics.anchorOffsetX, skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
-      drawSprite(ctx, boatMetrics.sprite, bx, by, state.boatVelX < -0.05, PLAYER_BOAT_SCALE);
-
+      const boatMetrics = getBoatRenderMetrics(), bx = Math.round(state.boatX), by = WATER_Y - boatMetrics.h + 2, bob = Math.round(Math.sin(t * 0.004) * 1.4);
       if (state.gameMode === "afk") {
         if (state.afkHook.state !== "idle") {
-          const hy = Math.round(state.afkHook.y);
-          ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(anchorX, by + boatMetrics.h - 2); ctx.lineTo(anchorX, hy); ctx.stroke();
-          ctx.fillStyle = "#ffffff"; ctx.fillRect(anchorX - 1, hy, 3, 4);
+          const ax = Math.round(state.boatX + boatMetrics.anchorOffsetX), hy = Math.round(state.afkHook.y);
+          ctx.strokeStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(ax, by + boatMetrics.h - 2); ctx.lineTo(ax, hy); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(ax - 1, hy, 3, 4);
           if (state.afkHook.caught) drawFishWithShiny(state.afkHook.caught, t, null);
         }
       } else if (state.hook.state !== "idle") {
-        const hy = Math.round(state.hook.y);
-        ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(anchorX, by + boatMetrics.h - 2); ctx.lineTo(anchorX, hy); ctx.stroke();
-        if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(anchorX - 3, hy - 2, 7, 8); }
-        ctx.fillStyle = skin.hook; ctx.fillRect(anchorX - 1, hy, 3, 4);
-        if (skin.sparkles && Math.sin(t * 0.02) > 0.35) { ctx.fillStyle = "#fef08a"; ctx.fillRect(anchorX - 3, hy + 1, 1, 1); ctx.fillRect(anchorX + 3, hy + 2, 1, 1); }
+        const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
+        if (skin.glow) { ctx.save(); ctx.strokeStyle = skin.glow; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx + boatMetrics.anchorOffsetX, by + boatMetrics.h - 2); ctx.lineTo(hx, hy); ctx.stroke(); ctx.restore(); }
+        ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(bx + boatMetrics.anchorOffsetX, by + boatMetrics.h - 2); ctx.lineTo(hx, hy); ctx.stroke();
+        ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 4);
+        if (skin.sparkles && Math.sin(t * 0.02) > 0.2) { ctx.fillStyle = "#fef08a"; ctx.fillRect(hx + 2, hy - 2, 2, 2); }
         for (const f of state.hook.caughtList) drawFishWithShiny(f, t, null);
       }
 
-      if (state.gameMode !== "afk" && state.hook.state === "idle") {
-        const maxY = maxDepthY();
-        ctx.fillStyle = "rgba(186, 230, 253, 0.28)"; ctx.fillRect(anchorX, WATER_Y + 3, 1, maxY - WATER_Y);
-        ctx.fillStyle = "rgba(253, 224, 71, 0.62)"; ctx.fillRect(anchorX - 2, maxY, 5, 1);
-      }
-
-      applyShaders(t);
-      if (state.hitFlashMs > 0) { ctx.fillStyle = `rgba(248, 113, 113, ${(state.hitFlashMs / 300 * 0.28).toFixed(3)})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      const tilt = state.gameMode === "afk" ? state.afkDir * 0.025 : Math.max(-0.06, Math.min(0.06, state.boatVelX * 0.032));
+      ctx.save(); ctx.translate(bx + boatMetrics.anchorOffsetX, by + bob + boatMetrics.h); ctx.rotate(tilt);
+      drawSprite(ctx, boatMetrics.sprite, -boatMetrics.anchorOffsetX, -boatMetrics.h, false, PLAYER_BOAT_SCALE);
       ctx.restore();
+      if (state.hitFlashMs > 0) { ctx.fillStyle = `rgba(248, 113, 113, ${(state.hitFlashMs / 300 * 0.35).toFixed(2)})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      applyPixelShaders(t, blend); ctx.restore();
     }
 
-    function loop(now) { const dt = now - lastTime; lastTime = now; update(dt); draw(now); requestAnimationFrame(loop); }
+    function loop(nowMs) { const dt = nowMs - lastTime; lastTime = nowMs; update(dt); render(nowMs); requestAnimationFrame(loop); }
 
     loadLocalSave();
-    document.body.classList.toggle("afk-mode", state.gameMode === "afk");
     syncSidebarState();
     setSideTab("default");
+    document.body.classList.toggle("afk-mode", state.gameMode === "afk");
+    syncAfkCanvasSize();
     document.getElementById("timeModeSelect").value = state.timeMode;
     document.getElementById("weatherModeSelect").value = state.weatherMode;
     document.getElementById("shaderModeSelect").value = state.shaderMode;
-    musicSlider.value = String(Math.round(state.musicVol * 100)); pVolSlider.value = String(Math.round(state.musicVol * 100));
-    document.getElementById("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`; document.getElementById("playerVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
-    ambSlider.value = String(Math.round(state.ambVol * 100)); document.getElementById("ambVolVal").textContent = `${Math.round(state.ambVol * 100)}%`;
-    applyAudioVolumes();
+    musicSlider.value = String(Math.round(state.musicVol * 100)); pVolSlider.value = String(Math.round(state.musicVol * 100)); ambSlider.value = String(Math.round(state.ambVol * 100));
+    document.getElementById("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`; document.getElementById("playerVolVal").textContent = `${Math.round(state.musicVol * 100)}%`; document.getElementById("ambVolVal").textContent = `${Math.round(state.ambVol * 100)}%`;
     setBaitSkin(state.baitSkin);
-    syncAfkCanvasSize();
-    setMap(state.map);
+    for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
+    for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
+    if (state.gameMode === "trial45" && state.trialFinished) {
+      domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score Contrarreloj (45 min): ${state.trialScore} · Peces: ${state.trialCaught}`;
+      domCache.retryTrialBtn.style.display = "inline-block";
+      domCache.pauseOverlay.classList.add("show");
+    }
+    applyAudioVolumes();
     arcadeAudio.renderCatalog(true);
     arcadeAudio.syncPlayerUI(true);
     updateShopUI();

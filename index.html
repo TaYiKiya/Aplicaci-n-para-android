@@ -236,14 +236,8 @@
       border: 1px solid #7dd3fc;
       font-weight: 700;
     }
-    .audio-split-btn.is-on {
-      border-color: #4ade80;
-      color: #bbf7d0;
-    }
-    .audio-split-btn.is-off {
-      border-color: #64748b;
-      color: #94a3b8;
-    }
+    .audio-split-btn.is-on { border-color: #4ade80; color: #bbf7d0; }
+    .audio-split-btn.is-off { border-color: #64748b; color: #94a3b8; }
     .player-seek-row, .player-vol-row {
       display: flex;
       align-items: center;
@@ -519,8 +513,8 @@
   <div class="app-layout">
     <aside class="side-col" id="sideCol">
       <div class="side-tab-bar" role="tablist" aria-label="Pestañas laterales">
-        <button id="tabDefaultBtn" class="side-tab-btn active" type="button" role="tab" aria-selected="true">▾ Panel</button>
-        <button id="tabBoatsBtn" class="side-tab-btn" type="button" role="tab" aria-selected="false">▸ Mejoras</button>
+        <button id="tabDefaultBtn" class="side-tab-btn active" type="button" role="tab">▾ Panel</button>
+        <button id="tabBoatsBtn" class="side-tab-btn" type="button" role="tab">▸ Mejoras</button>
       </div>
 
       <section class="panel side-boats-panel" id="sideBoatsPanel">
@@ -706,7 +700,7 @@
           </label>
           <button id="resetRunBtn" type="button" style="text-align:center;border-color:#fda4af;color:#fecdd3;">Reiniciar mejoras de sesión</button>
         </div>
-        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="toast" class="toast"></div>
         <div class="afk-map-bar" role="group" aria-label="Mapa en AFK y pantalla completa">
           <button id="afkMapOceanBtn" class="active-map" type="button">Mar Abierto</button>
           <button id="afkMapArcticBtn" type="button">Antártico</button>
@@ -763,7 +757,8 @@
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
-    const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
+    const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 46000;
+    const EVENT_CHANCE = 0.28, WEATHER_CHANCE = 0.30;
     const STORAGE_KEY = "pesca_pixel_msp_v426";
     const LEGACY_KEYS = ["pesca_pixel_msp_v425", "pesca_pixel_msp_v424", "pesca_pixel_msp_v423", "pesca_pixel_msp_v422", "pesca_pixel_msp_v421", "pesca_pixel_msp_v420", "pesca_pixel_msp_v419", "pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
@@ -790,9 +785,9 @@
     };
     const BAIT_SKINS = {
       classic: { name: "Clásico", line: "#f8fafc", hook: "#ffffff", glow: null, sparkles: false, padBonus: 0, hazardMult: 1, shinyBonus: 0 },
-      cyan: { name: "Cian", line: "#67e8f9", hook: "#22d3ee", glow: "rgba(103,232,249,0.28)", sparkles: false, padBonus: 1.5, hazardMult: 1, shinyBonus: 0 },
-      ruby: { name: "Rubí", line: "#fda4af", hook: "#fb7185", glow: "rgba(253,164,175,0.28)", sparkles: false, padBonus: 0, hazardMult: 0.65, shinyBonus: 0 },
-      gold: { name: "Dorado", line: "#fde047", hook: "#facc15", glow: "rgba(253,224,71,0.26)", sparkles: true, padBonus: 0, hazardMult: 1, shinyBonus: 0.08 }
+      cyan: { name: "Cian", line: "#67e8f9", hook: "#22d3ee", glow: "rgba(103,232,249,0.20)", sparkles: false, padBonus: 1.5, hazardMult: 1, shinyBonus: 0 },
+      ruby: { name: "Rubí", line: "#fda4af", hook: "#fb7185", glow: "rgba(253,164,175,0.20)", sparkles: false, padBonus: 0, hazardMult: 0.65, shinyBonus: 0 },
+      gold: { name: "Dorado", line: "#fde047", hook: "#facc15", glow: "rgba(253,224,71,0.18)", sparkles: true, padBonus: 0, hazardMult: 1, shinyBonus: 0.08 }
     };
 
     const BOAT_SPRITES = {
@@ -833,7 +828,6 @@
       calamar: { palette: { ".": null, "m": "#e11d48", "p": "#fda4af", "w": "#fff1f2", "e": "#0f172a" }, rows: ["...mm...", "..mppm..", ".mpppp..", "mpeepmww", ".mpppp..", "..m.m.m.", ".p.p.p.."] },
       raya: { palette: { ".": null, "b": "#1e40af", "c": "#38bdf8", "s": "#bae6fd", "e": "#0f172a" }, rows: [".....b......", "...bbcb.....", ".bbccccb....", "bbccceccbbss", ".bbccccb....", "...bbcb.....", ".....b......"] },
       globo: { palette: { ".": null, "y": "#eab308", "l": "#fef08a", "t": "#d97706", "e": "#0f172a" }, rows: ["..t.y.t..", ".tylllyt.", "tyllelyt.", "tyyyyyyt.", ".tyttyt..", "..t.t.t.."] },
-
       hielo: { palette: { ".": null, "c": "#7dd3fc", "w": "#f8fafc", "b": "#0284c7", "e": "#0f172a" }, rows: ["...cc...", "..cwwwc.", ".cwwwwec", "bccwwwcb", ".cwwwwec", "..cwwwc.", "...cc..."] },
       bacalao: { palette: { ".": null, "g": "#334155", "s": "#94a3b8", "w": "#f8fafc", "e": "#0f172a" }, rows: ["....gg....", "..ggsssg..", ".gsssswwg.", "ggssweswwg", ".gsssswwg.", "..ggsssg..", "....gg...."] },
       linterna: { palette: { ".": null, "y": "#fef08a", "i": "#1e3a8a", "c": "#22d3ee", "e": "#0f172a" }, rows: ["....yy....", "..iiiccy..", ".iicccciy.", "iicceciyyi", ".iicccciy.", "..iiiccy..", "....yy...."] },
@@ -842,7 +836,6 @@
       foca: { palette: { ".": null, "g": "#475569", "s": "#94a3b8", "w": "#f1f5f9", "e": "#0f172a" }, rows: ["....gg....", "..ggggss..", ".gssswegs.", "ggsswwwwgs", "..ggggss..", "...g..g..."] },
       narval: { palette: { ".": null, "i": "#1e293b", "s": "#cbd5e1", "w": "#f8fafc", "e": "#020617" }, rows: ["....ii........", "..iiisss......", ".issweesswwwws", "iiisssssss....", "..iiisss......", "....ii........"] },
       krill: { palette: { ".": null, "r": "#fb7185", "p": "#fecdd3", "o": "#f43f5e", "e": "#0f172a" }, rows: ["..pp....", ".prrpp..", "prreproo", ".pr.r.r.", "..o.o.o."] },
-
       payaso: { palette: { ".": null, "o": "#ea580c", "l": "#fb923c", "w": "#f8fafc", "k": "#0f172a" }, rows: ["...oo...", "..oowwo..", ".ookoowwo", "oowwkwwo.", ".ookoowwo", "..oowwo..", "...oo..."] },
       damisela: { palette: { ".": null, "b": "#1d4ed8", "c": "#38bdf8", "y": "#fde047", "e": "#0f172a" }, rows: ["....yy....", "..bbcccy..", ".bbcccyyy.", "bbbeeyyyyb", ".bbcccyyy.", "..bbcccy..", "....yy...."] },
       angel: { palette: { ".": null, "y": "#facc15", "p": "#a855f7", "l": "#e9d5ff", "w": "#f8fafc", "e": "#0f172a" }, rows: ["....yy......", "..ppllpy....", ".ppwwppyy...", "ppwwewppyypp", ".ppwwppyy...", "..ppllpy....", "....yy......"] },
@@ -851,7 +844,6 @@
       caballito: { palette: { ".": null, "y": "#facc15", "o": "#f97316", "w": "#fef9c3", "e": "#0f172a" }, rows: ["..yy..", ".yoeyo", "..yyoo", "..ywy.", ".yyo..", "..y..."] },
       pezleon: { palette: { ".": null, "r": "#dc2626", "w": "#f8fafc", "o": "#fb923c", "e": "#0f172a" }, rows: ["r.w.r.w.r...", ".rwrwrwrw...", "rwrwewrwrwr.", ".rwrwrwrw...", "r.w.r.w.r..."] },
       cirujano: { palette: { ".": null, "b": "#2563eb", "y": "#fde047", "c": "#38bdf8", "e": "#0f172a" }, rows: ["....bb....", "..bbccbb..", ".bccceccy.", "bbcccccyyy", ".bccceccy.", "..bbccbb..", "....yy...."] },
-
       bota: { palette: { ".": null, "d": "#451a03", "b": "#92400e", "l": "#b45309", "s": "#cbd5e1" }, rows: [".dd..", ".bb..", ".bb..", ".bb..", "dbbll", "sssss"] },
       lata: { palette: { ".": null, "s": "#cbd5e1", "r": "#dc2626", "w": "#f8fafc", "d": "#334155" }, rows: [".dddd.", "srrrrs", "srwwrs", "srrrrs", ".ssss."] },
       brujula: { palette: { ".": null, "y": "#eab308", "l": "#fde047", "w": "#f8fafc", "r": "#ef4444" }, rows: ["..yy..", ".ywwy.", "ylrwy.", "ywwly.", ".ywwy.", "..yy.."] },
@@ -989,8 +981,8 @@
       clouds: [{ x: 10, y: 8, w: 62, h: 13, speed: 0.09 }, { x: 96, y: 15, w: 78, h: 14, speed: 0.07 }, { x: 196, y: 7, w: 66, h: 12, speed: 0.10 }, { x: 268, y: 16, w: 56, h: 11, speed: 0.08 }],
       cloudAlpha: 0.24, weatherIntensity: 0,
       dayPhaseMs: 0,
-      event: { active: false, type: "x2", label: "x2 PECES", timerMs: 0, cooldownMs: 36000, index: 0 },
-      weather: { active: false, timerMs: 0, cooldownMs: 18000 },
+      event: { active: false, type: "x2", label: "x2 PECES", timerMs: 0, cooldownMs: 44000, index: 0 },
+      weather: { active: false, timerMs: 0, cooldownMs: 28000 },
       schoolCooldownMs: 15000, schoolCounter: 0, pausedByTab: false
     };
 
@@ -1137,6 +1129,7 @@
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0, ambGain: null, ambFilter: null, ambLfoGain: null,
       filterText: "", _catalogSig: "", _uiSig: "", tracks: buildCatalogTracks(),
       effectiveVol() { return (state.muted || !state.musicEnabled) ? 0 : state.musicVol; },
+      effectiveAmbVol() { return (state.muted || !state.ambEnabled) ? 0 : state.ambVol; },
       ensure() {
         try {
           if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
@@ -1163,7 +1156,7 @@
       },
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
-        const ambEff = (state.muted || !state.ambEnabled) ? 0 : state.ambVol;
+        const ambEff = this.effectiveAmbVol();
         const active = !state.pausedByTab && !state.manualPause && state.ambEnabled && ambEff > 0.002;
         this.ambGain.gain.setTargetAtTime((active ? (0.018 + intensity * 0.028) : 0) * ambEff, this.ctx.currentTime, 0.35);
         this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * ambEff : 0, this.ctx.currentTime, 0.35);
@@ -1244,10 +1237,7 @@
         if (audioSourceMode === "custom") {
           if (customAudio.paused) { state.musicEnabled = true; customAudio.play().catch(() => {}); }
           else { state.musicEnabled = false; customAudio.pause(); }
-          applyAudioVolumes();
-          this.syncPlayerUI(false);
-          saveLocalSave();
-          return;
+          applyAudioVolumes(); this.syncPlayerUI(false); saveLocalSave(); return;
         }
         if (audioSourceMode === "yt" && ytPlayer) {
           try {
@@ -1255,18 +1245,12 @@
             if (st === 1) { state.musicEnabled = false; ytPlayer.pauseVideo(); }
             else { state.musicEnabled = true; ytPlayer.playVideo(); }
           } catch (_) {}
-          applyAudioVolumes();
-          this.syncPlayerUI(false);
-          saveLocalSave();
-          return;
+          applyAudioVolumes(); this.syncPlayerUI(false); saveLocalSave(); return;
         }
         this.enabled = !this.enabled;
         state.musicEnabled = this.enabled;
-        if (this.enabled) { this.startLoop(); }
-        else { this.stopLoop(); }
-        applyAudioVolumes();
-        this.syncPlayerUI(true);
-        saveLocalSave();
+        if (this.enabled) this.startLoop(); else this.stopLoop();
+        applyAudioVolumes(); this.syncPlayerUI(true); saveLocalSave();
       },
       toggleMusicOnly() {
         this.ensure();
@@ -1280,19 +1264,14 @@
           else if (audioSourceMode === "custom") customAudio.pause();
           else if (audioSourceMode === "yt" && ytPlayer) { try { ytPlayer.pauseVideo(); } catch (_) {} }
         }
-        applyAudioVolumes();
-        this.syncPlayerUI(true);
-        saveLocalSave();
+        applyAudioVolumes(); this.syncPlayerUI(true); saveLocalSave();
         showToast(state.musicEnabled ? "Música activada" : "Música pausada");
       },
       toggleAmbientOnly() {
         this.ensure();
         state.ambEnabled = !state.ambEnabled;
-        applyAudioVolumes();
-        this.updateAmbient(state.weatherIntensity, state.map);
-        this.syncPlayerUI(false);
-        saveLocalSave();
-        showToast(state.ambEnabled ? "Ruido ambiental activado" : "Ruido ambiental desactivado");
+        applyAudioVolumes(); this.updateAmbient(state.weatherIntensity, state.map); this.syncPlayerUI(false); saveLocalSave();
+        showToast(state.ambEnabled ? "Ambiente y SFX activados" : "Ambiente y SFX desactivados");
       },
       prevTrack() {
         audioSourceMode = "arcade";
@@ -1300,8 +1279,7 @@
         this.trackIdx = (this.trackIdx - 1 + len) % len;
         this.step = 0;
         if (this.enabled && state.musicEnabled) this.startLoop();
-        this.syncPlayerUI(true);
-        showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
+        this.syncPlayerUI(true); showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
       nextTrack() {
         audioSourceMode = "arcade";
@@ -1309,8 +1287,7 @@
         this.trackIdx = (this.trackIdx + 1) % len;
         this.step = 0;
         if (this.enabled && state.musicEnabled) this.startLoop();
-        this.syncPlayerUI(true);
-        showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
+        this.syncPlayerUI(true); showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
       seekPct(pct) {
         const clamped = Math.max(0, Math.min(100, pct));
@@ -1321,10 +1298,7 @@
       },
       toggleMute() {
         state.muted = !state.muted;
-        saveLocalSave();
-        applyAudioVolumes();
-        this.updateAmbient(state.weatherIntensity, state.map);
-        this.syncPlayerUI(false);
+        saveLocalSave(); applyAudioVolumes(); this.updateAmbient(state.weatherIntensity, state.map); this.syncPlayerUI(false);
       },
       startLoop() {
         this.stopLoop();
@@ -1333,17 +1307,13 @@
         const intervalId = setInterval(() => {
           if (this.timer !== intervalId) return;
           if (!this.enabled || !state.musicEnabled || audioSourceMode !== "arcade" || state.pausedByTab || state.manualPause || !this.ctx) {
-            this.syncPlayerUI(false);
-            return;
+            this.syncPlayerUI(false); return;
           }
           const freq = track.notes[this.step % track.notes.length];
           this.step++;
           if (this.step >= maxSteps) {
             this.trackIdx = (this.trackIdx + 1) % this.tracks.length;
-            this.step = 0;
-            this.startLoop();
-            this.renderCatalog(true);
-            return;
+            this.step = 0; this.startLoop(); this.renderCatalog(true); return;
           }
           this.syncPlayerUI(false);
           const volBase = this.effectiveVol();
@@ -1358,8 +1328,8 @@
       },
       stopLoop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
       sfx(freq, dur = 0.08, type = "triangle") {
-        const volBase = this.effectiveVol();
-        if (state.gameMode === "afk" || state.muted || !state.musicEnabled || state.pausedByTab || state.manualPause || !this.ctx || volBase <= 0.005) return;
+        const volBase = this.effectiveAmbVol();
+        if (state.gameMode === "afk" || state.muted || !state.ambEnabled || state.pausedByTab || state.manualPause || !this.ctx || volBase <= 0.005) return;
         const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
         osc.type = type; osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.06 * volBase, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
@@ -1385,20 +1355,15 @@
             height: "1", width: "1", videoId,
             playerVars: { autoplay: 1, controls: 0 },
             events: {
-              onReady: (ev) => { pendingYtId = ""; applyAudioVolumes(); ev.target.playVideo(); arcadeAudio.syncPlayerUI(false); },
+              onReady: (ev) => { applyAudioVolumes(); ev.target.playVideo(); arcadeAudio.syncPlayerUI(false); },
               onStateChange: () => arcadeAudio.syncPlayerUI(false),
               onError: () => {
-                pendingYtId = "";
                 document.getElementById("songAudioLabel").textContent = "YT no disponible (usa catálogo o archivo)";
                 showToast("No se pudo reproducir ese ID en YouTube");
               }
             }
           });
-        } else {
-          pendingYtId = "";
-          ytPlayer.loadVideoById(videoId);
-          applyAudioVolumes();
-        }
+        } else { ytPlayer.loadVideoById(videoId); applyAudioVolumes(); }
         return;
       }
       if (!document.getElementById("ytIframeApiScript")) {
@@ -1406,7 +1371,6 @@
         tag.id = "ytIframeApiScript";
         tag.src = "https://www.youtube.com/iframe_api";
         tag.onerror = () => {
-          pendingYtId = "";
           document.getElementById("songAudioLabel").textContent = "Sin conexión a YouTube API";
           showToast("Bloqueado o sin conexión para YouTube");
         };
@@ -1416,25 +1380,19 @@
     window.onYouTubeIframeAPIReady = function () { ytApiReady = true; if (pendingYtId) ensureYouTubeApi(pendingYtId); };
 
     function stopExternalPlayersOnly() {
-      customAudio.pause();
-      customAudio.removeAttribute("src");
-      customAudio.style.display = "none";
+      customAudio.pause(); customAudio.removeAttribute("src"); customAudio.style.display = "none";
       if (localAudioUrl) { URL.revokeObjectURL(localAudioUrl); localAudioUrl = ""; }
       if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
       pendingYtId = "";
     }
 
     function stopExternalAudio() {
-      stopExternalPlayersOnly();
-      audioSourceMode = "arcade";
-      const fileInp = document.getElementById("localAudioInput");
-      if (fileInp) fileInp.value = "";
+      stopExternalPlayersOnly(); audioSourceMode = "arcade";
+      const fileInp = document.getElementById("localAudioInput"); if (fileInp) fileInp.value = "";
       arcadeAudio.filterText = "";
-      document.getElementById("songSearchInput").value = "";
-      document.getElementById("drawerSongInput").value = "";
+      document.getElementById("songSearchInput").value = ""; document.getElementById("drawerSongInput").value = "";
       document.getElementById("songAudioLabel").textContent = "Catálogo interno listo";
-      arcadeAudio.renderCatalog(true);
-      arcadeAudio.syncPlayerUI(false);
+      arcadeAudio.renderCatalog(true); arcadeAudio.syncPlayerUI(false);
     }
 
     customAudio.addEventListener("play", () => arcadeAudio.syncPlayerUI(false));
@@ -1447,7 +1405,6 @@
       if (isDirectAudioUrl(q)) {
         arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
         if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
-        pendingYtId = "";
         audioSourceMode = "custom"; state.musicEnabled = true;
         customAudio.src = q; applyAudioVolumes(); customAudio.style.display = "block"; customAudio.play().catch(() => {});
         audioLabel.textContent = "Audio directo"; arcadeAudio.syncPlayerUI(true); showToast("Reproduciendo audio en la página");
@@ -1464,7 +1421,7 @@
       }
       arcadeAudio.filterText = q; arcadeAudio.renderCatalog(true);
       const matchIdx = arcadeAudio.tracks.findIndex(t => t.name.toLowerCase().includes(q.toLowerCase()) || t.genre.toLowerCase().includes(q.toLowerCase()));
-      if (matchIdx >= 0) { arcadeAudio.playTrack(matchIdx); }
+      if (matchIdx >= 0) arcadeAudio.playTrack(matchIdx);
       else { audioLabel.textContent = `Sin match: ${q}`; showToast("No hay coincidencia en el catálogo interno"); }
     }
 
@@ -1503,17 +1460,17 @@
     function applySaveData(d) {
       if (!d || typeof d !== "object") return;
       if (typeof d.sidebarHidden === "boolean") state.sidebarHidden = d.sidebarHidden;
-      if (typeof d.coins === "number" && Number.isFinite(d.coins)) state.coins = Math.max(0, Math.floor(d.coins));
-      if (typeof d.caught === "number" && Number.isFinite(d.caught)) state.caught = Math.max(0, Math.floor(d.caught));
-      if (typeof d.streak === "number" && Number.isFinite(d.streak)) state.streak = Math.max(1, Math.min(12, Math.floor(d.streak)));
-      if (typeof d.maxStreak === "number" && Number.isFinite(d.maxStreak)) state.maxStreak = Math.max(state.streak, Math.floor(d.maxStreak));
-      if (typeof d.xlCaughtTotal === "number" && Number.isFinite(d.xlCaughtTotal)) state.xlCaughtTotal = Math.max(0, Math.floor(d.xlCaughtTotal));
-      if (typeof d.duplicateRelicCoins === "number" && Number.isFinite(d.duplicateRelicCoins)) state.duplicateRelicCoins = Math.max(0, Math.floor(d.duplicateRelicCoins));
-      if (typeof d.lastSavedAt === "number" && Number.isFinite(d.lastSavedAt)) state.lastSavedAt = d.lastSavedAt;
-      if (typeof d.trialScore === "number" && Number.isFinite(d.trialScore)) state.trialScore = Math.max(0, Math.floor(d.trialScore));
-      if (typeof d.trialCaught === "number" && Number.isFinite(d.trialCaught)) state.trialCaught = Math.max(0, Math.floor(d.trialCaught));
-      if (typeof d.trialRemainingMs === "number" && Number.isFinite(d.trialRemainingMs)) state.trialRemainingMs = Math.max(0, Math.min(TRIAL_DURATION_MS, d.trialRemainingMs));
-      if (typeof d.trialMilestone === "number" && Number.isFinite(d.trialMilestone)) state.trialMilestone = Math.max(0, Math.min(3, d.trialMilestone));
+      if (typeof d.coins === "number") state.coins = Math.max(0, Math.floor(d.coins));
+      if (typeof d.caught === "number") state.caught = Math.max(0, Math.floor(d.caught));
+      if (typeof d.streak === "number") state.streak = Math.max(1, Math.min(12, Math.floor(d.streak)));
+      if (typeof d.maxStreak === "number") state.maxStreak = Math.max(state.streak, Math.floor(d.maxStreak));
+      if (typeof d.xlCaughtTotal === "number") state.xlCaughtTotal = Math.max(0, Math.floor(d.xlCaughtTotal));
+      if (typeof d.duplicateRelicCoins === "number") state.duplicateRelicCoins = Math.max(0, Math.floor(d.duplicateRelicCoins));
+      if (typeof d.lastSavedAt === "number") state.lastSavedAt = d.lastSavedAt;
+      if (typeof d.trialScore === "number") state.trialScore = Math.max(0, Math.floor(d.trialScore));
+      if (typeof d.trialCaught === "number") state.trialCaught = Math.max(0, Math.floor(d.trialCaught));
+      if (typeof d.trialRemainingMs === "number") state.trialRemainingMs = Math.max(0, Math.min(TRIAL_DURATION_MS, d.trialRemainingMs));
+      if (typeof d.trialMilestone === "number") state.trialMilestone = Math.max(0, Math.min(3, d.trialMilestone));
       if (typeof d.trialFinished === "boolean") state.trialFinished = d.trialFinished;
       if (typeof d.speedLvl === "number") state.speedLvl = Math.max(1, Math.min(MAX_SPEED_LVL, d.speedLvl));
       if (typeof d.hookLvl === "number") state.hookLvl = Math.max(1, Math.min(MAX_HOOK_LVL, d.hookLvl));
@@ -1521,10 +1478,10 @@
       if (typeof d.valueLvl === "number") state.valueLvl = Math.max(1, Math.min(MAX_VALUE_LVL, d.valueLvl));
       if (typeof d.magnetLvl === "number") state.magnetLvl = Math.max(1, Math.min(MAX_MAGNET_LVL, d.magnetLvl));
       if (typeof d.boatIdx === "number") state.boatIdx = Math.max(0, Math.min(3, d.boatIdx));
-      if (typeof d.bestScore === "number" && Number.isFinite(d.bestScore)) state.bestScore = Math.max(0, d.bestScore);
-      if (typeof d.bestTrialScore === "number" && Number.isFinite(d.bestTrialScore)) state.bestTrialScore = Math.max(0, d.bestTrialScore);
-      if (typeof d.prestige === "number" && Number.isFinite(d.prestige)) state.prestige = Math.max(0, d.prestige);
-      if (typeof d.prestigePoints === "number" && Number.isFinite(d.prestigePoints)) state.prestigePoints = Math.max(0, d.prestigePoints);
+      if (typeof d.bestScore === "number") state.bestScore = d.bestScore;
+      if (typeof d.bestTrialScore === "number") state.bestTrialScore = d.bestTrialScore;
+      if (typeof d.prestige === "number") state.prestige = d.prestige;
+      if (typeof d.prestigePoints === "number") state.prestigePoints = d.prestigePoints;
       if (d.prestigePerks && typeof d.prestigePerks === "object") state.prestigePerks = { current: 0, reel: 0, sonar: 0, relic: 0, ...d.prestigePerks };
       if (typeof d.map === "string" && FISH_BY_MAP[d.map]) state.map = d.map;
       if (typeof d.baitSkin === "string" && BAIT_SKINS[d.baitSkin]) state.baitSkin = d.baitSkin;
@@ -1537,7 +1494,7 @@
       if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
       if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
       if (d.dex && typeof d.dex === "object") state.dex = d.dex;
-      if (d.relics && typeof d.relics === "object") for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Math.max(0, Number(d.relics[k]) || 0));
+      if (d.relics && typeof d.relics === "object") for (const k of Object.keys(d.relics)) state.relics[k] = Math.min(MAX_RELIC_COUNT, Number(d.relics[k]) || 0);
       if (d.mapMastery && typeof d.mapMastery === "object") state.mapMastery = { ocean: 0, arctic: 0, reef: 0, ...d.mapMastery };
       if (d.questsByMap && typeof d.questsByMap === "object") {
         for (const m of ["ocean", "arctic", "reef"]) if (d.questsByMap[m]) {
@@ -1550,9 +1507,7 @@
 
     function buildSavePayload() {
       return {
-        version: GAME_VERSION,
-        lastSavedAt: Date.now(),
-        sidebarHidden: state.sidebarHidden,
+        version: GAME_VERSION, lastSavedAt: Date.now(), sidebarHidden: state.sidebarHidden,
         coins: state.coins, caught: state.caught, streak: state.streak, maxStreak: state.maxStreak, xlCaughtTotal: state.xlCaughtTotal, duplicateRelicCoins: state.duplicateRelicCoins,
         trialScore: state.trialScore, trialCaught: state.trialCaught, trialRemainingMs: state.trialRemainingMs, trialMilestone: state.trialMilestone, trialFinished: state.trialFinished,
         speedLvl: state.speedLvl, hookLvl: state.hookLvl, depthLvl: state.depthLvl, valueLvl: state.valueLvl, magnetLvl: state.magnetLvl, boatIdx: state.boatIdx,
@@ -1582,9 +1537,7 @@
       } catch (_) {}
     }
 
-    function saveLocalSave() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSavePayload())); } catch (_) {}
-    }
+    function saveLocalSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSavePayload())); } catch (_) {} }
 
     function syncSidebarState() {
       document.body.classList.toggle("sidebar-hidden", state.sidebarHidden);
@@ -1597,60 +1550,36 @@
       document.body.classList.toggle("boats-tab-active", isBoats);
       const tabDefaultBtn = document.getElementById("tabDefaultBtn");
       const tabBoatsBtn = document.getElementById("tabBoatsBtn");
-      if (tabDefaultBtn) { tabDefaultBtn.classList.toggle("active", !isBoats); tabDefaultBtn.setAttribute("aria-selected", String(!isBoats)); }
-      if (tabBoatsBtn) { tabBoatsBtn.classList.toggle("active", isBoats); tabBoatsBtn.setAttribute("aria-selected", String(isBoats)); }
+      if (tabDefaultBtn) tabDefaultBtn.classList.toggle("active", !isBoats);
+      if (tabBoatsBtn) tabBoatsBtn.classList.toggle("active", isBoats);
       if (isBoats) { syncSideBoatButtons(); renderDexAndRelics(); }
     }
 
     function resetTrialRun() {
-      state.keys = {};
-      state.trialRemainingMs = TRIAL_DURATION_MS;
-      state.trialMilestone = 3;
-      state.trialFinished = false;
-      state.trialScore = 0;
-      state.trialCaught = 0;
-      state.streak = 1;
+      state.trialRemainingMs = TRIAL_DURATION_MS; state.trialMilestone = 3; state.trialFinished = false;
+      state.trialScore = 0; state.trialCaught = 0; state.streak = 1;
       state.questsByMap = { ocean: createMapQuests(), arctic: createMapQuests(), reef: createMapQuests() };
       state.mapMastery = { ocean: 0, arctic: 0, reef: 0 };
       resetHookAndEntities(false);
-      domCache.retryTrialBtn.style.display = "none";
-      domCache.pauseOverlay.classList.remove("show");
-      saveLocalSave();
-      updateShopUI();
-      showToast("Contrarreloj (45 min) reiniciado");
+      domCache.retryTrialBtn.style.display = "none"; domCache.pauseOverlay.classList.remove("show");
+      saveLocalSave(); updateShopUI(); showToast("Contrarreloj (45 min) reiniciado");
     }
 
     function setGameMode(mode) {
       if (!["normal", "afk", "trial45"].includes(mode)) return;
-      state.keys = {};
-      state.gameMode = mode;
-      state.afkCastCooldownMs = 3000;
-      state.afkIdleMs = 0;
-      document.body.classList.remove("hud-dim");
-      state.manualPause = false;
-      domCache.retryTrialBtn.style.display = "none";
-      domCache.pauseOverlay.classList.remove("show");
-      domCache.pauseBtn.classList.remove("active");
+      state.gameMode = mode; state.afkCastCooldownMs = 3000; state.afkIdleMs = 0;
+      document.body.classList.remove("hud-dim"); state.manualPause = false;
+      domCache.retryTrialBtn.style.display = "none"; domCache.pauseOverlay.classList.remove("show"); domCache.pauseBtn.classList.remove("active");
       document.body.classList.toggle("afk-mode", mode === "afk");
-      resetHookAndEntities(false);
-      setSideTab("default");
-      syncAfkCanvasSize();
-
+      resetHookAndEntities(false); setSideTab("default"); syncAfkCanvasSize();
       if (mode === "trial45") {
         if (state.trialFinished) {
           domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score: ${state.trialScore} · Peces: ${state.trialCaught}`;
-          domCache.retryTrialBtn.style.display = "inline-block";
-          domCache.pauseOverlay.classList.add("show");
-        } else {
-          showToast("Contrarreloj (45 min) activo");
-        }
-      } else if (mode === "afk") {
-        showToast("Modo AFK: elige tu mapa abajo y pesca real");
-      } else {
-        showToast("Modo Normal activado");
-      }
-      saveLocalSave();
-      updateShopUI();
+          domCache.retryTrialBtn.style.display = "inline-block"; domCache.pauseOverlay.classList.add("show");
+        } else showToast("Contrarreloj (45 min) activo");
+      } else if (mode === "afk") showToast("Modo AFK: elige tu mapa abajo y pesca real");
+      else showToast("Modo Normal activado");
+      saveLocalSave(); updateShopUI();
     }
 
     function renderQuests() {
@@ -1675,7 +1604,7 @@
       const q = state.questsByMap[state.map]?.[key]; if (!q || q.claimed || q.progress < q.target) return;
       q.claimed = true;
       if (state.gameMode === "trial45") { state.trialScore += q.reward; state.bestTrialScore = Math.max(state.bestTrialScore, state.trialScore); }
-      else { state.coins += q.reward; }
+      else state.coins += q.reward;
       syncBestScore(); saveLocalSave(); arcadeAudio.sfxChord([659, 784, 988], 0.11); showToast(`¡Misión cumplida! +${q.reward}m`); updateShopUI();
     }
 
@@ -1741,30 +1670,23 @@
       return `${base}${forcedTag || " (+15% valor)"}`;
     }
     function showToast(text) {
-      domCache.toast.textContent = text;
-      domCache.toast.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => domCache.toast.classList.remove("show"), 2200);
+      domCache.toast.textContent = text; domCache.toast.classList.add("show");
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => domCache.toast.classList.remove("show"), 2200);
     }
     function togglePause() {
       if (state.gameMode === "afk") { showToast("En modo AFK el fondo sigue corriendo"); return; }
       if (state.trialFinished) return;
       state.manualPause = !state.manualPause;
-      domCache.retryTrialBtn.style.display = "none";
-      domCache.pauseBox.textContent = "PAUSA";
-      domCache.pauseOverlay.classList.toggle("show", state.manualPause);
-      domCache.pauseBtn.classList.toggle("active", state.manualPause);
+      domCache.retryTrialBtn.style.display = "none"; domCache.pauseBox.textContent = "PAUSA";
+      domCache.pauseOverlay.classList.toggle("show", state.manualPause); domCache.pauseBtn.classList.toggle("active", state.manualPause);
       arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
       showToast(state.manualPause ? "Juego en pausa" : "Reanudado");
     }
 
     function spawnFish(override = null) {
-      const activeMap = state.map;
-      const pool = FISH_BY_MAP[activeMap] || FISH_BY_MAP.ocean;
+      const activeMap = state.map, pool = FISH_BY_MAP[activeMap] || FISH_BY_MAP.ocean;
       let type = override?.type;
-      if (!type || FISH_MAP_LOOKUP[type.id] !== activeMap) {
-        type = pool[Math.floor(Math.random() * pool.length)];
-      }
+      if (!type || FISH_MAP_LOOKUP[type.id] !== activeMap) type = pool[Math.floor(Math.random() * pool.length)];
       const blend = getCycleBlend(), activeWeather = isWeatherActive();
       const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
       const shinyBoost = (state.event.active && state.event.type === "shiny") ? 0.35 : 0;
@@ -1830,14 +1752,12 @@
     }
     function setMap(mapId) {
       if (!FISH_BY_MAP[mapId]) return;
-      state.map = mapId;
-      state.boatIdx = Math.max(0, Math.min(3, Number(state.boatIdx) || 0));
+      state.map = mapId; state.boatIdx = Math.max(0, Math.min(3, Number(state.boatIdx) || 0));
       resetHookAndEntities(true);
       for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
       const hazTarget = state.gameMode === "afk" ? Math.max(4, Math.round(4 * (canvas.width / BASE_WIDTH))) : 4;
       for (let i = 0; i < hazTarget; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
-      syncMapButtons(mapId);
-      arcadeAudio.updateAmbient(state.weatherIntensity, state.map); saveLocalSave(); updateShopUI();
+      syncMapButtons(mapId); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); saveLocalSave(); updateShopUI();
       showToast(`Mapa: ${{ ocean: "Mar Abierto", arctic: "Mar Antártico", reef: "Arrecife" }[mapId]}`);
     }
 
@@ -1850,8 +1770,7 @@
       if (state.gameMode === "trial45" && state.trialFinished) { showToast("Tiempo terminado. Usa Reintentar 45m."); return; }
       arcadeAudio.ensure();
       if (state.hook.state === "idle") {
-        const boatMetrics = getBoatRenderMetrics();
-        const anchorX = state.boatX + boatMetrics.anchorOffsetX;
+        const boatMetrics = getBoatRenderMetrics(), anchorX = state.boatX + boatMetrics.anchorOffsetX;
         arcadeAudio.sfx(330, 0.06);
         state.splashes.push({ x: anchorX, y: WATER_Y, life: 1 });
         state.hook.state = "dropping"; state.hook.caughtList = [];
@@ -1911,8 +1830,7 @@
       domCache.cycleLabel.textContent = getCycleBlend().label; domCache.weatherLabel.textContent = getWeatherLabel();
       domCache.eventWrap.style.display = state.event.active && !isAfk ? "inline" : "none";
       if (state.event.active && !isAfk) domCache.eventLabel.textContent = `${state.event.label} (${Math.ceil(state.event.timerMs / 1000)}s)`;
-      syncSideBoatButtons();
-      renderDexAndRelics();
+      syncSideBoatButtons(); renderDexAndRelics();
     }
 
     const spendWallet = (cost) => {
@@ -1942,15 +1860,10 @@
     document.getElementById("retryTrialBtn").onclick = resetTrialRun;
 
     document.getElementById("resetRunBtn").onclick = () => {
-      state.keys = {};
       state.coins = 0; state.caught = 0; state.duplicateRelicCoins = 0; state.trialScore = 0; state.trialCaught = 0; state.trialRemainingMs = TRIAL_DURATION_MS; state.trialMilestone = 3; state.trialFinished = false; state.streak = 1;
       state.speedLvl = 1; state.hookLvl = 1; state.depthLvl = 1; state.valueLvl = 1; state.magnetLvl = 1; state.boatIdx = 0;
-      resetHookAndEntities(false);
-      domCache.retryTrialBtn.style.display = "none";
-      domCache.pauseOverlay.classList.remove("show");
-      settingsPopover.classList.remove("open");
-      saveLocalSave(); updateShopUI();
-      showToast("Mejoras de sesión reiniciadas");
+      resetHookAndEntities(false); domCache.retryTrialBtn.style.display = "none"; domCache.pauseOverlay.classList.remove("show"); settingsPopover.classList.remove("open");
+      saveLocalSave(); updateShopUI(); showToast("Mejoras de sesión reiniciadas");
     };
 
     document.getElementById("tabDefaultBtn").onclick = () => setSideTab("default");
@@ -2000,7 +1913,6 @@
       const file = e.target.files && e.target.files[0]; if (!file) return;
       arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
       if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
-      pendingYtId = "";
       if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
       localAudioUrl = URL.createObjectURL(file); audioSourceMode = "custom"; state.musicEnabled = true;
       customAudio.src = localAudioUrl; applyAudioVolumes(); customAudio.style.display = "block"; customAudio.play().catch(() => {});
@@ -2030,8 +1942,7 @@
     window.addEventListener("keydown", (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      const k = e.key.toLowerCase();
-      const wasDown = !!state.keys[k];
+      const k = e.key.toLowerCase(), wasDown = !!state.keys[k];
       state.keys[k] = true;
       if (k === "p" && !wasDown) { togglePause(); return; }
       if ((e.code === "Space" || e.key === "ArrowDown" || k === "s") && !wasDown) startCast();
@@ -2061,82 +1972,91 @@
 
     function update(dtMs) {
       if (state.pausedByTab || state.manualPause) return;
-      const safeDt = Math.max(0, Math.min(250, dtMs));
-      const step = Math.min(2.5, safeDt / 16.6667);
+      const step = Math.min(2.5, dtMs / 16.6667);
 
       if (state.gameMode === "afk") {
-        state.afkIdleMs += safeDt;
+        state.afkIdleMs += dtMs;
         if (state.afkIdleMs > 6500) document.body.classList.add("hud-dim");
       }
 
-      if (state.shakeTimerMs > 0) state.shakeTimerMs = Math.max(0, state.shakeTimerMs - safeDt);
-      if (state.hitFlashMs > 0) state.hitFlashMs = Math.max(0, state.hitFlashMs - safeDt);
-      if (state.sonarPulse > 0) state.sonarPulse = Math.max(0, state.sonarPulse - safeDt / 900);
-      if (state.sonarScanTimerMs > 0) state.sonarScanTimerMs = Math.max(0, state.sonarScanTimerMs - safeDt);
-      if (state.timeMode === "cycle") state.dayPhaseMs += safeDt;
+      if (state.shakeTimerMs > 0) state.shakeTimerMs = Math.max(0, state.shakeTimerMs - dtMs);
+      if (state.hitFlashMs > 0) state.hitFlashMs = Math.max(0, state.hitFlashMs - dtMs);
+      if (state.sonarPulse > 0) state.sonarPulse = Math.max(0, state.sonarPulse - dtMs / 900);
+      if (state.sonarScanTimerMs > 0) state.sonarScanTimerMs = Math.max(0, state.sonarScanTimerMs - dtMs);
+      if (state.timeMode === "cycle") state.dayPhaseMs += dtMs;
 
       if (state.gameMode === "trial45" && !state.trialFinished) {
-        state.trialRemainingMs = Math.max(0, state.trialRemainingMs - safeDt);
+        state.trialRemainingMs = Math.max(0, state.trialRemainingMs - dtMs);
         if (state.trialMilestone >= 3 && state.trialRemainingMs <= 30 * 60 * 1000) { state.trialMilestone = 2; showToast("Parcial 30m restantes · Score " + state.trialScore); }
         else if (state.trialMilestone >= 2 && state.trialRemainingMs <= 15 * 60 * 1000) { state.trialMilestone = 1; showToast("Parcial 15m restantes · Score " + state.trialScore); }
         else if (state.trialMilestone >= 1 && state.trialRemainingMs <= 5 * 60 * 1000) { state.trialMilestone = 0; showToast("¡Últimos 5 min de Contrarreloj!"); }
         if (state.trialRemainingMs <= 0) {
-          state.trialFinished = true;
-          resetHookAndEntities(false);
-          syncBestScore();
+          state.trialFinished = true; resetHookAndEntities(false); syncBestScore();
           domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score Contrarreloj (45 min): ${state.trialScore} · Peces: ${state.trialCaught}`;
-          domCache.retryTrialBtn.style.display = "inline-block";
-          domCache.pauseOverlay.classList.add("show");
-          showToast("¡45 minutos completados!");
-          updateShopUI();
+          domCache.retryTrialBtn.style.display = "inline-block"; domCache.pauseOverlay.classList.add("show");
+          showToast("¡45 minutos completados!"); updateShopUI();
         }
       }
 
       if (state.event.active) {
-        state.event.timerMs -= safeDt;
-        if (state.event.timerMs <= 0) { state.event.active = false; state.event.cooldownMs = 38000; updateShopUI(); }
+        state.event.timerMs -= dtMs;
+        if (state.event.timerMs <= 0) { state.event.active = false; state.event.cooldownMs = 46000; updateShopUI(); }
       } else {
-        state.event.cooldownMs -= safeDt;
+        state.event.cooldownMs -= dtMs;
         if (state.event.cooldownMs <= 0) {
-          const ev = EVENTS[state.event.index % EVENTS.length];
-          state.event.index++;
-          state.event.active = true;
-          state.event.type = ev.id;
-          state.event.label = ev.label;
-          state.event.timerMs = ev.durationMs;
-          if (ev.id === "shiny") spawnSchool(true);
-          if (state.gameMode !== "afk") showToast(`¡EVENTO! ${ev.label}`);
-          updateShopUI();
+          if (Math.random() < EVENT_CHANCE) {
+            const ev = EVENTS[state.event.index % EVENTS.length];
+            state.event.index++; state.event.active = true; state.event.type = ev.id; state.event.label = ev.label; state.event.timerMs = ev.durationMs;
+            if (ev.id === "shiny") spawnSchool(true);
+            if (state.gameMode !== "afk") showToast(`¡EVENTO! ${ev.label}`);
+            state.event.cooldownMs = 52000;
+            updateShopUI();
+          } else {
+            state.event.cooldownMs = 18000;
+          }
         }
       }
 
       const activeWeather = isWeatherActive();
       if (state.weatherMode === "auto") {
-        if (state.weather.active) { state.weather.timerMs -= safeDt; if (state.weather.timerMs <= 0) { state.weather.active = false; state.weather.cooldownMs = WEATHER_COOLDOWN_MS; updateShopUI(); } }
-        else { state.weather.cooldownMs -= safeDt; if (state.weather.cooldownMs <= 0) { state.weather.active = true; state.weather.timerMs = WEATHER_DURATION_MS; if (state.gameMode !== "afk") showToast(`Clima: ${getWeatherLabel()}`); updateShopUI(); } }
+        if (state.weather.active) {
+          state.weather.timerMs -= dtMs;
+          if (state.weather.timerMs <= 0) { state.weather.active = false; state.weather.cooldownMs = WEATHER_COOLDOWN_MS; updateShopUI(); }
+        } else {
+          state.weather.cooldownMs -= dtMs;
+          if (state.weather.cooldownMs <= 0) {
+            if (Math.random() < WEATHER_CHANCE) {
+              state.weather.active = true; state.weather.timerMs = WEATHER_DURATION_MS;
+              if (state.gameMode !== "afk") showToast(`Clima: ${getWeatherLabel()}`);
+              updateShopUI();
+            } else {
+              state.weather.cooldownMs = 20000;
+            }
+          }
+        }
       }
 
-      const wRate = Math.min(1, safeDt / (activeWeather ? 5600 : 8800));
+      const wRate = Math.min(1, dtMs / (activeWeather ? 5600 : 8800));
       state.weatherIntensity += ((activeWeather ? 1 : 0) - state.weatherIntensity) * wRate;
       arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
       const targetCloud = activeWeather ? (state.map === "reef" ? 0.42 : 0.62) : (state.map === "reef" ? 0.24 : 0.34);
-      state.cloudAlpha += (targetCloud - state.cloudAlpha) * Math.min(1, safeDt / (activeWeather ? 5200 : 8400));
+      state.cloudAlpha += (targetCloud - state.cloudAlpha) * Math.min(1, dtMs / (activeWeather ? 5200 : 8400));
       for (const c of state.clouds) { c.x += c.speed * (0.55 + state.weatherIntensity * (state.map === "reef" ? 0.45 : 0.7)) * step; if (c.x > canvas.width + 16) c.x = -c.w - 16; }
 
       const blend = getCycleBlend(), gullsHeadingHome = blend.night > 0.55, roostSpots = [{ x: canvas.width - 64, y: WATER_Y - 6 }, { x: canvas.width - 55, y: WATER_Y - 6 }];
       for (let i = 0; i < state.seagulls.length; i++) {
         const g = state.seagulls[i], spot = roostSpots[i % roostSpots.length];
-        if (gullsHeadingHome) { const dx = spot.x - g.x, dy = spot.y - g.y, dist = Math.hypot(dx, dy); if (dist > 1.2) { const move = Math.min(dist, 0.34 * step); g.x += (dx / dist) * move; g.y += (dy / dist) * move; g.dir = dx >= 0 ? 1 : -1; g.roost = 0; } else { g.x = spot.x; g.y = spot.y; g.roost = Math.min(1, (g.roost || 0) + safeDt / 400); } }
-        else { g.roost = Math.max(0, (g.roost || 0) - safeDt / 400); if (g.roost <= 0.05) { g.y += (22 + i * 7 - g.y) * Math.min(1, 0.04 * step); g.x += g.dir * g.speed * step; if (g.x > canvas.width + 20) g.x = -20; if (g.x < -20) g.x = canvas.width + 20; } }
+        if (gullsHeadingHome) { const dx = spot.x - g.x, dy = spot.y - g.y, dist = Math.hypot(dx, dy); if (dist > 1.2) { const move = Math.min(dist, 0.34 * step); g.x += (dx / dist) * move; g.y += (dy / dist) * move; g.dir = dx >= 0 ? 1 : -1; g.roost = 0; } else { g.x = spot.x; g.y = spot.y; g.roost = Math.min(1, (g.roost || 0) + dtMs / 400); } }
+        else { g.roost = Math.max(0, (g.roost || 0) - dtMs / 400); if (g.roost <= 0.05) { g.y += (22 + i * 7 - g.y) * Math.min(1, 0.04 * step); g.x += g.dir * g.speed * step; if (g.x > canvas.width + 20) g.x = -20; if (g.x < -20) g.x = canvas.width + 20; } }
       }
       for (const di of state.driftIce) { di.x += di.dir * di.speed * step; if (di.x > canvas.width + 24) di.x = -24; if (di.x < -24) di.x = canvas.width + 24; }
-      for (const v of state.arcticVapor) { if (v.activeMs > 0) v.activeMs = Math.max(0, v.activeMs - safeDt); else { v.timerMs -= safeDt; if (v.timerMs <= 0) { v.activeMs = 1500; v.timerMs = 9500 + Math.random() * 5500; } } }
+      for (const v of state.arcticVapor) { if (v.activeMs > 0) v.activeMs = Math.max(0, v.activeMs - dtMs); else { v.timerMs -= dtMs; if (v.timerMs <= 0) { v.activeMs = 1500; v.timerMs = 9500 + Math.random() * 5500; } } }
       for (const af of state.arcticBgFauna) { af.x += af.dir * af.speed * step; if (af.x > canvas.width + 28) af.x = -28; if (af.x < -28) af.x = canvas.width + 28; }
       for (const rf of state.reefBgFish) { rf.x += rf.dir * rf.speed * step; if (rf.x > canvas.width + 16) rf.x = -16; if (rf.x < -16) rf.x = canvas.width + 16; }
       const rt = state.reefTurtle; rt.x += rt.dir * rt.speed * step; if (rt.x > canvas.width + 26) rt.x = -26; if (rt.x < -26) rt.x = canvas.width + 26;
 
-      state.schoolCooldownMs -= safeDt; if (state.schoolCooldownMs <= 0) { state.schoolCooldownMs = 23000; spawnSchool(state.event.active && state.event.type === "shiny"); }
-      uiTick += safeDt; if (uiTick >= 500) { uiTick = 0; updateShopUI(); }
+      state.schoolCooldownMs -= dtMs; if (state.schoolCooldownMs <= 0) { state.schoolCooldownMs = 23000; spawnSchool(state.event.active && state.event.type === "shiny"); }
+      uiTick += dtMs; if (uiTick >= 500) { uiTick = 0; updateShopUI(); }
 
       const canPlayHook = state.gameMode !== "afk" && !(state.gameMode === "trial45" && state.trialFinished);
       const moveLeft = canPlayHook && (state.keys["arrowleft"] || state.keys["a"]);
@@ -2150,7 +2070,7 @@
           const minX = 24, maxX = Math.max(120, canvas.width - boatMetrics.w - 24);
           if (state.boatX <= minX) { state.boatX = minX; state.afkDir = 1; }
           if (state.boatX >= maxX) { state.boatX = maxX; state.afkDir = -1; }
-          state.afkCastCooldownMs -= safeDt;
+          state.afkCastCooldownMs -= dtMs;
           if (state.afkCastCooldownMs <= 0) {
             const anchorX = state.boatX + boatMetrics.anchorOffsetX;
             let bestFish = null, bestDist = Infinity;
@@ -2184,14 +2104,14 @@
         if (targetVel !== 0) state.boatVelX += (targetVel * boatSpeed() - state.boatVelX) * Math.min(1, 0.45 * step);
         else { state.boatVelX *= Math.pow(0.72, step); if (Math.abs(state.boatVelX) < 0.04) state.boatVelX = 0; }
         state.boatX = Math.max(6, Math.min(canvas.width - boatMetrics.w - 6, state.boatX + state.boatVelX * step));
-      } else { state.boatVelX = 0; }
+      } else state.boatVelX = 0;
 
       const boatDeltaX = state.boatX - state.prevBoatX;
       if (Math.abs(boatDeltaX) > 0.05 && state.boatWake.length < 84) {
         const wakeDir = boatDeltaX > 0 ? -1 : 1, sternX = wakeDir === -1 ? state.boatX + 2 : state.boatX + boatMetrics.w - 2, extra = state.boatIdx >= 2 ? 4 : (state.boatIdx >= 1 ? 3 : 2);
         for (let i = 0; i < extra; i++) state.boatWake.push({ x: sternX + i * wakeDir * 2.6, y: WATER_Y + (i % 2), vx: wakeDir * (0.42 + Math.random() * 0.34), vy: (i - (extra - 1) / 2) * 0.22, life: 1, size: state.boatIdx >= 2 && i === 0 ? 4 : (state.boatIdx >= 1 ? 3 : 2), kind: i % 2 === 0 ? "foam" : "trail" });
       }
-      for (const w of state.boatWake) { w.x += w.vx * step; w.y += w.vy * step; w.vx *= Math.pow(0.94, step); w.vy *= Math.pow(0.89, step); w.life -= safeDt / 860; }
+      for (const w of state.boatWake) { w.x += w.vx * step; w.y += w.vy * step; w.vx *= Math.pow(0.94, step); w.vy *= Math.pow(0.89, step); w.life -= dtMs / 860; }
       state.boatWake = state.boatWake.filter(w => w.life > 0);
 
       if (canPlayHook) {
@@ -2212,8 +2132,7 @@
         } else if (state.hook.state === "reeling") {
           const bigCount = state.hook.caughtList.filter(f => f.scale > 1).length;
           const xlPenalty = bigCount > 0 ? Math.max(0.52, 0.68 - (bigCount - 1) * 0.06) : 1;
-          state.hook.x = hookAnchorX;
-          state.hook.y -= hookReelSpeed() * xlPenalty * step;
+          state.hook.x = hookAnchorX; state.hook.y -= hookReelSpeed() * xlPenalty * step;
           if (state.hook.caughtList.length < cap) for (let i = state.fish.length - 1; i >= 0; i--) {
             const f = state.fish[i];
             if (hitsHook(f, state.hook.x, state.hook.y)) {
@@ -2261,8 +2180,7 @@
       const fishMult = getFishSpeedMult(), nowMs = performance.now(), fishArr = state.fish;
       for (let i = 0; i < fishArr.length; i++) {
         const f = fishArr[i];
-        f.x += f.dir * f.speed * fishMult * step;
-        f.y += Math.sin(nowMs * 0.0035 + f.phase) * 0.09 * step;
+        f.x += f.dir * f.speed * fishMult * step; f.y += Math.sin(nowMs * 0.0035 + f.phase) * 0.09 * step;
         for (const p of state.floorPlants) if (Math.abs(f.x - p.x) < 16 && f.y > canvas.height - p.h - 26) p.impulse = Math.max(-1.5, Math.min(1.5, p.impulse + f.dir * 0.12 * step));
       }
       for (let i = 0; i < fishArr.length; i++) {
@@ -2298,7 +2216,7 @@
       }
       for (const d of state.weatherDrops) { d.x += d.vx * step; d.y += d.vy * step; if (d.kind === "ocean" && d.y >= WATER_Y && Math.random() < 0.42) state.splashes.push({ x: d.x, y: WATER_Y, life: 0.78 * state.weatherIntensity }); }
       state.weatherDrops = state.weatherDrops.filter(d => d.y < WATER_Y + 14 && d.x > -24);
-      for (const sp of state.splashes) sp.life -= safeDt / 290; state.splashes = state.splashes.filter(sp => sp.life > 0);
+      for (const sp of state.splashes) sp.life -= dtMs / 290; state.splashes = state.splashes.filter(sp => sp.life > 0);
     }
 
     function drawSprite(targetCtx, sp, baseX, baseY, flip = false, scale = 1) {
@@ -2327,12 +2245,8 @@
         for (let x = 10; x < canvas.width - 8; x += 16) {
           const y = 9 + ((x * 7) % 33);
           const breath = 0.5 + 0.5 * Math.sin(t * 0.0024 + x * 0.37);
-          ctx.fillStyle = `rgba(248, 250, 252, ${(0.35 + breath * 0.65).toFixed(2)})`;
-          ctx.fillRect(x, y, 1, 1);
-          if (breath > 0.78 && x % 32 === 10) {
-            ctx.fillStyle = `rgba(254, 249, 195, ${((breath - 0.78) * 3.2).toFixed(2)})`;
-            ctx.fillRect(x + 1, y, 1, 1);
-          }
+          ctx.fillStyle = `rgba(248, 250, 252, ${(0.35 + breath * 0.65).toFixed(2)})`; ctx.fillRect(x, y, 1, 1);
+          if (breath > 0.78 && x % 32 === 10) { ctx.fillStyle = `rgba(254, 249, 195, ${((breath - 0.78) * 3.2).toFixed(2)})`; ctx.fillRect(x + 1, y, 1, 1); }
         }
         ctx.restore();
       }
@@ -2381,8 +2295,7 @@
         ctx.fillStyle = "#0f172a"; ctx.fillRect(x - 3, y, 7, 2); ctx.fillStyle = "#ef4444"; ctx.fillRect(x - 2, y - 5, 5, 5); ctx.fillStyle = "#f8fafc"; ctx.fillRect(x - 2, y - 3, 5, 1);
         if (lightOn) {
           const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.004 + b.phase));
-          ctx.fillStyle = `rgba(253, 224, 71, ${pulse.toFixed(2)})`;
-          ctx.fillRect(x - 1, y - 7, 2, 2);
+          ctx.fillStyle = `rgba(253, 224, 71, ${pulse.toFixed(2)})`; ctx.fillRect(x - 1, y - 7, 2, 2);
         }
       }
     }
@@ -2402,15 +2315,13 @@
       ctx.restore();
       for (const di of state.driftIce) { const dx = Math.round(di.x), dy = Math.round(di.y + Math.sin(t * 0.002 + dx) * 0.8); ctx.fillStyle = "#e0f2fe"; ctx.fillRect(dx, dy, di.w, 3); ctx.fillStyle = "#f8fafc"; ctx.fillRect(dx + 3, dy - 2, Math.max(4, di.w - 6), 2); }
       for (const v of state.arcticVapor) { if (v.activeMs <= 0) continue; const p = 1 - v.activeMs / 1500, alpha = Math.sin(p * Math.PI) * 0.52; for (let i = 0; i < 4; i++) { const px = Math.round(v.x + Math.sin(t * 0.006 + i * 1.4) * (2 + i * 0.7)), py = Math.round(WATER_Y - 2 - i * 3 - p * 5); ctx.fillStyle = `rgba(240, 249, 255, ${alpha.toFixed(2)})`; ctx.fillRect(px, py, 2, 2); } }
-      ctx.fillStyle = "rgba(224, 242, 254, 0.16)";
-      ctx.fillRect(0, WATER_Y - 12, canvas.width, 12);
+      ctx.fillStyle = "rgba(224, 242, 254, 0.16)"; ctx.fillRect(0, WATER_Y - 12, canvas.width, 12);
     }
     function drawReefBgLife(t) {
       ctx.save(); ctx.globalAlpha = 0.68;
       for (const rf of state.reefBgFish) {
         const x = Math.round(rf.x), y = Math.round(rf.y + Math.sin(t * 0.003 + rf.x) * 2);
-        ctx.fillStyle = rf.color; ctx.fillRect(x, y, 7, 3);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(rf.dir === 1 ? x + 5 : x + 1, y + 1, 1, 1);
+        ctx.fillStyle = rf.color; ctx.fillRect(x, y, 7, 3); ctx.fillStyle = "#f8fafc"; ctx.fillRect(rf.dir === 1 ? x + 5 : x + 1, y + 1, 1, 1);
         ctx.fillStyle = rf.color; ctx.fillRect(rf.dir === 1 ? x - 3 : x + 7, y, 3, 3);
       }
       ctx.restore();
@@ -2458,8 +2369,7 @@
         for (const rc of state.reefCorals) {
           ctx.save(); ctx.globalAlpha = Math.max(0.55, Math.min(1, glow));
           ctx.fillStyle = rc.color; ctx.fillRect(rc.x, canvas.height - rc.h, 6, rc.h); ctx.fillRect(rc.x - 3, canvas.height - rc.h + 3, 12, 3);
-          ctx.fillStyle = "#f8fafc"; ctx.fillRect(rc.x + 1, canvas.height - rc.h + 1, 1, 2);
-          ctx.fillStyle = "#fef08a"; ctx.fillRect(rc.x + 2, canvas.height - rc.h - 1, 2, 2);
+          ctx.fillStyle = "#f8fafc"; ctx.fillRect(rc.x + 1, canvas.height - rc.h + 1, 1, 2); ctx.fillStyle = "#fef08a"; ctx.fillRect(rc.x + 2, canvas.height - rc.h - 1, 2, 2);
           ctx.restore();
         }
         for (const sf of state.reefStarfish) { ctx.fillStyle = sf.color; ctx.fillRect(sf.x, sf.y, 5, 3); ctx.fillRect(sf.x + 1, sf.y - 1, 3, 5); }
@@ -2480,21 +2390,13 @@
       ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX, waterLine - 13, 12, 6); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 1, waterLine - 17, 10, 4);
       ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX + 2, waterLine - 21, 8, 4); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 3, waterLine - 24, 6, 3);
       ctx.fillStyle = "#fef08a"; ctx.fillRect(towerX + 4, waterLine - 27, 4, 3); ctx.fillStyle = "#7f1d1d"; ctx.fillRect(towerX + 2, waterLine - 30, 8, 3);
-      const angle = t * 0.0016;
-      const dirX = Math.cos(angle);
+      const angle = t * 0.0016, dirX = Math.cos(angle);
       const beamStrength = 0.14 + blend.night * 0.36 + blend.sunset * 0.22 + state.weatherIntensity * 0.16;
       const cx = towerX + 6, cy = waterLine - 26;
       ctx.save();
       const grad = ctx.createLinearGradient(cx, cy, cx + dirX * 92, cy - 8);
-      grad.addColorStop(0, `rgba(254, 249, 195, ${Math.min(0.68, beamStrength).toFixed(3)})`);
-      grad.addColorStop(1, "rgba(254, 249, 195, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + dirX * 92, cy - 15);
-      ctx.lineTo(cx + dirX * 92, cy + 9);
-      ctx.closePath();
-      ctx.fill();
+      grad.addColorStop(0, `rgba(254, 249, 195, ${Math.min(0.68, beamStrength).toFixed(3)})`); grad.addColorStop(1, "rgba(254, 249, 195, 0)");
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dirX * 92, cy - 15); ctx.lineTo(cx + dirX * 92, cy + 9); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
     function drawBgShips() {
@@ -2568,93 +2470,101 @@
         ctx.fillRect(fx + Math.round(f.w * 0.5) - 1, fy - 7, 2, 2);
       }
       if (f.isShiny) {
-        const pulse = 0.55 + 0.45 * Math.sin(t * 0.012 + f.phase);
-        ctx.save(); ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + pulse * 0.45).toFixed(2)})`; ctx.strokeRect(fx - 1, fy - 1, f.w + 2, f.h + 2);
-        ctx.fillStyle = "#fef08a"; ctx.fillRect(fx + f.w - 2, fy - 3, 2, 2); ctx.fillStyle = "#ffffff"; ctx.fillRect(fx + f.w - 1, fy - 2, 1, 1); ctx.restore();
+        // Destello pequeño, brillante y fijo (sin parpadeo)
+        const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 4);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(sx - 1, sy, 3, 1);
+        ctx.fillRect(sx, sy - 1, 1, 3);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(sx, sy, 1, 1);
       }
     }
-    function applyPixelShaders(t, blend) {
+    function applyShaders(t) {
       if (state.shaderMode === "off") return;
-      const w = canvas.width, h = canvas.height, isSoft = state.shaderMode === "soft";
-      if (!isSoft) {
-        const sw = Math.max(80, Math.round(w * 0.5)), sh = Math.max(64, Math.round(h * 0.5));
-        if (shaderCanvas.width !== sw || shaderCanvas.height !== sh) { shaderCanvas.width = sw; shaderCanvas.height = sh; }
-        shaderCtx.clearRect(0, 0, sw, sh);
-        const waterRatio = WATER_Y / h, waterTop = Math.floor(sh * waterRatio), driftX = Math.sin(t * 0.0008) * 14, driftY = Math.cos(t * 0.0006) * 5;
-        const cGrad = shaderCtx.createLinearGradient(0, waterTop, 0, sh);
-        cGrad.addColorStop(0, "rgba(186, 230, 253, 0.16)"); cGrad.addColorStop(0.45, "rgba(56, 189, 248, 0.08)"); cGrad.addColorStop(1, "rgba(2, 132, 199, 0.02)");
-        shaderCtx.fillStyle = cGrad; shaderCtx.fillRect(0, waterTop, sw, sh - waterTop);
-        shaderCtx.save(); shaderCtx.globalAlpha = blend.night > 0.5 ? 0.10 : 0.18; shaderCtx.fillStyle = "#e0f2fe";
-        for (let row = 0; row < 5; row++) { const ry = waterTop + 8 + row * Math.max(8, Math.floor((sh - waterTop) / 6)); for (let col = 0; col < 7; col++) { const rx = ((col * 28 + driftX + Math.sin(t * 0.0014 + row + col) * 6) % sw + sw) % sw, rw = 10 + ((row + col) % 3) * 5; shaderCtx.fillRect(rx, ry + Math.sin(t * 0.0012 + col) * driftY * 0.25, rw, 2); } }
-        shaderCtx.restore();
-        ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.drawImage(shaderCanvas, 0, 0, w, h); ctx.restore();
+      const blend = getCycleBlend(), isFull = state.shaderMode === "full";
+      if (shaderCanvas.width !== canvas.width || shaderCanvas.height !== canvas.height) { shaderCanvas.width = canvas.width; shaderCanvas.height = canvas.height; }
+      shaderCtx.clearRect(0, 0, shaderCanvas.width, shaderCanvas.height);
+      if (isFull) {
+        const cAlpha = (0.045 + blend.day * 0.045 + blend.sunset * 0.025) * (1 - state.weatherIntensity * 0.45), ph = t * 0.0014;
+        shaderCtx.fillStyle = `rgba(224, 242, 254, ${cAlpha.toFixed(3)})`;
+        for (let y = WATER_Y + 8; y < shaderCanvas.height - 16; y += 22) for (let x = 0; x < shaderCanvas.width; x += 28) { const wx = x + Math.round(Math.sin(ph + y * 0.08) * 6); shaderCtx.fillRect(wx, y, 12, 2); shaderCtx.fillRect(wx + 4, y + 3, 6, 1); }
       }
-      const nightA = blend.night * (isSoft ? 0.12 : 0.20), sunsetA = blend.sunset * (isSoft ? 0.07 : 0.12), weatherA = state.weatherIntensity * (isSoft ? 0.05 : 0.10);
-      if (nightA > 0.01) { ctx.fillStyle = `rgba(15, 23, 42, ${nightA.toFixed(3)})`; ctx.fillRect(0, WATER_Y, w, h - WATER_Y); }
-      if (sunsetA > 0.01) { ctx.fillStyle = `rgba(251, 146, 60, ${sunsetA.toFixed(3)})`; ctx.fillRect(0, WATER_Y, w, h - WATER_Y); }
-      if (weatherA > 0.01) { ctx.fillStyle = `rgba(148, 163, 184, ${weatherA.toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-      vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, `rgba(2, 6, 23, ${(isSoft ? 0.18 : 0.28).toFixed(2)})`);
-      ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
+      if (blend.sunset > 0.04) { const sg = shaderCtx.createLinearGradient(0, 0, 0, WATER_Y + 26); sg.addColorStop(0, `rgba(251, 146, 60, ${(blend.sunset * 0.14).toFixed(3)})`); sg.addColorStop(1, "rgba(251, 146, 60, 0)"); shaderCtx.fillStyle = sg; shaderCtx.fillRect(0, 0, shaderCanvas.width, WATER_Y + 26); }
+      if (blend.night > 0.04) {
+        const ng = shaderCtx.createLinearGradient(0, WATER_Y, 0, shaderCanvas.height);
+        ng.addColorStop(0, `rgba(15, 23, 42, ${(blend.night * 0.14).toFixed(3)})`);
+        ng.addColorStop(1, `rgba(2, 6, 23, ${(blend.night * 0.28).toFixed(3)})`);
+        shaderCtx.fillStyle = ng; shaderCtx.fillRect(0, WATER_Y, shaderCanvas.width, shaderCanvas.height - WATER_Y);
+        const lampCount = Math.max(2, Math.round(3 * (shaderCanvas.width / BASE_WIDTH))), breath = 0.045 + 0.015 * Math.sin(t * 0.0018);
+        for (let i = 0; i < lampCount; i++) {
+          const lx = Math.round(((i + 0.5) / lampCount) * shaderCanvas.width), ly = WATER_Y + 46 + (i % 2) * 58, lg = shaderCtx.createRadialGradient(lx, ly, 4, lx, ly, 46);
+          lg.addColorStop(0, `rgba(125, 211, 252, ${(blend.night * breath).toFixed(3)})`); lg.addColorStop(1, "rgba(125, 211, 252, 0)");
+          shaderCtx.fillStyle = lg; shaderCtx.beginPath(); shaderCtx.arc(lx, ly, 46, 0, Math.PI * 2); shaderCtx.fill();
+        }
+      }
+      if (isFull && state.weatherIntensity > 0.05) { const fg = shaderCtx.createLinearGradient(0, WATER_Y, 0, shaderCanvas.height); fg.addColorStop(0, `rgba(148, 163, 184, ${(state.weatherIntensity * 0.08).toFixed(3)})`); fg.addColorStop(1, `rgba(15, 23, 42, ${(state.weatherIntensity * 0.15).toFixed(3)})`); shaderCtx.fillStyle = fg; shaderCtx.fillRect(0, WATER_Y, shaderCanvas.width, shaderCanvas.height - WATER_Y); }
+      const vStrength = isFull ? 0.18 : 0.12, vg = shaderCtx.createRadialGradient(shaderCanvas.width * 0.5, shaderCanvas.height * 0.5, shaderCanvas.width * 0.34, shaderCanvas.width * 0.5, shaderCanvas.height * 0.5, shaderCanvas.width * 0.68);
+      vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, `rgba(2, 6, 23, ${vStrength.toFixed(3)})`); shaderCtx.fillStyle = vg; shaderCtx.fillRect(0, 0, shaderCanvas.width, shaderCanvas.height);
+      ctx.save(); ctx.drawImage(shaderCanvas, 0, 0); ctx.restore();
     }
-
-    function render(nowMs) {
-      const t = nowMs || performance.now(), blend = getCycleBlend();
+    function draw(t) {
       ctx.save();
-      if (state.shakeTimerMs > 0) ctx.translate(Math.round((Math.random() - 0.5) * 4), Math.round((Math.random() - 0.5) * 3));
+      if (state.shakeTimerMs > 0) ctx.translate((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4);
       drawScenery(t);
       const sonarSet = getSonarTopFishIds();
-      for (const f of state.fish) drawFishWithShiny(f, t, sonarSet);
       for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), h.dir === -1, 1);
+      for (const f of state.fish) drawFishWithShiny(f, t, sonarSet);
 
-      const boatMetrics = getBoatRenderMetrics(), bx = Math.round(state.boatX), by = WATER_Y - boatMetrics.h + 2, bob = Math.round(Math.sin(t * 0.004) * 1.4);
+      const boatMetrics = getBoatRenderMetrics(), bx = Math.round(state.boatX), anchorX = bx + boatMetrics.anchorOffsetX;
+      const boatBob = Math.round(Math.sin(t * 0.0038 + state.boatX * 0.05) * 1.4), boatPitch = Math.max(-0.04, Math.min(0.04, state.boatVelX * 0.018));
+      const boatAnchorY = WATER_Y - boatMetrics.h + 5 + boatBob;
+      ctx.save(); ctx.translate(anchorX, boatAnchorY + boatMetrics.h * 0.5); ctx.rotate(boatPitch);
+      drawSprite(ctx, boatMetrics.sprite, -boatMetrics.anchorOffsetX, -boatMetrics.h * 0.5, state.boatVelX < -0.08, PLAYER_BOAT_SCALE); ctx.restore();
+
+      const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
       if (state.gameMode === "afk") {
         if (state.afkHook.state !== "idle") {
-          const ax = Math.round(state.boatX + boatMetrics.anchorOffsetX), hy = Math.round(state.afkHook.y);
-          ctx.strokeStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(ax, by + boatMetrics.h - 2); ctx.lineTo(ax, hy); ctx.stroke();
-          ctx.fillStyle = "#ffffff"; ctx.fillRect(ax - 1, hy, 3, 4);
+          const hy = Math.round(state.afkHook.y);
+          ctx.strokeStyle = skin.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(anchorX, WATER_Y - 1); ctx.lineTo(anchorX, hy); ctx.stroke();
+          ctx.fillStyle = skin.hook; ctx.fillRect(anchorX - 1, hy, 2, 3);
           if (state.afkHook.caught) drawFishWithShiny(state.afkHook.caught, t, null);
         }
       } else if (state.hook.state !== "idle") {
-        const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
-        if (skin.glow) { ctx.save(); ctx.strokeStyle = skin.glow; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx + boatMetrics.anchorOffsetX, by + boatMetrics.h - 2); ctx.lineTo(hx, hy); ctx.stroke(); ctx.restore(); }
-        ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(bx + boatMetrics.anchorOffsetX, by + boatMetrics.h - 2); ctx.lineTo(hx, hy); ctx.stroke();
-        ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 4);
-        if (skin.sparkles && Math.sin(t * 0.02) > 0.2) { ctx.fillStyle = "#fef08a"; ctx.fillRect(hx + 2, hy - 2, 2, 2); }
+        const hy = Math.round(state.hook.y);
+        ctx.strokeStyle = skin.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(anchorX, WATER_Y - 1); ctx.lineTo(anchorX, hy); ctx.stroke();
+        if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(anchorX - 2, hy - 1, 5, 5); }
+        ctx.fillStyle = skin.hook; ctx.fillRect(anchorX - 1, hy, 2, 3);
         for (const f of state.hook.caughtList) drawFishWithShiny(f, t, null);
       }
-
-      const tilt = state.gameMode === "afk" ? state.afkDir * 0.025 : Math.max(-0.06, Math.min(0.06, state.boatVelX * 0.032));
-      ctx.save(); ctx.translate(bx + boatMetrics.anchorOffsetX, by + bob + boatMetrics.h); ctx.rotate(tilt);
-      drawSprite(ctx, boatMetrics.sprite, -boatMetrics.anchorOffsetX, -boatMetrics.h, false, PLAYER_BOAT_SCALE);
+      applyShaders(t);
+      if (state.hitFlashMs > 0) { ctx.fillStyle = `rgba(248, 113, 113, ${(state.hitFlashMs / 300) * 0.25})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       ctx.restore();
-      if (state.hitFlashMs > 0) { ctx.fillStyle = `rgba(248, 113, 113, ${(state.hitFlashMs / 300 * 0.35).toFixed(2)})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-      applyPixelShaders(t, blend); ctx.restore();
     }
 
-    function loop(nowMs) { const dt = nowMs - lastTime; lastTime = nowMs; update(dt); render(nowMs); requestAnimationFrame(loop); }
+    function loop(now) {
+      const dt = Math.min(100, now - lastTime);
+      lastTime = now;
+      update(dt);
+      draw(now);
+      requestAnimationFrame(loop);
+    }
 
     loadLocalSave();
     syncSidebarState();
-    setSideTab("default");
-    document.body.classList.toggle("afk-mode", state.gameMode === "afk");
-    syncAfkCanvasSize();
+    setBaitSkin(state.baitSkin);
+    syncMapButtons(state.map);
     document.getElementById("timeModeSelect").value = state.timeMode;
     document.getElementById("weatherModeSelect").value = state.weatherMode;
     document.getElementById("shaderModeSelect").value = state.shaderMode;
-    musicSlider.value = String(Math.round(state.musicVol * 100)); pVolSlider.value = String(Math.round(state.musicVol * 100)); ambSlider.value = String(Math.round(state.ambVol * 100));
-    document.getElementById("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`; document.getElementById("playerVolVal").textContent = `${Math.round(state.musicVol * 100)}%`; document.getElementById("ambVolVal").textContent = `${Math.round(state.ambVol * 100)}%`;
-    setBaitSkin(state.baitSkin);
-    for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
-    for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
-    if (state.gameMode === "trial45" && state.trialFinished) {
-      domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score Contrarreloj (45 min): ${state.trialScore} · Peces: ${state.trialCaught}`;
-      domCache.retryTrialBtn.style.display = "inline-block";
-      domCache.pauseOverlay.classList.add("show");
-    }
+    musicSlider.value = String(Math.round(state.musicVol * 100));
+    ambSlider.value = String(Math.round(state.ambVol * 100));
+    document.getElementById("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
+    document.getElementById("ambVolVal").textContent = `${Math.round(state.ambVol * 100)}%`;
     applyAudioVolumes();
     arcadeAudio.renderCatalog(true);
     arcadeAudio.syncPlayerUI(true);
+    for (let i = 0; i < targetFishCount(); i++) { spawnFish(); state.fish[i].x = Math.random() * canvas.width; }
+    for (let i = 0; i < 4; i++) { spawnHazard(); state.hazards[i].x = Math.random() * canvas.width; }
     updateShopUI();
     requestAnimationFrame(loop);
   </script>

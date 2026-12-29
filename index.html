@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.23</title>
+  <title>Pesca Pixel - MSP · V.4.24</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -592,7 +592,7 @@
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.23</span>
+          <span class="ver-badge">V.4.24</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="toggleSidebarBtn" class="mode-btn" type="button" title="Mostrar u ocultar panel lateral">Panel</button>
@@ -658,8 +658,8 @@
           <label>
             Shaders visuales
             <select id="shaderModeSelect">
-              <option value="full">Shader Limpio (caústicas + luz)</option>
-              <option value="soft">Shader Suave (viñeta leve)</option>
+              <option value="full">Shader Ultra (cáusticas + bloom + niebla)</option>
+              <option value="soft">Shader Suave (atmósfera + viñeta)</option>
               <option value="off">Desactivado (píxel puro)</option>
             </select>
           </label>
@@ -723,15 +723,15 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.23";
+    const GAME_VERSION = "V.4.24";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
 
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v423";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v422", "pesca_pixel_msp_v421", "pesca_pixel_msp_v420", "pesca_pixel_msp_v419", "pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v424";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v423", "pesca_pixel_msp_v422", "pesca_pixel_msp_v421", "pesca_pixel_msp_v420", "pesca_pixel_msp_v419", "pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const EVENTS = [
       { id: "x2", label: "x2 PECES", durationMs: 12000 },
@@ -747,6 +747,10 @@
     const shaderCanvas = document.createElement("canvas");
     const shaderCtx = shaderCanvas.getContext("2d");
     shaderCtx.imageSmoothingEnabled = false;
+
+    const bloomCanvas = document.createElement("canvas");
+    const bloomCtx = bloomCanvas.getContext("2d");
+    bloomCtx.imageSmoothingEnabled = true;
 
     const WATER_Y = 64;
     const BOATS_BY_MAP = {
@@ -2390,9 +2394,9 @@
     }
     function drawFishWithShiny(f) {
       const fx = Math.round(f.x), fy = Math.round(f.y);
-      if (f.isShiny && state.shaderMode === "full") {
+      if (f.isShiny && state.shaderMode !== "off") {
         ctx.save();
-        ctx.fillStyle = "rgba(254, 240, 138, 0.22)";
+        ctx.fillStyle = "rgba(254, 240, 138, 0.28)";
         ctx.fillRect(fx - 2, fy - 2, f.w + 4, f.h + 4);
         ctx.restore();
       }
@@ -2415,37 +2419,91 @@
         shaderCanvas.height = h;
       }
 
+      const mapTint = state.map === "arctic" ? "186,230,253" : (state.map === "reef" ? "94,234,212" : "125,211,252");
+      const timeTint = blend.sunset > 0.35 ? "251,146,60" : (blend.night > 0.45 ? "56,189,248" : mapTint);
+
       if (state.shaderMode === "full") {
-        // Cáusticas y refracción solar suaves bajo el agua (sin scanlines CRT)
+        // 1. Cáusticas solares cruzadas + refracción en capas
         shaderCtx.clearRect(0, 0, w, h);
-        const sunAlpha = (0.04 + blend.day * 0.045 + blend.sunset * 0.025) * (1 - state.cloudAlpha * 0.65);
+        const sunAlpha = (0.06 + blend.day * 0.065 + blend.sunset * 0.045) * (1 - state.cloudAlpha * 0.62);
         if (sunAlpha > 0.005) {
           shaderCtx.globalCompositeOperation = "lighter";
-          for (let i = 0; i < 6; i++) {
-            const cx = ((i * 67 + Math.sin(t * 0.0008 + i * 1.7) * 28) % (w + 40)) - 20;
-            const grad = shaderCtx.createLinearGradient(cx, WATER_Y, cx + 18, h);
-            const tint = state.map === "arctic" ? "186,230,253" : (state.map === "reef" ? "94,234,212" : "125,211,252");
-            grad.addColorStop(0, `rgba(${tint},${sunAlpha.toFixed(3)})`);
-            grad.addColorStop(1, `rgba(${tint},0)`);
+          for (let i = 0; i < 8; i++) {
+            const cx = ((i * 52 + Math.sin(t * 0.0009 + i * 1.7) * 34) % (w + 48)) - 24;
+            const grad = shaderCtx.createLinearGradient(cx, WATER_Y, cx + 22, h);
+            grad.addColorStop(0, `rgba(${timeTint},${(sunAlpha * 1.15).toFixed(3)})`);
+            grad.addColorStop(0.45, `rgba(${mapTint},${(sunAlpha * 0.55).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${mapTint},0)`);
             shaderCtx.fillStyle = grad;
             shaderCtx.beginPath();
-            shaderCtx.moveTo(cx - 10, WATER_Y);
-            shaderCtx.lineTo(cx + 12, WATER_Y);
-            shaderCtx.lineTo(cx + 42, h);
-            shaderCtx.lineTo(cx - 18, h);
+            shaderCtx.moveTo(cx - 12, WATER_Y);
+            shaderCtx.lineTo(cx + 14, WATER_Y);
+            shaderCtx.lineTo(cx + 50, h);
+            shaderCtx.lineTo(cx - 22, h);
             shaderCtx.closePath();
             shaderCtx.fill();
+          }
+          // Ondas cáusticas horizontales sutiles
+          for (let y = WATER_Y + 12; y < h - 10; y += 22) {
+            const depthFade = 1 - (y - WATER_Y) / Math.max(1, h - WATER_Y);
+            const waveX = Math.sin(t * 0.0016 + y * 0.08) * 14;
+            shaderCtx.fillStyle = `rgba(${mapTint},${(sunAlpha * 0.35 * depthFade).toFixed(3)})`;
+            shaderCtx.fillRect(waveX, y, w * 0.38, 2);
+            shaderCtx.fillRect(w * 0.55 - waveX, y + 7, w * 0.32, 1);
           }
           shaderCtx.globalCompositeOperation = "source-over";
         }
         ctx.drawImage(shaderCanvas, 0, 0);
+
+        // 2. Bloom selectivo (downsample + blur suave) para peces shiny, faro, sol y destellos
+        const bw = Math.max(64, Math.floor(w / 4));
+        const bh = Math.max(52, Math.floor(h / 4));
+        if (bloomCanvas.width !== bw || bloomCanvas.height !== bh) {
+          bloomCanvas.width = bw;
+          bloomCanvas.height = bh;
+        }
+        bloomCtx.clearRect(0, 0, bw, bh);
+        bloomCtx.drawImage(canvas, 0, 0, bw, bh);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.filter = "blur(5px)";
+        ctx.globalAlpha = 0.14 + blend.sunset * 0.06 + blend.night * 0.05;
+        ctx.drawImage(bloomCanvas, 0, 0, w, h);
+        ctx.restore();
+
+        // 3. Niebla abisal y gradiente atmosférico por bioma
+        const fog = ctx.createLinearGradient(0, WATER_Y, 0, h);
+        fog.addColorStop(0, "rgba(255,255,255,0)");
+        fog.addColorStop(0.62, state.map === "arctic" ? "rgba(186,230,253,0.03)" : (state.map === "reef" ? "rgba(45,212,191,0.03)" : "rgba(56,189,248,0.02)"));
+        fog.addColorStop(1, blend.night > 0.4 ? "rgba(2,6,23,0.28)" : "rgba(8,47,73,0.16)");
+        ctx.fillStyle = fog;
+        ctx.fillRect(0, WATER_Y, w, h - WATER_Y);
+
+        // 4. Tinte de hora (atardecer dorado / noche azulada)
+        if (blend.sunset > 0.05 || blend.night > 0.05) {
+          ctx.save();
+          ctx.globalCompositeOperation = "overlay";
+          ctx.fillStyle = blend.sunset >= blend.night
+            ? `rgba(251, 146, 60, ${(blend.sunset * 0.16).toFixed(3)})`
+            : `rgba(30, 64, 175, ${(blend.night * 0.22).toFixed(3)})`;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+      } else {
+        // Modo "soft": atmósfera cálida/fría + viñeta suave
+        const atm = ctx.createLinearGradient(0, 0, 0, h);
+        atm.addColorStop(0, blend.sunset > 0.3 ? "rgba(251,146,60,0.08)" : "rgba(125,211,252,0.04)");
+        atm.addColorStop(0.5, "rgba(0,0,0,0)");
+        atm.addColorStop(1, "rgba(2,6,23,0.14)");
+        ctx.fillStyle = atm;
+        ctx.fillRect(0, 0, w, h);
       }
 
-      // Viñeta muy sutil para no apagar el color ni la nitidez
+      // Viñeta cinematográfica sutil
       const vigStrength = state.shaderMode === "soft"
-        ? (0.06 + blend.night * 0.10 + state.weatherIntensity * 0.05)
-        : (0.04 + blend.night * 0.12 + state.weatherIntensity * 0.06);
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        ? (0.07 + blend.night * 0.12 + state.weatherIntensity * 0.05)
+        : (0.06 + blend.night * 0.16 + state.weatherIntensity * 0.07);
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.38, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
       vig.addColorStop(0, "rgba(0,0,0,0)");
       vig.addColorStop(1, `rgba(2, 6, 23, ${vigStrength.toFixed(3)})`);
       ctx.fillStyle = vig;
@@ -2456,53 +2514,55 @@
         ctx.fillStyle = `rgba(239, 68, 68, ${(state.hitFlashMs / 300 * 0.22).toFixed(3)})`;
         ctx.fillRect(0, 0, w, h);
       } else if (state.catchFlashMs > 0) {
-        ctx.fillStyle = `rgba(253, 224, 71, ${(state.catchFlashMs / 180 * 0.12).toFixed(3)})`;
+        ctx.fillStyle = `rgba(253, 224, 71, ${(state.catchFlashMs / 180 * 0.14).toFixed(3)})`;
         ctx.fillRect(0, 0, w, h);
       }
     }
     function draw() {
       const t = performance.now(), blend = getCycleBlend(), shakeX = state.shakeTimerMs > 0 ? Math.round(Math.sin(t * 0.09) * 2.5) : 0, shakeY = state.shakeTimerMs > 0 ? Math.round(Math.cos(t * 0.11) * 1.5) : 0;
-      ctx.save(); ctx.translate(shakeX, shakeY); drawScenery(t);
-      if (state.gameMode !== "afk") { ctx.fillStyle = "rgba(240,249,255,0.25)"; ctx.fillRect(0, maxDepthY(), canvas.width, 1); drawDepthGauge(); }
-      for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), false, 1);
-      for (const f of state.fish) if (f.mapId === state.map) drawFishWithShiny(f);
-      const boatList = BOAT_SPRITES[state.map] || BOAT_SPRITES.ocean, boatSp = boatList[Math.max(0, Math.min(boatList.length - 1, state.boatIdx))];
-      drawSprite(ctx, boatSp, Math.round(state.boatX), WATER_Y - boatSp.rows.length + 3 + Math.round(Math.sin(t * 0.003) * 1), false, 1);
-      if (state.gameMode === "afk" && state.afkHook.state !== "idle") {
-        const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic, ax = Math.round(state.boatX + 12), ay = Math.round(state.afkHook.y);
-        ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(ax, WATER_Y - 3); ctx.lineTo(ax, ay); ctx.stroke();
-        ctx.fillStyle = skin.hook; ctx.fillRect(ax - 1, ay, 3, 2);
-        if (state.afkHook.caught) drawFishWithShiny(state.afkHook.caught);
+      ctx.save(); ctx.translate(shakeX, shakeY);
+      drawScenery(t);
+      const boatSprite = (BOAT_SPRITES[state.map] || BOAT_SPRITES.ocean)[state.boatIdx] || (BOAT_SPRITES.ocean)[0], boatY = WATER_Y - boatSprite.rows.length + 1 + Math.round(Math.sin(t * 0.004) * 1.2), skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
+      drawSprite(ctx, boatSprite, Math.round(state.boatX), boatY, state.boatVelX < -0.05, 1);
+
+      if (state.gameMode === "afk") {
+        if (state.afkHook.state !== "idle") {
+          const anchorX = Math.round(state.boatX + 12), hy = Math.round(state.afkHook.y);
+          ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(anchorX, boatY + boatSprite.rows.length - 1); ctx.lineTo(anchorX, hy); ctx.stroke();
+          ctx.fillStyle = skin.hook; ctx.fillRect(anchorX - 1, hy, 3, 4);
+          if (state.afkHook.caught) drawFishWithShiny(state.afkHook.caught);
+        }
       } else if (state.hook.state !== "idle") {
-        const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
-        ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(Math.round(state.boatX + 12), WATER_Y - 3); ctx.lineTo(Math.round(state.hook.x), Math.round(state.hook.y)); ctx.stroke();
-        if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(Math.round(state.hook.x) - 3, Math.round(state.hook.y) - 3, 7, 7); }
-        ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : (state.catchFlashMs > 0 ? "#4ade80" : skin.hook); ctx.fillRect(Math.round(state.hook.x) - 1, Math.round(state.hook.y), 3, 2);
-        if (skin.sparkles && Math.sin(t * 0.02) > 0.2) { ctx.fillStyle = "#fef08a"; ctx.fillRect(Math.round(state.hook.x) + 2, Math.round(state.hook.y) - 2, 1, 1); }
-        for (const f of state.hook.caughtList) drawFishWithShiny(f);
+        const hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
+        ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(Math.round(state.boatX + 12), boatY + boatSprite.rows.length - 1); ctx.lineTo(hx, hy); ctx.stroke();
+        if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(hx - 4, hy - 3, 9, 9); }
+        ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 4);
+        if (skin.sparkles && Math.sin(t * 0.015) > 0.2) { ctx.fillStyle = "#fef08a"; ctx.fillRect(hx - 2, hy - 1, 1, 1); ctx.fillRect(hx + 2, hy + 2, 1, 1); }
       }
+      for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), h.dir === -1, 1);
+      for (const f of state.fish) drawFishWithShiny(f);
+      if (state.gameMode !== "afk") for (const f of state.hook.caughtList) drawFishWithShiny(f);
+      drawDepthGauge();
       applyShaders(t, blend);
       ctx.restore();
     }
 
-    function loop(now) { update(now - lastTime); lastTime = now; draw(); requestAnimationFrame(loop); }
+    function loop(now) { const dt = now - lastTime; lastTime = now; update(dt); draw(); requestAnimationFrame(loop); }
 
     loadLocalSave();
     syncSidebarState();
     setSideTab("default");
-    syncAfkCanvasSize();
-    document.body.classList.toggle("afk-mode", state.gameMode === "afk");
     document.getElementById("timeModeSelect").value = state.timeMode;
     document.getElementById("weatherModeSelect").value = state.weatherMode;
     document.getElementById("shaderModeSelect").value = state.shaderMode;
     musicSlider.value = String(Math.round(state.musicVol * 100)); pVolSlider.value = String(Math.round(state.musicVol * 100));
-    ambSlider.value = String(Math.round(state.ambVol * 100));
-    document.getElementById("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
-    document.getElementById("playerVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
-    document.getElementById("ambVolVal").textContent = `${Math.round(state.ambVol * 100)}%`;
+    document.getElementById("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`; document.getElementById("playerVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
+    ambSlider.value = String(Math.round(state.ambVol * 100)); document.getElementById("ambVolVal").textContent = `${Math.round(state.ambVol * 100)}%`;
+    applyAudioVolumes();
     setBaitSkin(state.baitSkin);
     setMap(state.map);
-    applyAudioVolumes();
+    if (state.gameMode === "afk") { document.body.classList.add("afk-mode"); syncAfkCanvasSize(); }
+    else if (state.gameMode === "trial45" && state.trialFinished) { domCache.pauseBox.innerHTML = `¡TIEMPO TERMINADO!<br>Score: ${state.trialScore} · Peces: ${state.trialCaught}`; domCache.retryTrialBtn.style.display = "inline-block"; domCache.pauseOverlay.classList.add("show"); }
     arcadeAudio.renderCatalog(true);
     arcadeAudio.syncPlayerUI(true);
     updateShopUI();

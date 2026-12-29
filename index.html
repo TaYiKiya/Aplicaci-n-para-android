@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pesca Pixel - MSP · V.4.25</title>
+  <title>Pesca Pixel - MSP · V.4.26</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -68,6 +68,14 @@
     body.boats-tab-active .side-default-panel { display: none !important; }
     .side-boats-grid { display: flex; flex-direction: column; gap: 6px; }
     .side-boats-grid button { width: 100%; }
+    .side-relics-box {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(253, 224, 71, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
     .shop { display: none !important; }
 
@@ -213,6 +221,28 @@
       background: #0f766e;
       border-color: #4ade80;
       color: #ecfdf5;
+    }
+    .audio-split-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .audio-split-btn {
+      min-height: 30px;
+      padding: 4px 6px;
+      font-size: 10px;
+      text-align: center;
+      background: #13253f;
+      border: 1px solid #7dd3fc;
+      font-weight: 700;
+    }
+    .audio-split-btn.is-on {
+      border-color: #4ade80;
+      color: #bbf7d0;
+    }
+    .audio-split-btn.is-off {
+      border-color: #64748b;
+      color: #94a3b8;
     }
     .player-seek-row, .player-vol-row {
       display: flex;
@@ -490,15 +520,22 @@
     <aside class="side-col" id="sideCol">
       <div class="side-tab-bar" role="tablist" aria-label="Pestañas laterales">
         <button id="tabDefaultBtn" class="side-tab-btn active" type="button" role="tab">▾ Panel</button>
-        <button id="tabBoatsBtn" class="side-tab-btn" type="button" role="tab">▸ Mejoras barco</button>
+        <button id="tabBoatsBtn" class="side-tab-btn" type="button" role="tab">▸ Mejoras</button>
       </div>
 
       <section class="panel side-boats-panel" id="sideBoatsPanel">
         <div class="panel-head">
-          <strong>MEJORAS DEL BARCO</strong>
+          <strong>MEJORAS</strong>
           <span id="sideWalletLabel" class="meta">0m</span>
         </div>
         <div id="sideBoatsGrid" class="side-boats-grid"></div>
+        <div class="side-relics-box" id="sideRelicsBox">
+          <div class="panel-head">
+            <strong>RELIQUIAS (MÁX 5)</strong>
+            <span id="bonusSummary" class="meta">+0%</span>
+          </div>
+          <div id="relicList" class="relic-list"></div>
+        </div>
       </section>
 
       <section class="panel side-default-panel">
@@ -516,6 +553,10 @@
           <span id="trackLabelBadge" class="meta">Cardumen</span>
         </div>
         <div class="player-bar">
+          <div class="audio-split-row">
+            <button id="musicToggleBtn" class="audio-split-btn is-on" type="button">🎵 Música: ON</button>
+            <button id="ambToggleBtn" class="audio-split-btn is-on" type="button">🌊 Ambiente: ON</button>
+          </div>
           <div class="player-transport">
             <button id="prevTrackBtn" type="button" title="Anterior">⏮ Ant</button>
             <button id="playPauseBtn" class="active-play" type="button" title="Pausar / Reproducir">⏯ Play</button>
@@ -578,21 +619,13 @@
         <div id="prestigeProgressNote" class="meta">Próximo ★: 0/24 · Duplicados: 0m</div>
         <button id="prestigeBtn" type="button">Expedición / Prestigio (0/24)</button>
       </section>
-
-      <section class="panel side-default-panel">
-        <div class="panel-head">
-          <strong>RELIQUIAS (MÁX 5)</strong>
-          <span id="bonusSummary" class="meta">+0%</span>
-        </div>
-        <div id="relicList" class="relic-list"></div>
-      </section>
     </aside>
 
     <div class="main-col">
       <div class="hud">
         <div class="hud-brand">
           <span class="title-tag">PESCA PIXEL</span>
-          <span class="ver-badge">V.4.25</span>
+          <span class="ver-badge">V.4.26</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de juego">
           <button id="toggleSidebarBtn" class="mode-btn" type="button" title="Mostrar u ocultar panel lateral">Panel</button>
@@ -723,7 +756,7 @@
   </div>
 
   <script>
-    const GAME_VERSION = "V.4.25";
+    const GAME_VERSION = "V.4.26";
     const BASE_WIDTH = 320;
     const TRIAL_DURATION_MS = 45 * 60 * 1000;
     const PLAYER_BOAT_SCALE = 1.75;
@@ -731,8 +764,8 @@
     const MAX_SPEED_LVL = 5, MAX_HOOK_LVL = 5, MAX_DEPTH_LVL = 7, MAX_VALUE_LVL = 10, MAX_MAGNET_LVL = 4;
     const MAX_RELIC_COUNT = 5, DAY_CYCLE_MS = 6 * 60 * 1000;
     const WEATHER_DURATION_MS = 50000, WEATHER_COOLDOWN_MS = 38000;
-    const STORAGE_KEY = "pesca_pixel_msp_v425";
-    const LEGACY_KEYS = ["pesca_pixel_msp_v424", "pesca_pixel_msp_v423", "pesca_pixel_msp_v422", "pesca_pixel_msp_v421", "pesca_pixel_msp_v420", "pesca_pixel_msp_v419", "pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
+    const STORAGE_KEY = "pesca_pixel_msp_v426";
+    const LEGACY_KEYS = ["pesca_pixel_msp_v425", "pesca_pixel_msp_v424", "pesca_pixel_msp_v423", "pesca_pixel_msp_v422", "pesca_pixel_msp_v421", "pesca_pixel_msp_v420", "pesca_pixel_msp_v419", "pesca_pixel_msp_v418", "pesca_pixel_msp_v417", "pesca_pixel_msp_v416", "pesca_pixel_msp_v415", "pesca_pixel_msp_v414", "pesca_pixel_msp_v413", "pesca_pixel_msp_v410", "pesca_pixel_msp_v49", "pesca_pixel_msp_v48", "pesca_pixel_msp_v47", "pesca_pixel_msp_v46", "pesca_pixel_msp_v45", "pesca_pixel_msp_v44", "pesca_pixel_msp_v43", "pesca_pixel_msp_v42", "pesca_pixel_msp_v41", "pesca_pixel_msp_v40"];
 
     const EVENTS = [
       { id: "x2", label: "x2 PECES", durationMs: 12000 },
@@ -928,7 +961,7 @@
       trialCaught: 0,
       bestTrialScore: 0,
       map: "ocean", baitSkin: "classic", timeMode: "cycle", weatherMode: "auto", shaderMode: "full",
-      muted: false,
+      muted: false, musicEnabled: true, ambEnabled: true,
       musicVol: 0.65, ambVol: 0.70,
       coins: 0, bestScore: 0, caught: 0, streak: 1, maxStreak: 1, xlCaughtTotal: 0, duplicateRelicCoins: 0,
       lastSavedAt: Date.now(),
@@ -954,7 +987,7 @@
       arcticBgFauna: [{ x: 64, y: 94, dir: 1, speed: 0.14, kind: "fish" }, { x: 218, y: 158, dir: -1, speed: 0.12, kind: "seal" }],
       reefTurtle: { x: 24, y: 126, dir: 1, speed: 0.14, phase: 0 },
       clouds: [{ x: 10, y: 8, w: 62, h: 13, speed: 0.09 }, { x: 96, y: 15, w: 78, h: 14, speed: 0.07 }, { x: 196, y: 7, w: 66, h: 12, speed: 0.10 }, { x: 268, y: 16, w: 56, h: 11, speed: 0.08 }],
-      cloudAlpha: 0, weatherIntensity: 0,
+      cloudAlpha: 0.24, weatherIntensity: 0,
       dayPhaseMs: 0,
       event: { active: false, type: "x2", label: "x2 PECES", timerMs: 0, cooldownMs: 36000, index: 0 },
       weather: { active: false, timerMs: 0, cooldownMs: 18000 },
@@ -1073,16 +1106,28 @@
     let audioSourceMode = "arcade";
 
     function applyAudioVolumes() {
-      const eff = state.muted ? 0 : state.musicVol;
-      customAudio.volume = eff;
-      customAudio.muted = state.muted;
+      const musicEff = (state.muted || !state.musicEnabled) ? 0 : state.musicVol;
+      customAudio.volume = musicEff;
+      customAudio.muted = state.muted || !state.musicEnabled;
       const muteBtn = document.getElementById("muteBtn");
       if (muteBtn) { muteBtn.textContent = state.muted ? "🔇" : "🔊"; muteBtn.title = state.muted ? "Activar sonido" : "Silenciar"; }
+      const mBtn = document.getElementById("musicToggleBtn");
+      if (mBtn) {
+        mBtn.textContent = state.musicEnabled ? "🎵 Música: ON" : "🎵 Música: OFF";
+        mBtn.classList.toggle("is-on", state.musicEnabled);
+        mBtn.classList.toggle("is-off", !state.musicEnabled);
+      }
+      const aBtn = document.getElementById("ambToggleBtn");
+      if (aBtn) {
+        aBtn.textContent = state.ambEnabled ? "🌊 Ambiente: ON" : "🌊 Ambiente: OFF";
+        aBtn.classList.toggle("is-on", state.ambEnabled);
+        aBtn.classList.toggle("is-off", !state.ambEnabled);
+      }
       if (ytPlayer) {
         try {
-          if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(Math.round(eff * 100));
+          if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(Math.round(musicEff * 100));
           if (typeof ytPlayer.mute === "function" && typeof ytPlayer.unMute === "function") {
-            if (eff <= 0.005) ytPlayer.mute(); else ytPlayer.unMute();
+            if (musicEff <= 0.005) ytPlayer.mute(); else ytPlayer.unMute();
           }
         } catch (_) {}
       }
@@ -1091,7 +1136,7 @@
     const arcadeAudio = {
       ctx: null, enabled: false, timer: null, trackIdx: 0, step: 0, ambGain: null, ambFilter: null, ambLfoGain: null,
       filterText: "", _catalogSig: "", _uiSig: "", tracks: buildCatalogTracks(),
-      effectiveVol() { return state.muted ? 0 : state.musicVol; },
+      effectiveVol() { return (state.muted || !state.musicEnabled) ? 0 : state.musicVol; },
       ensure() {
         try {
           if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
@@ -1118,11 +1163,11 @@
       },
       updateAmbient(intensity, mapId) {
         if (!this.ambGain || !this.ambFilter || !this.ambLfoGain || !this.ctx) return;
-        const ambEff = state.muted ? 0 : state.ambVol;
-        const active = !state.pausedByTab && !state.manualPause && (this.enabled || audioSourceMode !== "arcade");
-        this.ambGain.gain.setTargetAtTime((active ? (0.016 + intensity * 0.026) : 0) * ambEff, this.ctx.currentTime, 0.45);
-        this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * ambEff : 0, this.ctx.currentTime, 0.45);
-        this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.45);
+        const ambEff = (state.muted || !state.ambEnabled) ? 0 : state.ambVol;
+        const active = !state.pausedByTab && !state.manualPause && state.ambEnabled && ambEff > 0.002;
+        this.ambGain.gain.setTargetAtTime((active ? (0.018 + intensity * 0.028) : 0) * ambEff, this.ctx.currentTime, 0.35);
+        this.ambLfoGain.gain.setTargetAtTime(active ? 0.007 * ambEff : 0, this.ctx.currentTime, 0.35);
+        this.ambFilter.frequency.setTargetAtTime(mapId === "arctic" ? 240 : (mapId === "reef" ? 520 : 380), this.ctx.currentTime, 0.35);
       },
       renderCatalog(force = false) {
         const q = (this.filterText || "").trim().toLowerCase();
@@ -1147,8 +1192,10 @@
         this.trackIdx = ((idx % this.tracks.length) + this.tracks.length) % this.tracks.length;
         this.step = 0;
         this.ensure();
+        state.musicEnabled = true;
         this.enabled = true;
         this.startLoop();
+        applyAudioVolumes();
         this.updateAmbient(state.weatherIntensity, state.map);
         this.syncPlayerUI(true);
         document.getElementById("songAudioLabel").textContent = `Catálogo: ${this.tracks[this.trackIdx].name}`;
@@ -1156,15 +1203,15 @@
       },
       syncPlayerUI(renderList = false) {
         const chipTrack = this.tracks[this.trackIdx];
-        let isPlaying = this.enabled;
-        if (audioSourceMode === "custom") isPlaying = !customAudio.paused;
+        let isPlaying = this.enabled && state.musicEnabled;
+        if (audioSourceMode === "custom") isPlaying = !customAudio.paused && state.musicEnabled;
         else if (audioSourceMode === "yt" && ytPlayer && typeof ytPlayer.getPlayerState === "function") {
-          try { isPlaying = ytPlayer.getPlayerState() === 1; } catch (_) {}
+          try { isPlaying = ytPlayer.getPlayerState() === 1 && state.musicEnabled; } catch (_) {}
         }
         const totalSteps = chipTrack.notes.length * chipTrack.repeatCycles;
         const curStep = this.step % Math.max(1, totalSteps);
         const pct = Math.round(this.effectiveVol() * 100);
-        const uiSig = `${audioSourceMode}|${this.trackIdx}|${isPlaying ? 1 : 0}|${curStep}|${pct}|${state.muted ? 1 : 0}`;
+        const uiSig = `${audioSourceMode}|${this.trackIdx}|${isPlaying ? 1 : 0}|${curStep}|${pct}|${state.muted ? 1 : 0}|${state.musicEnabled ? 1 : 0}|${state.ambEnabled ? 1 : 0}`;
         if (!renderList && uiSig === this._uiSig) return;
         this._uiSig = uiSig;
 
@@ -1193,31 +1240,66 @@
         if (renderList) this.renderCatalog();
       },
       togglePlay() {
+        this.ensure();
         if (audioSourceMode === "custom") {
-          if (customAudio.paused) customAudio.play().catch(() => {}); else customAudio.pause();
+          if (customAudio.paused) { state.musicEnabled = true; customAudio.play().catch(() => {}); }
+          else { state.musicEnabled = false; customAudio.pause(); }
+          applyAudioVolumes();
           this.syncPlayerUI(false);
+          saveLocalSave();
           return;
         }
         if (audioSourceMode === "yt" && ytPlayer) {
           try {
             const st = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : 2;
-            if (st === 1) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+            if (st === 1) { state.musicEnabled = false; ytPlayer.pauseVideo(); }
+            else { state.musicEnabled = true; ytPlayer.playVideo(); }
           } catch (_) {}
+          applyAudioVolumes();
           this.syncPlayerUI(false);
+          saveLocalSave();
           return;
         }
-        this.ensure();
         this.enabled = !this.enabled;
-        if (this.enabled) { this.startLoop(); this.updateAmbient(state.weatherIntensity, state.map); }
-        else { this.stopLoop(); this.updateAmbient(0, state.map); }
+        state.musicEnabled = this.enabled;
+        if (this.enabled) { this.startLoop(); }
+        else { this.stopLoop(); }
+        applyAudioVolumes();
         this.syncPlayerUI(true);
+        saveLocalSave();
+      },
+      toggleMusicOnly() {
+        this.ensure();
+        state.musicEnabled = !state.musicEnabled;
+        if (state.musicEnabled) {
+          if (audioSourceMode === "arcade") { this.enabled = true; this.startLoop(); }
+          else if (audioSourceMode === "custom") customAudio.play().catch(() => {});
+          else if (audioSourceMode === "yt" && ytPlayer) { try { ytPlayer.playVideo(); } catch (_) {} }
+        } else {
+          if (audioSourceMode === "arcade") { this.enabled = false; this.stopLoop(); }
+          else if (audioSourceMode === "custom") customAudio.pause();
+          else if (audioSourceMode === "yt" && ytPlayer) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+        }
+        applyAudioVolumes();
+        this.syncPlayerUI(true);
+        saveLocalSave();
+        showToast(state.musicEnabled ? "Música activada" : "Música pausada");
+      },
+      toggleAmbientOnly() {
+        this.ensure();
+        state.ambEnabled = !state.ambEnabled;
+        applyAudioVolumes();
+        this.updateAmbient(state.weatherIntensity, state.map);
+        this.syncPlayerUI(false);
+        saveLocalSave();
+        showToast(state.ambEnabled ? "Ruido ambiental activado" : "Ruido ambiental desactivado");
       },
       prevTrack() {
         audioSourceMode = "arcade";
         const len = this.tracks.length;
         this.trackIdx = (this.trackIdx - 1 + len) % len;
         this.step = 0;
-        if (this.enabled) this.startLoop();
+        if (this.enabled && state.musicEnabled) this.startLoop();
         this.syncPlayerUI(true);
         showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
@@ -1226,7 +1308,7 @@
         const len = this.tracks.length;
         this.trackIdx = (this.trackIdx + 1) % len;
         this.step = 0;
-        if (this.enabled) this.startLoop();
+        if (this.enabled && state.musicEnabled) this.startLoop();
         this.syncPlayerUI(true);
         showToast(`Pista: ${this.tracks[this.trackIdx].name}`);
       },
@@ -1250,7 +1332,7 @@
         const maxSteps = track.notes.length * track.repeatCycles;
         const intervalId = setInterval(() => {
           if (this.timer !== intervalId) return;
-          if (!this.enabled || audioSourceMode !== "arcade" || state.pausedByTab || state.manualPause || !this.ctx) {
+          if (!this.enabled || !state.musicEnabled || audioSourceMode !== "arcade" || state.pausedByTab || state.manualPause || !this.ctx) {
             this.syncPlayerUI(false);
             return;
           }
@@ -1277,7 +1359,7 @@
       stopLoop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
       sfx(freq, dur = 0.08, type = "triangle") {
         const volBase = this.effectiveVol();
-        if (state.gameMode === "afk" || state.muted || state.pausedByTab || state.manualPause || !this.ctx || volBase <= 0.005) return;
+        if (state.gameMode === "afk" || state.muted || !state.musicEnabled || state.pausedByTab || state.manualPause || !this.ctx || volBase <= 0.005) return;
         const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
         osc.type = type; osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.06 * volBase, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
@@ -1362,7 +1444,7 @@
       if (isDirectAudioUrl(q)) {
         arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
         if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
-        audioSourceMode = "custom";
+        audioSourceMode = "custom"; state.musicEnabled = true;
         customAudio.src = q; applyAudioVolumes(); customAudio.style.display = "block"; customAudio.play().catch(() => {});
         audioLabel.textContent = "Audio directo"; arcadeAudio.syncPlayerUI(true); showToast("Reproduciendo audio en la página");
         return;
@@ -1371,7 +1453,7 @@
       if (vid) {
         arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
         customAudio.pause(); customAudio.style.display = "none";
-        audioSourceMode = "yt";
+        audioSourceMode = "yt"; state.musicEnabled = true;
         ensureYouTubeApi(vid);
         audioLabel.textContent = `YT ID: ${vid}`; arcadeAudio.syncPlayerUI(true); showToast("Reproduciendo vía YouTube IFrame API");
         return;
@@ -1388,7 +1470,7 @@
     }
 
     function getCycleBlend() {
-      if (state.timeMode === "day") return { label: "Día", day: 1, sunset: 0, night: 0, p: 0.12 };
+      if (state.timeMode === "day") return { label: "Día", day: 1, sunset: 0, night: 0, p: 0.25 };
       if (state.timeMode === "sunset") return { label: "Atardecer", day: 0, sunset: 1, night: 0, p: 0.44 };
       if (state.timeMode === "night") return { label: "Noche", day: 0, sunset: 0, night: 1, p: 0.78 };
       const p = (state.dayPhaseMs % DAY_CYCLE_MS) / DAY_CYCLE_MS, smooth = (t) => t * t * (3 - 2 * t);
@@ -1446,6 +1528,8 @@
       if (typeof d.weatherMode === "string" && ["auto", "calm", "storm"].includes(d.weatherMode)) state.weatherMode = d.weatherMode;
       if (typeof d.shaderMode === "string" && ["full", "soft", "off"].includes(d.shaderMode)) state.shaderMode = d.shaderMode;
       if (typeof d.muted === "boolean") state.muted = d.muted;
+      if (typeof d.musicEnabled === "boolean") state.musicEnabled = d.musicEnabled;
+      if (typeof d.ambEnabled === "boolean") state.ambEnabled = d.ambEnabled;
       if (typeof d.musicVol === "number") state.musicVol = Math.max(0, Math.min(1, d.musicVol));
       if (typeof d.ambVol === "number") state.ambVol = Math.max(0, Math.min(1, d.ambVol));
       if (d.dex && typeof d.dex === "object") state.dex = d.dex;
@@ -1470,7 +1554,8 @@
         speedLvl: state.speedLvl, hookLvl: state.hookLvl, depthLvl: state.depthLvl, valueLvl: state.valueLvl, magnetLvl: state.magnetLvl, boatIdx: state.boatIdx,
         bestScore: state.bestScore, bestTrialScore: state.bestTrialScore, prestige: state.prestige, prestigePoints: state.prestigePoints, prestigePerks: state.prestigePerks,
         map: state.map, baitSkin: state.baitSkin, timeMode: state.timeMode, weatherMode: state.weatherMode, shaderMode: state.shaderMode,
-        muted: state.muted, musicVol: state.musicVol, ambVol: state.ambVol, dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
+        muted: state.muted, musicEnabled: state.musicEnabled, ambEnabled: state.ambEnabled, musicVol: state.musicVol, ambVol: state.ambVol,
+        dex: state.dex, relics: state.relics, mapMastery: state.mapMastery, questsByMap: state.questsByMap
       };
     }
 
@@ -1510,7 +1595,7 @@
       const tabBoatsBtn = document.getElementById("tabBoatsBtn");
       if (tabDefaultBtn) tabDefaultBtn.classList.toggle("active", !isBoats);
       if (tabBoatsBtn) tabBoatsBtn.classList.toggle("active", isBoats);
-      if (isBoats) syncSideBoatButtons();
+      if (isBoats) { syncSideBoatButtons(); renderDexAndRelics(); }
     }
 
     function resetTrialRun() {
@@ -1696,14 +1781,17 @@
       }
       state.fish.push({ ...type, mapId: activeMap, kind: "fish", scale, valueMult, w: size.w, h: size.h, dir, relicId: override?.relicId ?? (Math.random() < relicAttachChance ? type.relicPool[Math.floor(Math.random() * type.relicPool.length)] : null), schoolId: override?.schoolId || null, isShiny: override?.isShiny ?? (Math.random() < shinyChance), x, y, phase: override?.phase ?? (Math.random() * Math.PI * 2) });
     }
-    function spawnSchool() {
-      const pool = (FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean).filter(f => !f.big), type = pool[Math.floor(Math.random() * pool.length)], dir = Math.random() < 0.5 ? 1 : -1, schoolId = "s_" + (++state.schoolCounter);
-      const baseY = type.minY + Math.random() * Math.max(16, type.maxY - type.minY - 38), startX = dir === 1 ? -14 : canvas.width + 14;
-      for (let i = 0; i < 8; i++) {
-        const y = Math.max(type.minY, Math.min(type.maxY - 8, baseY + (Math.random() - 0.5) * 16));
-        spawnFish({ type, dir, scale: 1, schoolId, relicId: null, isShiny: false, x: startX - (i * 15 + Math.random() * 9) * dir + (Math.random() - 0.5) * 14, y, phase: Math.random() * Math.PI * 2 });
+    function spawnSchool(forceShinyPack = false) {
+      const pool = (FISH_BY_MAP[state.map] || FISH_BY_MAP.ocean).filter(f => !f.big), dir = Math.random() < 0.5 ? 1 : -1, schoolId = "s_" + (++state.schoolCounter);
+      const baseType = pool[Math.floor(Math.random() * pool.length)];
+      const baseY = baseType.minY + Math.random() * Math.max(16, baseType.maxY - baseType.minY - 38), startX = dir === 1 ? -14 : canvas.width + 14;
+      const count = forceShinyPack ? (4 + Math.floor(Math.random() * 2)) : 8; // 4 o 5 shiny en cardumen shiny
+      for (let i = 0; i < count; i++) {
+        const type = forceShinyPack ? pool[Math.floor(Math.random() * pool.length)] : baseType;
+        const y = Math.max(type.minY, Math.min(type.maxY - 8, baseY + (Math.random() - 0.5) * 18));
+        spawnFish({ type, dir, scale: 1, schoolId, relicId: null, isShiny: forceShinyPack ? true : false, x: startX - (i * 16 + Math.random() * 9) * dir + (Math.random() - 0.5) * 14, y, phase: Math.random() * Math.PI * 2 });
       }
-      if (state.gameMode !== "afk") showToast(`¡Cardumen de ${type.name}!`);
+      if (state.gameMode !== "afk") showToast(forceShinyPack ? `¡Cardumen shiny (${count} peces)!` : `¡Cardumen de ${baseType.name}!`);
     }
     function spawnHazard() {
       const id = state.map === "arctic" ? "tempano" : (state.map === "reef" ? "erizo" : "medusa"), size = getSpriteSize(id, 1), dir = Math.random() < 0.5 ? 1 : -1;
@@ -1762,7 +1850,7 @@
         state.splashes.push({ x: anchorX, y: WATER_Y, life: 1 });
         state.hook.state = "dropping"; state.hook.caughtList = [];
         state.hook.x = anchorX; state.hook.y = WATER_Y - 4;
-        state.sonarPulse = 1; state.sonarScanTimerMs = 3200 + state.magnetLvl * 1100;
+        state.sonarPulse = 1; state.sonarScanTimerMs = 4500 + state.magnetLvl * 1400;
       }
     }
 
@@ -1803,7 +1891,7 @@
         { id: "upHook", lvl: state.hookLvl, max: MAX_HOOK_LVL, cost: getUpgradeCost(95, state.hookLvl), label: (c) => `Sedal Nv.${state.hookLvl}/${MAX_HOOK_LVL} · máx ${hookCapacity()} (${c}m)`, maxTxt: `Sedal MAX · ${hookCapacity()} peces` },
         { id: "upDepth", lvl: state.depthLvl, max: MAX_DEPTH_LVL, cost: getUpgradeCost(85, state.depthLvl), label: (c) => `Profundidad Nv.${state.depthLvl}/${MAX_DEPTH_LVL} (${c}m)`, maxTxt: `Profundidad MAX (Nv.${MAX_DEPTH_LVL})` },
         { id: "upValue", lvl: state.valueLvl, max: MAX_VALUE_LVL, cost: getUpgradeCost(115, state.valueLvl), label: (c) => `Valor Nv.${state.valueLvl}/${MAX_VALUE_LVL} (${c}m)`, maxTxt: `Valor MAX (Nv.${MAX_VALUE_LVL})` },
-        { id: "upMagnet", lvl: state.magnetLvl, max: MAX_MAGNET_LVL, cost: getUpgradeCost(110, state.magnetLvl), label: (c) => `Ecosonda Nv.${state.magnetLvl}/${MAX_MAGNET_LVL} · +${(state.magnetLvl * 2.2).toFixed(1)}px (${c}m)`, maxTxt: `Ecosonda MAX · +${(MAX_MAGNET_LVL * 2.2).toFixed(1)}px` }
+        { id: "upMagnet", lvl: state.magnetLvl, max: MAX_MAGNET_LVL, cost: getUpgradeCost(110, state.magnetLvl), label: (c) => `Ecosonda Nv.${state.magnetLvl}/${MAX_MAGNET_LVL} · top ${Math.min(4, state.magnetLvl + 1)} (${c}m)`, maxTxt: `Ecosonda MAX · top 4` }
       ];
       for (const u of upgrades) { const b = document.getElementById(u.id), isMax = u.lvl >= u.max; b.textContent = isMax ? u.maxTxt : u.label(u.cost); b.disabled = isAfk || isMax || wallet < u.cost; }
       const mapBoats = BOATS_BY_MAP[state.map] || BOATS_BY_MAP.ocean, nb = mapBoats[state.boatIdx + 1], bBoat = document.getElementById("upBoat");
@@ -1891,6 +1979,8 @@
     pVolSlider.oninput = (e) => syncAllMusicVol(e.target.value);
     ambSlider.oninput = (e) => { state.ambVol = Number(e.target.value) / 100; document.getElementById("ambVolVal").textContent = `${e.target.value}%`; saveLocalSave(); arcadeAudio.updateAmbient(state.weatherIntensity, state.map); };
 
+    document.getElementById("musicToggleBtn").onclick = () => arcadeAudio.toggleMusicOnly();
+    document.getElementById("ambToggleBtn").onclick = () => arcadeAudio.toggleAmbientOnly();
     document.getElementById("playPauseBtn").onclick = () => arcadeAudio.togglePlay();
     document.getElementById("prevTrackBtn").onclick = () => arcadeAudio.prevTrack();
     document.getElementById("nextTrackBtn").onclick = () => arcadeAudio.nextTrack();
@@ -1904,7 +1994,7 @@
       arcadeAudio.stopLoop(); arcadeAudio.enabled = false;
       if (ytPlayer && typeof ytPlayer.stopVideo === "function") { try { ytPlayer.stopVideo(); } catch (_) {} }
       if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
-      localAudioUrl = URL.createObjectURL(file); audioSourceMode = "custom";
+      localAudioUrl = URL.createObjectURL(file); audioSourceMode = "custom"; state.musicEnabled = true;
       customAudio.src = localAudioUrl; applyAudioVolumes(); customAudio.style.display = "block"; customAudio.play().catch(() => {});
       document.getElementById("songAudioLabel").textContent = `Local: ${file.name}`; arcadeAudio.syncPlayerUI(true); showToast(`Reproduciendo: ${file.name}`);
     };
@@ -2005,6 +2095,7 @@
           state.event.type = ev.id;
           state.event.label = ev.label;
           state.event.timerMs = ev.durationMs;
+          if (ev.id === "shiny") spawnSchool(true);
           if (state.gameMode !== "afk") showToast(`¡EVENTO! ${ev.label}`);
           updateShopUI();
         }
@@ -2019,7 +2110,7 @@
       const wRate = Math.min(1, dtMs / (activeWeather ? 5600 : 8800));
       state.weatherIntensity += ((activeWeather ? 1 : 0) - state.weatherIntensity) * wRate;
       arcadeAudio.updateAmbient(state.weatherIntensity, state.map);
-      const targetCloud = activeWeather ? (state.map === "reef" ? 0.26 : 0.84) : 0;
+      const targetCloud = activeWeather ? (state.map === "reef" ? 0.42 : 0.62) : (state.map === "reef" ? 0.24 : 0.34);
       state.cloudAlpha += (targetCloud - state.cloudAlpha) * Math.min(1, dtMs / (activeWeather ? 5200 : 8400));
       for (const c of state.clouds) { c.x += c.speed * (0.55 + state.weatherIntensity * (state.map === "reef" ? 0.45 : 0.7)) * step; if (c.x > canvas.width + 16) c.x = -c.w - 16; }
 
@@ -2035,7 +2126,7 @@
       for (const rf of state.reefBgFish) { rf.x += rf.dir * rf.speed * step; if (rf.x > canvas.width + 16) rf.x = -16; if (rf.x < -16) rf.x = canvas.width + 16; }
       const rt = state.reefTurtle; rt.x += rt.dir * rt.speed * step; if (rt.x > canvas.width + 26) rt.x = -26; if (rt.x < -26) rt.x = canvas.width + 26;
 
-      state.schoolCooldownMs -= dtMs; if (state.schoolCooldownMs <= 0) { state.schoolCooldownMs = 23000; spawnSchool(); }
+      state.schoolCooldownMs -= dtMs; if (state.schoolCooldownMs <= 0) { state.schoolCooldownMs = 23000; spawnSchool(state.event.active && state.event.type === "shiny"); }
       uiTick += dtMs; if (uiTick >= 500) { uiTick = 0; updateShopUI(); }
 
       const canPlayHook = state.gameMode !== "afk" && !(state.gameMode === "trial45" && state.trialFinished);
@@ -2087,11 +2178,11 @@
       } else { state.boatVelX = 0; }
 
       const boatDeltaX = state.boatX - state.prevBoatX;
-      if (Math.abs(boatDeltaX) > 0.05 && state.boatWake.length < 72) {
-        const wakeDir = boatDeltaX > 0 ? -1 : 1, sternX = wakeDir === -1 ? state.boatX + 2 : state.boatX + boatMetrics.w - 2, extra = state.boatIdx >= 2 ? 3 : (state.boatIdx >= 1 ? 2 : 1);
-        for (let i = 0; i < extra; i++) state.boatWake.push({ x: sternX + i * wakeDir * 2.4, y: WATER_Y + (i % 2), vx: wakeDir * (0.34 + Math.random() * 0.28), vy: (i - (extra - 1) / 2) * 0.14, life: 1, size: state.boatIdx >= 2 && i === 0 ? 4 : (state.boatIdx >= 1 ? 3 : 2), kind: i === extra - 1 && Math.random() < 0.65 ? "foam" : "trail" });
+      if (Math.abs(boatDeltaX) > 0.05 && state.boatWake.length < 84) {
+        const wakeDir = boatDeltaX > 0 ? -1 : 1, sternX = wakeDir === -1 ? state.boatX + 2 : state.boatX + boatMetrics.w - 2, extra = state.boatIdx >= 2 ? 4 : (state.boatIdx >= 1 ? 3 : 2);
+        for (let i = 0; i < extra; i++) state.boatWake.push({ x: sternX + i * wakeDir * 2.6, y: WATER_Y + (i % 2), vx: wakeDir * (0.42 + Math.random() * 0.34), vy: (i - (extra - 1) / 2) * 0.22, life: 1, size: state.boatIdx >= 2 && i === 0 ? 4 : (state.boatIdx >= 1 ? 3 : 2), kind: i % 2 === 0 ? "foam" : "trail" });
       }
-      for (const w of state.boatWake) { w.x += w.vx * step; w.y += w.vy * step; w.vx *= Math.pow(0.94, step); w.vy *= Math.pow(0.9, step); w.life -= dtMs / 780; }
+      for (const w of state.boatWake) { w.x += w.vx * step; w.y += w.vy * step; w.vx *= Math.pow(0.94, step); w.vy *= Math.pow(0.89, step); w.life -= dtMs / 860; }
       state.boatWake = state.boatWake.filter(w => w.life > 0);
 
       if (canPlayHook) {
@@ -2223,8 +2314,7 @@
     function drawRoundMoon(cx, cy) { drawSoftHalo(cx, cy, 15, 4, "226, 232, 240", 0.22); ctx.fillStyle = "#cbd5e1"; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(cx - 0.6, cy - 0.6, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#94a3b8"; ctx.fillRect(cx - 2, cy - 1, 2, 1); ctx.fillRect(cx + 1, cy + 1, 1, 1); }
     function drawCelestialArc(t, isArctic, blend) {
       if (blend.night > 0.16) {
-        // Estrellas/luces nocturnas fijas con respiración suave (sin desplazarse)
-        ctx.save(); ctx.globalAlpha = Math.min(0.95, (blend.night - 0.16) * 1.2) * (1 - state.cloudAlpha * 0.68);
+        ctx.save(); ctx.globalAlpha = Math.min(0.95, (blend.night - 0.16) * 1.2) * (1 - state.cloudAlpha * 0.52);
         for (let x = 10; x < canvas.width - 8; x += 16) {
           const y = 9 + ((x * 7) % 33);
           const breath = 0.5 + 0.5 * Math.sin(t * 0.0024 + x * 0.37);
@@ -2237,26 +2327,27 @@
         }
         ctx.restore();
       }
-      const p = state.timeMode === "cycle" ? blend.p : (state.timeMode === "day" ? 0.12 : (state.timeMode === "sunset" ? 0.44 : 0.78)), cloudFade = 1 - state.cloudAlpha * 0.65, arcSpan = Math.max(212, canvas.width - 108);
+      const p = state.timeMode === "cycle" ? blend.p : (state.timeMode === "day" ? 0.25 : (state.timeMode === "sunset" ? 0.44 : 0.78)), cloudFade = Math.max(0.45, 1 - state.cloudAlpha * 0.42), arcSpan = Math.max(212, canvas.width - 108);
       let sunProg = -1; if (p <= 0.54) sunProg = p / 0.54; else if (p >= 0.95) sunProg = 1 + (p - 0.95) / 0.09;
       if (sunProg >= 0 && sunProg <= 1.06) {
-        const sProg = Math.min(1, sunProg), sAngle = sProg * Math.PI, sx = Math.round(24 + sProg * arcSpan), sy = Math.round(WATER_Y + 9 - Math.sin(sAngle) * (isArctic ? 42 : 48));
+        const sProg = Math.min(1, sunProg), sAngle = sProg * Math.PI, sx = Math.round(24 + sProg * arcSpan), sy = Math.round(WATER_Y + 7 - Math.sin(sAngle) * (isArctic ? 44 : 50));
         if (sy < WATER_Y + 6) {
-          ctx.save(); ctx.globalAlpha = cloudFade * Math.min(1, Math.sin(sAngle) * 1.45 + 0.15);
-          drawSoftHalo(sx + 4, sy + 4, 14, 4, blend.sunset > 0.35 ? "251, 146, 60" : "253, 224, 71", 0.20);
-          ctx.fillStyle = blend.sunset > 0.35 ? "#ea580c" : "#d97706"; ctx.beginPath(); ctx.arc(sx + 4, sy + 4, 6, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = blend.sunset > 0.35 ? "#fdba74" : "#fef08a"; ctx.beginPath(); ctx.arc(sx + 4, sy + 4, 4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.globalAlpha = cloudFade * Math.max(0.45, Math.min(1, Math.sin(sAngle) * 1.45 + 0.35));
+          drawSoftHalo(sx + 4, sy + 4, 16, 4, blend.sunset > 0.35 ? "251, 146, 60" : "254, 240, 138", 0.28);
+          ctx.fillStyle = blend.sunset > 0.35 ? "#f97316" : "#facc15"; ctx.beginPath(); ctx.arc(sx + 4, sy + 4, 6.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = blend.sunset > 0.35 ? "#fed7aa" : "#fef9c3"; ctx.beginPath(); ctx.arc(sx + 4, sy + 4, 4.3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
       }
       if (p >= 0.52 && p <= 0.97) {
         const mProg = (p - 0.52) / 0.45, mAngle = mProg * Math.PI, mx = Math.round(32 + mProg * (arcSpan - 12)), my = Math.round(WATER_Y + 9 - Math.sin(mAngle) * 45);
-        if (my < WATER_Y + 6) { ctx.save(); ctx.globalAlpha = Math.max(0.26, (1 - state.cloudAlpha * 0.42) * Math.min(1, Math.sin(mAngle) * 1.4 + 0.25)); drawRoundMoon(mx + 4, my + 4); ctx.restore(); }
+        if (my < WATER_Y + 6) { ctx.save(); ctx.globalAlpha = Math.max(0.32, (1 - state.cloudAlpha * 0.36) * Math.min(1, Math.sin(mAngle) * 1.4 + 0.25)); drawRoundMoon(mx + 4, my + 4); ctx.restore(); }
       }
     }
     function drawClouds(blend) {
-      if (state.cloudAlpha <= 0.02) return; ctx.save(); ctx.globalAlpha = state.cloudAlpha;
-      const baseColor = state.map === "arctic" ? "#94a3b8" : (state.map === "reef" ? "#cbd5e1" : blendPalette(blend, "#475569", "#7c2d12", "#1e293b"));
-      const highlightColor = state.map === "arctic" ? "#cbd5e1" : (state.map === "reef" ? "#e2e8f0" : blendPalette(blend, "#64748b", "#c2410c", "#334155"));
+      if (state.cloudAlpha <= 0.02) return; ctx.save(); ctx.globalAlpha = Math.min(0.72, state.cloudAlpha);
+      const isStorm = isWeatherActive();
+      const baseColor = state.map === "arctic" ? (isStorm ? "#94a3b8" : "#cbd5e1") : (state.map === "reef" ? "#e2e8f0" : blendPalette(blend, isStorm ? "#64748b" : "#94a3b8", "#c2410c", "#334155"));
+      const highlightColor = state.map === "arctic" ? "#f1f5f9" : (state.map === "reef" ? "#f8fafc" : blendPalette(blend, isStorm ? "#94a3b8" : "#e2e8f0", "#fb923c", "#475569"));
       for (const c of state.clouds) { const x = Math.round(c.x), y = Math.round(c.y); ctx.fillStyle = baseColor; ctx.fillRect(x, y + 4, c.w, c.h - 4); ctx.fillRect(x + 6, y + 1, Math.round(c.w * 0.72), 4); ctx.fillStyle = highlightColor; ctx.fillRect(x + 10, y, Math.round(c.w * 0.48), 4); }
       ctx.restore();
     }
@@ -2297,16 +2388,28 @@
       }
     }
     function drawArcticBg(t) {
-      ctx.save(); ctx.globalAlpha = 0.36;
-      for (const af of state.arcticBgFauna) { const ax = Math.round(af.x), ay = Math.round(af.y + Math.sin(t * 0.0024 + af.x) * 2); if (af.kind === "seal") { ctx.fillStyle = "#475569"; ctx.fillRect(ax, ay, 14, 5); ctx.fillRect(af.dir === 1 ? ax + 12 : ax - 3, ay + 1, 5, 3); } else { ctx.fillStyle = "#cbd5e1"; ctx.fillRect(ax, ay, 7, 3); ctx.fillRect(af.dir === 1 ? ax - 3 : ax + 7, ay, 3, 3); } }
+      ctx.save(); ctx.globalAlpha = 0.56;
+      for (const af of state.arcticBgFauna) { const ax = Math.round(af.x), ay = Math.round(af.y + Math.sin(t * 0.0024 + af.x) * 2); if (af.kind === "seal") { ctx.fillStyle = "#64748b"; ctx.fillRect(ax, ay, 14, 5); ctx.fillRect(af.dir === 1 ? ax + 12 : ax - 3, ay + 1, 5, 3); } else { ctx.fillStyle = "#e0f2fe"; ctx.fillRect(ax, ay, 7, 3); ctx.fillRect(af.dir === 1 ? ax - 3 : ax + 7, ay, 3, 3); } }
       ctx.restore();
       for (const di of state.driftIce) { const dx = Math.round(di.x), dy = Math.round(di.y + Math.sin(t * 0.002 + dx) * 0.8); ctx.fillStyle = "#e0f2fe"; ctx.fillRect(dx, dy, di.w, 3); ctx.fillStyle = "#f8fafc"; ctx.fillRect(dx + 3, dy - 2, Math.max(4, di.w - 6), 2); }
-      for (const v of state.arcticVapor) { if (v.activeMs <= 0) continue; const p = 1 - v.activeMs / 1500, alpha = Math.sin(p * Math.PI) * 0.45; for (let i = 0; i < 4; i++) { const px = Math.round(v.x + Math.sin(t * 0.006 + i * 1.4) * (2 + i * 0.7)), py = Math.round(WATER_Y - 2 - i * 3 - p * 5); ctx.fillStyle = `rgba(240, 249, 255, ${alpha.toFixed(2)})`; ctx.fillRect(px, py, 2, 2); } }
+      for (const v of state.arcticVapor) { if (v.activeMs <= 0) continue; const p = 1 - v.activeMs / 1500, alpha = Math.sin(p * Math.PI) * 0.52; for (let i = 0; i < 4; i++) { const px = Math.round(v.x + Math.sin(t * 0.006 + i * 1.4) * (2 + i * 0.7)), py = Math.round(WATER_Y - 2 - i * 3 - p * 5); ctx.fillStyle = `rgba(240, 249, 255, ${alpha.toFixed(2)})`; ctx.fillRect(px, py, 2, 2); } }
+      // Bruma fría sutil en el horizonte antártico
+      ctx.fillStyle = "rgba(224, 242, 254, 0.16)";
+      ctx.fillRect(0, WATER_Y - 12, canvas.width, 12);
     }
-    function drawReefBgLife(t) { ctx.save(); ctx.globalAlpha = 0.48; for (const rf of state.reefBgFish) { const x = Math.round(rf.x), y = Math.round(rf.y + Math.sin(t * 0.003 + rf.x) * 2); ctx.fillStyle = rf.color; ctx.fillRect(x, y, 6, 3); ctx.fillRect(rf.dir === 1 ? x - 2 : x + 6, y + 1, 2, 1); } ctx.restore(); }
+    function drawReefBgLife(t) {
+      ctx.save(); ctx.globalAlpha = 0.68;
+      for (const rf of state.reefBgFish) {
+        const x = Math.round(rf.x), y = Math.round(rf.y + Math.sin(t * 0.003 + rf.x) * 2);
+        ctx.fillStyle = rf.color; ctx.fillRect(x, y, 7, 3);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(rf.dir === 1 ? x + 5 : x + 1, y + 1, 1, 1);
+        ctx.fillStyle = rf.color; ctx.fillRect(rf.dir === 1 ? x - 3 : x + 7, y, 3, 3);
+      }
+      ctx.restore();
+    }
     function drawReefTurtle(t) {
       const rt = state.reefTurtle, x = Math.round(rt.x), y = Math.round(rt.y + Math.sin(t * 0.002 + rt.phase) * 2), flip = rt.dir === -1, flap = Math.round(Math.sin(t * 0.006 + rt.phase) * 2);
-      ctx.save(); ctx.globalAlpha = 0.86;
+      ctx.save(); ctx.globalAlpha = 0.88;
       ctx.fillStyle = "#042f2e"; ctx.fillRect(x - 1, y + 1, 22, 9); ctx.fillStyle = "#0f766e"; ctx.fillRect(x, y + 1, 20, 8); ctx.fillStyle = "#14b8a6"; ctx.fillRect(x + 2, y - 1, 16, 7);
       ctx.fillStyle = "#2dd4bf"; ctx.fillRect(x + 4, y, 5, 3); ctx.fillRect(x + 11, y, 5, 3); ctx.fillStyle = "#fde047"; ctx.fillRect(x + 9, y + 1, 2, 4);
       const headX = flip ? x - 7 : x + 20; ctx.fillStyle = "#0f766e"; ctx.fillRect(headX, y + 1, 7, 6); ctx.fillStyle = "#5eead4"; ctx.fillRect(headX + 1, y + 2, 5, 4); ctx.fillStyle = "#042f2e"; ctx.fillRect(flip ? headX + 1 : headX + 5, y + 3, 1, 1);
@@ -2326,9 +2429,9 @@
       if (state.map === "arctic") {
         for (const ic of state.iceChunks) {
           const ix = Math.round(ic.x + Math.sin(t * 0.0014 + ic.phase) * 2), iy = Math.round(ic.y + Math.cos(t * 0.002 + ic.phase) * 1);
-          ctx.fillStyle = "rgba(3, 105, 161, 0.65)"; ctx.fillRect(ix + 2, iy + ic.h - 2, ic.w - 4, 2); ctx.fillStyle = "rgba(56, 189, 248, 0.72)"; ctx.fillRect(ix + 1, iy + 3, ic.w - 2, ic.h - 4);
-          ctx.fillStyle = "rgba(186, 230, 253, 0.85)"; ctx.fillRect(ix + 3, iy + 1, ic.w - 6, 3); ctx.fillStyle = "rgba(248, 250, 252, 0.95)"; ctx.fillRect(ix + 6, iy, Math.max(4, ic.w - 12), 2);
-          if (ic.kind === "shard") { ctx.fillStyle = "rgba(224, 242, 254, 0.9)"; ctx.fillRect(ix + Math.round(ic.w * 0.45), iy - 3, 5, 3); }
+          ctx.fillStyle = "rgba(125, 211, 252, 0.35)"; ctx.fillRect(ix + 2, iy + ic.h - 2, ic.w - 4, 2); ctx.fillStyle = "rgba(186, 230, 253, 0.48)"; ctx.fillRect(ix + 1, iy + 3, ic.w - 2, ic.h - 4);
+          ctx.fillStyle = "rgba(224, 242, 254, 0.72)"; ctx.fillRect(ix + 3, iy + 1, ic.w - 6, 3); ctx.fillStyle = "rgba(248, 250, 252, 0.92)"; ctx.fillRect(ix + 6, iy, Math.max(4, ic.w - 12), 2);
+          if (ic.kind === "shard") { ctx.fillStyle = "rgba(240, 249, 255, 0.92)"; ctx.fillRect(ix + Math.round(ic.w * 0.45), iy - 3, 5, 3); }
         }
         ctx.fillStyle = "rgba(224, 242, 254, 0.75)"; for (const fb of state.frozenBubbles) ctx.fillRect(Math.round(fb.x), Math.round(fb.y), fb.r, fb.r);
         return;
@@ -2343,8 +2446,14 @@
         }
       }
       if (isReef) {
-        const glow = 0.45 + blend.night * 0.55 + Math.sin(t * 0.004) * 0.15;
-        for (const rc of state.reefCorals) { ctx.save(); ctx.globalAlpha = Math.max(0.28, Math.min(1, glow)); ctx.fillStyle = rc.color; ctx.fillRect(rc.x, canvas.height - rc.h, 6, rc.h); ctx.fillRect(rc.x - 3, canvas.height - rc.h + 3, 12, 3); ctx.fillStyle = "#fef08a"; ctx.fillRect(rc.x + 1, canvas.height - rc.h - 1, 2, 2); ctx.restore(); }
+        const glow = 0.65 + blend.night * 0.35 + Math.sin(t * 0.004) * 0.1;
+        for (const rc of state.reefCorals) {
+          ctx.save(); ctx.globalAlpha = Math.max(0.55, Math.min(1, glow));
+          ctx.fillStyle = rc.color; ctx.fillRect(rc.x, canvas.height - rc.h, 6, rc.h); ctx.fillRect(rc.x - 3, canvas.height - rc.h + 3, 12, 3);
+          ctx.fillStyle = "#f8fafc"; ctx.fillRect(rc.x + 1, canvas.height - rc.h + 1, 1, 2);
+          ctx.fillStyle = "#fef08a"; ctx.fillRect(rc.x + 2, canvas.height - rc.h - 1, 2, 2);
+          ctx.restore();
+        }
         for (const sf of state.reefStarfish) { ctx.fillStyle = sf.color; ctx.fillRect(sf.x, sf.y, 5, 3); ctx.fillRect(sf.x + 1, sf.y - 1, 3, 5); }
       }
     }
@@ -2358,10 +2467,28 @@
         drawPenguins(t); return;
       }
       if (state.map === "reef") { drawReefTrees(baseX, waterLine, t); return; }
-      ctx.fillStyle = "#57534e"; ctx.fillRect(baseX, waterLine - 3, 46, 7); ctx.fillStyle = "#78716c"; ctx.fillRect(baseX + 4, waterLine - 5, 38, 3); ctx.fillStyle = "#15803d"; ctx.fillRect(baseX + 7, waterLine - 7, 32, 3);
-      const towerX = baseX + 20; ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX, waterLine - 13, 12, 6); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 1, waterLine - 17, 10, 4); ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX + 2, waterLine - 21, 8, 4); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 3, waterLine - 24, 6, 3); ctx.fillStyle = "#fef08a"; ctx.fillRect(towerX + 4, waterLine - 27, 4, 3); ctx.fillStyle = "#991b1b"; ctx.fillRect(towerX + 3, waterLine - 30, 6, 3);
-      const lightStrength = Math.max(blend.sunset * 0.65, blend.night, state.weatherIntensity * 0.78), sweep = Math.sin(t * 0.0022);
-      if (lightStrength > 0.08 && sweep > -0.25) { ctx.fillStyle = `rgba(254, 249, 195, ${(0.14 + lightStrength * 0.28).toFixed(3)})`; for (let i = 1; i <= 14; i++) ctx.fillRect(towerX + 4 - i * 4, waterLine - 26 - Math.floor(i * 0.35), 4, 2 + Math.floor(i * 0.35)); }
+      ctx.fillStyle = "#57534e"; ctx.fillRect(baseX, waterLine - 3, 46, 7); ctx.fillStyle = "#78716c"; ctx.fillRect(baseX + 4, waterLine - 5, 38, 3); ctx.fillStyle = "#16a34a"; ctx.fillRect(baseX + 7, waterLine - 7, 32, 3);
+      const towerX = baseX + 20;
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX, waterLine - 13, 12, 6); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 1, waterLine - 17, 10, 4);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(towerX + 2, waterLine - 21, 8, 4); ctx.fillStyle = "#ef4444"; ctx.fillRect(towerX + 3, waterLine - 24, 6, 3);
+      ctx.fillStyle = "#fef08a"; ctx.fillRect(towerX + 4, waterLine - 27, 4, 3); ctx.fillStyle = "#7f1d1d"; ctx.fillRect(towerX + 2, waterLine - 30, 8, 3);
+      // Haz de luz giratorio continuo del faro
+      const angle = t * 0.0016;
+      const dirX = Math.cos(angle);
+      const beamStrength = 0.14 + blend.night * 0.36 + blend.sunset * 0.22 + state.weatherIntensity * 0.16;
+      const cx = towerX + 6, cy = waterLine - 26;
+      ctx.save();
+      const grad = ctx.createLinearGradient(cx, cy, cx + dirX * 92, cy - 8);
+      grad.addColorStop(0, `rgba(254, 249, 195, ${Math.min(0.68, beamStrength).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(254, 249, 195, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + dirX * 92, cy - 15);
+      ctx.lineTo(cx + dirX * 92, cy + 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
     function drawBgShips() {
       const isArctic = state.map === "arctic", isReef = state.map === "reef";
@@ -2377,25 +2504,25 @@
     function drawScenery(t) {
       const isArctic = state.map === "arctic", isReef = state.map === "reef", blend = getCycleBlend();
       const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
-      sky.addColorStop(0, blendPalette(blend, isArctic ? "#7dd3fc" : (isReef ? "#0284c7" : "#38bdf8"), "#7c2d12", "#090f1d"));
-      sky.addColorStop(1, blendPalette(blend, isArctic ? "#bae6fd" : (isReef ? "#38bdf8" : "#7dd3fc"), "#c2410c", "#172554"));
+      sky.addColorStop(0, blendPalette(blend, isArctic ? "#7dd3fc" : (isReef ? "#0ea5e9" : "#38bdf8"), "#c2410c", "#090f1d"));
+      sky.addColorStop(1, blendPalette(blend, isArctic ? "#bae6fd" : (isReef ? "#38bdf8" : "#7dd3fc"), "#fb923c", "#172554"));
       ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, WATER_Y);
       if (isArctic) drawAurora(t, blend);
       drawCelestialArc(t, isArctic, blend); drawClouds(blend); drawSeagulls(t); drawOceanBuoys(t, blend); drawLighthouseOrGlacier(t, blend); drawBgShips();
-      if (state.cloudAlpha > 0.02) { ctx.fillStyle = `rgba(15, 23, 42, ${(state.cloudAlpha * 0.25).toFixed(3)})`; ctx.fillRect(0, 0, canvas.width, WATER_Y); }
+      if (state.cloudAlpha > 0.02 && isWeatherActive()) { ctx.fillStyle = `rgba(30, 41, 59, ${(state.cloudAlpha * 0.16).toFixed(3)})`; ctx.fillRect(0, 0, canvas.width, WATER_Y); }
       const sea = ctx.createLinearGradient(0, WATER_Y, 0, canvas.height);
-      sea.addColorStop(0, blendPalette(blend, isArctic ? "#bae6fd" : (isReef ? "#14b8a6" : "#38bdf8"), "#0284c7", "#0f172a"));
-      sea.addColorStop(0.55, blendPalette(blend, isArctic ? "#0369a1" : (isReef ? "#0f766e" : "#0369a1"), "#075985", "#082f49"));
-      sea.addColorStop(1, blendPalette(blend, isReef ? "#042f2e" : "#082f49", "#0c4a6e", "#020617"));
+      sea.addColorStop(0, blendPalette(blend, isArctic ? "#bae6fd" : (isReef ? "#2dd4bf" : "#38bdf8"), "#0ea5e9", "#0f172a"));
+      sea.addColorStop(0.55, blendPalette(blend, isArctic ? "#0284c7" : (isReef ? "#0d9488" : "#0284c7"), "#0369a1", "#082f49"));
+      sea.addColorStop(1, blendPalette(blend, isReef ? "#115e59" : "#075985", "#0c4a6e", "#020617"));
       ctx.fillStyle = sea; ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
       const shift = t * 0.0016;
       for (let band = 0; band < 5; band++) {
         const yBand = WATER_Y + 8 + band * 34;
-        ctx.fillStyle = band % 2 === 0 ? "rgba(224, 242, 254, 0.12)" : "rgba(14, 165, 233, 0.10)"; ctx.fillRect(0, yBand, canvas.width, 2);
-        for (let x = 0; x < canvas.width; x += 12) { const wy = yBand + Math.round(Math.sin(x * 0.06 + shift + band * 1.4) * 2); ctx.fillStyle = band === 0 ? "rgba(240, 249, 255, 0.22)" : "rgba(186, 230, 253, 0.12)"; ctx.fillRect(x, wy, 6, 1); }
+        ctx.fillStyle = band % 2 === 0 ? "rgba(224, 242, 254, 0.16)" : "rgba(56, 189, 248, 0.14)"; ctx.fillRect(0, yBand, canvas.width, 2);
+        for (let x = 0; x < canvas.width; x += 12) { const wy = yBand + Math.round(Math.sin(x * 0.06 + shift + band * 1.4) * 2); ctx.fillStyle = band === 0 ? "rgba(240, 249, 255, 0.28)" : "rgba(186, 230, 253, 0.16)"; ctx.fillRect(x, wy, 6, 1); }
       }
       if (isReef && state.weatherIntensity > 0.08) {
-        ctx.save(); ctx.globalAlpha = Math.min(0.22, state.weatherIntensity * 0.18); ctx.fillStyle = "#ccfbf1";
+        ctx.save(); ctx.globalAlpha = Math.min(0.24, state.weatherIntensity * 0.2); ctx.fillStyle = "#ccfbf1";
         for (let i = 0; i < 4; i++) { const rx = 38 + i * 74 + Math.round(Math.sin(t * 0.001 + i) * 6); ctx.fillRect(rx, WATER_Y, 10, canvas.height - WATER_Y); }
         ctx.restore();
       }
@@ -2407,145 +2534,131 @@
       for (let x = 0; x < canvas.width; x += 2) { const w = Math.sin((x + foamShift) * 0.14); ctx.fillStyle = isArctic ? "#ffffff" : (isReef ? "#ccfbf1" : (w > 0.5 ? "#ffffff" : "#e0f2fe")); ctx.fillRect(x, WATER_Y + (w > 0.65 ? -1 : 0), 2, 2); }
       for (const w of state.boatWake) {
         const wx = Math.round(w.x), wy = Math.round(w.y);
-        if (w.kind === "foam") { ctx.fillStyle = `rgba(186, 230, 253, ${(w.life * 0.45).toFixed(2)})`; ctx.fillRect(wx, wy + 2, Math.max(1, w.size - 1), 1); ctx.fillStyle = `rgba(255, 255, 255, ${(w.life * 0.92).toFixed(2)})`; ctx.fillRect(wx, wy, w.size, 1); }
-        else { ctx.fillStyle = `rgba(224, 242, 254, ${(w.life * 0.72).toFixed(2)})`; ctx.fillRect(wx, wy + 1, w.size, 1); }
+        if (w.kind === "foam") { ctx.fillStyle = `rgba(224, 242, 254, ${(w.life * 0.68).toFixed(2)})`; ctx.fillRect(wx, wy + 2, Math.max(2, w.size), 1); ctx.fillStyle = `rgba(255, 255, 255, ${(w.life * 0.98).toFixed(2)})`; ctx.fillRect(wx - 1, wy, w.size + 1, 2); }
+        else { ctx.fillStyle = `rgba(240, 249, 255, ${(w.life * 0.85).toFixed(2)})`; ctx.fillRect(wx, wy + 1, w.size + 1, 1); }
       }
       if (state.sonarPulse > 0.02) { const r = Math.round((1 - state.sonarPulse) * 44); ctx.save(); ctx.strokeStyle = `rgba(103, 232, 249, ${(state.sonarPulse * 0.55).toFixed(2)})`; ctx.beginPath(); ctx.arc(Math.round(state.boatX + getBoatRenderMetrics().anchorOffsetX), WATER_Y + 4, r, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); ctx.restore(); }
       if (state.weatherIntensity > 0.04 && !isReef) {
-        ctx.save(); ctx.globalAlpha = Math.min(1, state.weatherIntensity);
+        ctx.save(); ctx.globalAlpha = Math.min(0.82, state.weatherIntensity * 0.85);
         for (const d of state.weatherDrops) { if (d.kind === "arctic") { ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(Math.round(d.x), Math.round(d.y), 2, 2); } else { const dx = Math.round(d.x), dy = Math.round(d.y); ctx.fillStyle = "rgba(186,230,253,0.72)"; ctx.fillRect(dx - 2, dy + 5, 1, 4); ctx.fillStyle = "rgba(240,249,255,0.92)"; ctx.fillRect(dx, dy, 1, 6); } }
         for (const sp of state.splashes) { const sx = Math.round(sp.x), a = Math.max(0, sp.life * 0.82).toFixed(2); ctx.fillStyle = `rgba(224,242,254,${a})`; ctx.fillRect(sx - 3, WATER_Y - 1, 1, 1); ctx.fillRect(sx - 1, WATER_Y - 2, 1, 1); ctx.fillRect(sx + 1, WATER_Y - 2, 1, 1); ctx.fillRect(sx + 3, WATER_Y - 1, 1, 1); }
         ctx.restore();
       }
     }
-    function drawFishWithShiny(f) {
+    function getSonarTopFishIds() {
+      if (state.sonarScanTimerMs <= 0 || state.gameMode === "afk") return new Set();
+      const topN = Math.min(4, state.magnetLvl + 1);
+      const ranked = [...state.fish].sort((a, b) => (b.value * (b.isShiny ? 3 : 1) * (b.scale > 1 ? 1.55 : 1)) - (a.value * (a.isShiny ? 3 : 1) * (a.scale > 1 ? 1.55 : 1)));
+      return new Set(ranked.slice(0, topN).map(f => f));
+    }
+    function drawFishWithShiny(f, t = 0, sonarSet = null) {
       const fx = Math.round(f.x), fy = Math.round(f.y);
       drawSprite(ctx, SPRITES[f.id], fx, fy, f.dir === -1, f.scale || 1);
       if (f.relicId && SPRITES[f.relicId]) drawSprite(ctx, SPRITES[f.relicId], fx + Math.round(f.w * 0.55), fy - 5, false, 1);
+      if (sonarSet && sonarSet.has(f)) {
+        const pulse = 0.55 + 0.45 * Math.sin(t * 0.01);
+        ctx.fillStyle = `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
+        ctx.fillRect(fx + Math.round(f.w * 0.5) - 1, fy - 7, 2, 2);
+      }
       if (f.isShiny) {
         const sx = Math.round(f.x + f.w / 2), sy = Math.round(f.y - 4);
-        ctx.fillStyle = "#fde047";
-        ctx.fillRect(sx - 1, sy, 3, 1);
-        ctx.fillRect(sx, sy - 1, 1, 3);
-      }
-    }
-    function drawDepthGauge() {
-      if (state.gameMode === "afk") return;
-      const maxY = maxDepthY(), gaugeTop = WATER_Y + 4, gaugeH = Math.max(10, maxY - gaugeTop), x = canvas.width - 6;
-      ctx.fillStyle = "rgba(11, 19, 32, 0.45)"; ctx.fillRect(x, gaugeTop, 2, gaugeH);
-      if (state.hook.state !== "idle") { const py = Math.round(gaugeTop + Math.max(0, Math.min(1, (state.hook.y - WATER_Y) / Math.max(1, maxY - WATER_Y))) * gaugeH); ctx.fillStyle = state.hitFlashMs > 0 ? "#ef4444" : "#fde047"; ctx.fillRect(x - 1, py - 1, 4, 3); }
-    }
-    function applyShaders(t, blend) {
-      if (state.shaderMode === "off") return;
-      const w = canvas.width, h = canvas.height;
-      if (shaderCanvas.width !== w || shaderCanvas.height !== h) {
-        shaderCanvas.width = w;
-        shaderCanvas.height = h;
-      }
-
-      const mapTint = state.map === "arctic" ? "186,230,253" : (state.map === "reef" ? "94,234,212" : "125,211,252");
-
-      if (state.shaderMode === "full") {
-        // Cáusticas sutiles solo bajo el agua (no lavan el cielo)
-        shaderCtx.clearRect(0, 0, w, h);
-        const sunAlpha = (0.03 + blend.day * 0.035 + blend.sunset * 0.02) * (1 - state.cloudAlpha * 0.72);
-        if (sunAlpha > 0.004) {
-          for (let i = 0; i < 6; i++) {
-            const cx = ((i * 62 + Math.sin(t * 0.0007 + i * 1.7) * 26) % (w + 40)) - 20;
-            const grad = shaderCtx.createLinearGradient(cx, WATER_Y, cx + 16, h);
-            grad.addColorStop(0, `rgba(${mapTint},${sunAlpha.toFixed(3)})`);
-            grad.addColorStop(1, `rgba(${mapTint},0)`);
-            shaderCtx.fillStyle = grad;
-            shaderCtx.fillRect(cx - 8, WATER_Y, 24, h - WATER_Y);
-          }
-          for (let y = WATER_Y + 14; y < h - 10; y += 26) {
-            const depthFade = 1 - (y - WATER_Y) / Math.max(1, h - WATER_Y);
-            const waveX = Math.sin(t * 0.0014 + y * 0.08) * 12;
-            shaderCtx.fillStyle = `rgba(${mapTint},${(sunAlpha * 0.65 * depthFade).toFixed(3)})`;
-            shaderCtx.fillRect(waveX, y, w * 0.34, 1);
-          }
-          ctx.drawImage(shaderCanvas, 0, 0);
+        const twinkle = Math.sin(t * 0.014 + f.phase);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(sx - 2, sy, 5, 1);
+        ctx.fillRect(sx, sy - 2, 1, 5);
+        if (twinkle > 0.25) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(sx, sy, 1, 1);
+          ctx.fillRect(sx - 1, sy - 1, 1, 1);
+          ctx.fillRect(sx + 1, sy + 1, 1, 1);
         }
-
-        // Niebla abisal suave
-        const fog = ctx.createLinearGradient(0, WATER_Y, 0, h);
-        fog.addColorStop(0, "rgba(2,6,23,0)");
-        fog.addColorStop(0.7, "rgba(2,6,23,0.06)");
-        fog.addColorStop(1, blend.night > 0.4 ? "rgba(2,6,23,0.28)" : "rgba(8,47,73,0.18)");
-        ctx.fillStyle = fog;
-        ctx.fillRect(0, WATER_Y, w, h - WATER_Y);
-      } else {
-        // Modo "soft": atmósfera equilibrada sin blanquear el cielo
-        const atm = ctx.createLinearGradient(0, 0, 0, h);
-        atm.addColorStop(0, blend.sunset > 0.3 ? "rgba(124,45,18,0.08)" : "rgba(2,6,23,0.04)");
-        atm.addColorStop(0.5, "rgba(0,0,0,0)");
-        atm.addColorStop(1, "rgba(2,6,23,0.16)");
-        ctx.fillStyle = atm;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      // Viñeta cinematográfica suave
-      const vigStrength = state.shaderMode === "soft"
-        ? (0.09 + blend.night * 0.14 + state.weatherIntensity * 0.05)
-        : (0.08 + blend.night * 0.18 + state.weatherIntensity * 0.07);
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.38, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, `rgba(2, 6, 23, ${vigStrength.toFixed(3)})`);
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, w, h);
-
-      // Solo aviso rojo sutil al golpear estorbo (sin destello amarillo al capturar)
-      if (state.hitFlashMs > 0) {
-        ctx.fillStyle = `rgba(239, 68, 68, ${(state.hitFlashMs / 300 * 0.22).toFixed(3)})`;
-        ctx.fillRect(0, 0, w, h);
       }
     }
-    function draw() {
-      const t = performance.now(), blend = getCycleBlend(), shakeX = state.shakeTimerMs > 0 ? Math.round(Math.sin(t * 0.09) * 2.5) : 0, shakeY = state.shakeTimerMs > 0 ? Math.round(Math.cos(t * 0.11) * 1.5) : 0;
-      ctx.save(); ctx.translate(shakeX, shakeY);
+    function applyShaders(t) {
+      if (state.shaderMode === "off") return;
+      const blend = getCycleBlend(), isFull = state.shaderMode === "full";
+      if (shaderCanvas.width !== canvas.width || shaderCanvas.height !== canvas.height) { shaderCanvas.width = canvas.width; shaderCanvas.height = canvas.height; }
+      shaderCtx.clearRect(0, 0, canvas.width, canvas.height);
+      const moodGrad = shaderCtx.createLinearGradient(0, 0, 0, canvas.height);
+      if (blend.sunset > 0.02) {
+        moodGrad.addColorStop(0, `rgba(251, 146, 60, ${(blend.sunset * 0.22).toFixed(3)})`);
+        moodGrad.addColorStop(0.32, `rgba(234, 88, 12, ${(blend.sunset * 0.14).toFixed(3)})`);
+        moodGrad.addColorStop(1, `rgba(15, 23, 42, ${(blend.sunset * 0.12).toFixed(3)})`);
+      } else if (blend.night > 0.02) {
+        moodGrad.addColorStop(0, `rgba(15, 23, 42, ${(blend.night * 0.28).toFixed(3)})`);
+        moodGrad.addColorStop(1, `rgba(2, 6, 23, ${(blend.night * 0.36).toFixed(3)})`);
+      } else {
+        moodGrad.addColorStop(0, "rgba(254, 249, 195, 0.04)");
+        moodGrad.addColorStop(1, "rgba(14, 165, 233, 0.04)");
+      }
+      shaderCtx.fillStyle = moodGrad; shaderCtx.fillRect(0, 0, canvas.width, canvas.height);
+      if (isFull) {
+        const dayBoost = 0.55 + blend.day * 0.45;
+        shaderCtx.save(); shaderCtx.globalCompositeOperation = "screen";
+        for (let i = 0; i < 6; i++) {
+          const beamX = ((i * 67 + Math.sin(t * 0.0005 + i * 1.7) * 26) % (canvas.width + 60)) - 30;
+          const beamGrad = shaderCtx.createLinearGradient(beamX, WATER_Y, beamX + 24, canvas.height);
+          beamGrad.addColorStop(0, `rgba(186, 230, 253, ${(0.08 * dayBoost).toFixed(3)})`); beamGrad.addColorStop(1, "rgba(186, 230, 253, 0)");
+          shaderCtx.fillStyle = beamGrad; shaderCtx.beginPath(); shaderCtx.moveTo(beamX, WATER_Y); shaderCtx.lineTo(beamX + 18, WATER_Y); shaderCtx.lineTo(beamX + 46, canvas.height); shaderCtx.lineTo(beamX + 10, canvas.height); shaderCtx.closePath(); shaderCtx.fill();
+        }
+        shaderCtx.restore();
+      }
+      if (state.weatherIntensity > 0.05) {
+        const mistAlpha = state.map === "arctic" ? state.weatherIntensity * 0.14 : state.weatherIntensity * 0.11;
+        shaderCtx.fillStyle = state.map === "arctic" ? `rgba(224, 242, 254, ${mistAlpha.toFixed(3)})` : `rgba(148, 163, 184, ${mistAlpha.toFixed(3)})`;
+        shaderCtx.fillRect(0, WATER_Y - 8, canvas.width, 32);
+      }
+      const vig = shaderCtx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.52, canvas.width * 0.28, canvas.width * 0.5, canvas.height * 0.52, canvas.width * 0.72);
+      vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, isFull ? "rgba(2,6,23,0.28)" : "rgba(2,6,23,0.16)");
+      shaderCtx.fillStyle = vig; shaderCtx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(shaderCanvas, 0, 0);
+    }
+
+    function draw(t) {
+      ctx.save();
+      if (state.shakeTimerMs > 0) ctx.translate(Math.round((Math.random() - 0.5) * 6), Math.round((Math.random() - 0.5) * 6));
       drawScenery(t);
-      const boatMetrics = getBoatRenderMetrics();
-      const boatSprite = boatMetrics.sprite;
-      const boatY = WATER_Y - boatMetrics.h + 2 + Math.round(Math.sin(t * 0.004) * 1.2);
-      const skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
-      const bx = Math.round(state.boatX);
+      const sonarSet = getSonarTopFishIds();
+      for (const f of state.fish) drawFishWithShiny(f, t, sonarSet);
+      for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), h.dir === -1, 1);
 
-      // Sombra/contorno base para que el barco del jugador resalte sobre el agua
-      ctx.fillStyle = "rgba(2, 6, 23, 0.38)";
-      ctx.fillRect(bx - 1, WATER_Y, boatMetrics.w + 2, 3);
-      drawSprite(ctx, boatSprite, bx, boatY, state.boatVelX < -0.05, PLAYER_BOAT_SCALE);
-
-      const anchorX = bx + boatMetrics.anchorOffsetX;
-      const anchorY = boatY + boatMetrics.h - 2;
+      const boatMetrics = getBoatRenderMetrics(), bob = Math.round(Math.sin(t * 0.004) * 1.5), bx = Math.round(state.boatX), by = WATER_Y - boatMetrics.h + 4 + bob;
+      const anchorX = bx + boatMetrics.anchorOffsetX, skin = BAIT_SKINS[state.baitSkin] || BAIT_SKINS.classic;
+      drawSprite(ctx, boatMetrics.sprite, bx, by, state.boatVelX < -0.05, PLAYER_BOAT_SCALE);
 
       if (state.gameMode === "afk") {
         if (state.afkHook.state !== "idle") {
           const hy = Math.round(state.afkHook.y);
-          ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(anchorX, anchorY); ctx.lineTo(anchorX, hy); ctx.stroke();
-          ctx.fillStyle = skin.hook; ctx.fillRect(anchorX - 1, hy, 3, 4);
-          if (state.afkHook.caught) drawFishWithShiny(state.afkHook.caught);
+          ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(anchorX, by + boatMetrics.h - 2); ctx.lineTo(anchorX, hy); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(anchorX - 1, hy, 3, 4);
+          if (state.afkHook.caught) drawFishWithShiny(state.afkHook.caught, t, null);
         }
       } else if (state.hook.state !== "idle") {
-        const hx = Math.round(state.hook.x), hy = Math.round(state.hook.y);
-        ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(anchorX, anchorY); ctx.lineTo(hx, hy); ctx.stroke();
-        if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(hx - 4, hy - 3, 9, 9); }
-        ctx.fillStyle = skin.hook; ctx.fillRect(hx - 1, hy, 3, 4);
-        if (skin.sparkles && Math.sin(t * 0.015) > 0.2) { ctx.fillStyle = "#fef08a"; ctx.fillRect(hx - 2, hy - 1, 1, 1); ctx.fillRect(hx + 2, hy + 2, 1, 1); }
-        for (const f of state.hook.caughtList) drawFishWithShiny(f);
+        const hy = Math.round(state.hook.y);
+        ctx.strokeStyle = skin.line; ctx.beginPath(); ctx.moveTo(anchorX, by + boatMetrics.h - 2); ctx.lineTo(anchorX, hy); ctx.stroke();
+        if (skin.glow) { ctx.fillStyle = skin.glow; ctx.fillRect(anchorX - 3, hy - 2, 7, 8); }
+        ctx.fillStyle = skin.hook; ctx.fillRect(anchorX - 1, hy, 3, 4);
+        if (skin.sparkles && Math.sin(t * 0.02) > 0.35) { ctx.fillStyle = "#fef08a"; ctx.fillRect(anchorX - 3, hy + 1, 1, 1); ctx.fillRect(anchorX + 3, hy + 2, 1, 1); }
+        for (const f of state.hook.caughtList) drawFishWithShiny(f, t, null);
       }
-      for (const f of state.fish) drawFishWithShiny(f);
-      for (const h of state.hazards) drawSprite(ctx, SPRITES[h.id], Math.round(h.x), Math.round(h.y), h.dir === -1, 1);
-      drawDepthGauge();
-      applyShaders(t, blend);
+
+      if (state.gameMode !== "afk" && state.hook.state === "idle") {
+        const maxY = maxDepthY();
+        ctx.fillStyle = "rgba(186, 230, 253, 0.28)"; ctx.fillRect(anchorX, WATER_Y + 3, 1, maxY - WATER_Y);
+        ctx.fillStyle = "rgba(253, 224, 71, 0.62)"; ctx.fillRect(anchorX - 2, maxY, 5, 1);
+      }
+
+      applyShaders(t);
+      if (state.hitFlashMs > 0) { ctx.fillStyle = `rgba(248, 113, 113, ${(state.hitFlashMs / 300 * 0.28).toFixed(3)})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       ctx.restore();
     }
 
-    function loop(now) { const dt = now - lastTime; lastTime = now; update(dt); draw(); requestAnimationFrame(loop); }
+    function loop(now) { const dt = now - lastTime; lastTime = now; update(dt); draw(now); requestAnimationFrame(loop); }
 
     loadLocalSave();
+    document.body.classList.toggle("afk-mode", state.gameMode === "afk");
     syncSidebarState();
     setSideTab("default");
-    syncAfkCanvasSize();
     document.getElementById("timeModeSelect").value = state.timeMode;
     document.getElementById("weatherModeSelect").value = state.weatherMode;
     document.getElementById("shaderModeSelect").value = state.shaderMode;
@@ -2554,8 +2667,8 @@
     ambSlider.value = String(Math.round(state.ambVol * 100)); document.getElementById("ambVolVal").textContent = `${Math.round(state.ambVol * 100)}%`;
     applyAudioVolumes();
     setBaitSkin(state.baitSkin);
+    syncAfkCanvasSize();
     setMap(state.map);
-    if (state.gameMode === "afk") { document.body.classList.add("afk-mode"); syncAfkCanvasSize(); }
     arcadeAudio.renderCatalog(true);
     arcadeAudio.syncPlayerUI(true);
     updateShopUI();
